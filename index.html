@@ -4679,7 +4679,7 @@ async function changeMyPassword(){
   }catch(e){ loading(false); pfMsg('pwErr',e.message); }
 }
 /* ── Birthdays and work anniversaries ── */
-const celebSource=()=>(_D.employees||[]).concat(_tok?[]:(_D.celebs||[]));   // a staff phone gets its colleagues' birthdays as name + day only
+const celebSource=()=>(_D.employees||[]).filter(e=>e.status!=='resigned').concat(_tok?[]:(_D.celebs||[]));   // a staff phone gets its colleagues' birthdays as name + day only
 function celebsOn(ds){
   const md=ds.slice(5), y=+ds.slice(0,4), out=[];
   celebSource().forEach(e=>{
@@ -8490,10 +8490,10 @@ document.addEventListener('keydown',e=>{
 init();
 </script>
 <script src="firebase-config.js"></script>
-<script>window.AMK_PAGE_VERSION='2026-11-28.4';</script>
-<script src="notify.js?v=2026-11-28.4"></script>
-<script src="appstore.js?v=2026-11-28.4"></script>
-<script src="policy-lib.js?v=2026-11-28.4"></script>
+<script>window.AMK_PAGE_VERSION='2026-12-02.1';</script>
+<script src="notify.js?v=2026-12-02.1"></script>
+<script src="appstore.js?v=2026-12-02.1"></script>
+<script src="policy-lib.js?v=2026-12-02.1"></script>
 <script>
 /* ══════════════════════════════════════════════════════════════
    POLICIES — legal pages and HR rules.
