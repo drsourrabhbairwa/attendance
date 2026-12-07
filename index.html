@@ -2429,7 +2429,7 @@ body.rec-on{padding-top:calc(40px + env(safe-area-inset-top,0px))}
       </select>
       <button onclick="loadCorrectionsTab()">🔄 Refresh</button>
     </div>
-    <div style="font-size:12px;color:var(--soft);margin-bottom:10px">Employees ask for a missed or wrong punch to be fixed. Approving changes the attendance record and marks it ✏️.</div>
+    <div style="font-size:12px;color:var(--soft);margin-bottom:10px">Employees ask for a missed or wrong punch to be fixed. Approving changes the attendance record. The change is saved in the activity log.</div>
     <div id="fxAdminList"><div class="empty"><div class="eicon">✏️</div>Loading…</div></div>
   </div>
 
@@ -6345,7 +6345,7 @@ async function loadAttTab(){
       const loc=r.punchIn&&r.punchIn.lat?`<a class="map-link" href="${mapsUrl(r.punchIn.lat,r.punchIn.lng)}" target="_blank">📍 Map</a>`:hasPi?'<span style="font-size:10px;color:var(--soft)">No GPS</span>':'<span class="nil">—</span>';
       const meet=mCnt>0?`<button class="badge b-meeting" onclick="showAttDetail('${esc(r.name)}','${esc(r.date)}')" style="border:none;cursor:pointer">${(()=>{const p=(r.meetings||[]).filter(x=>x.kind==='personal').length;return (mCnt-p?'🚗 '+(mCnt-p):'')+(p?(mCnt-p?' ':'')+'🏃 '+p:'');})()}</button>`:'<span class="nil">—</span>';
       const route=hasPi?`<button class="map-link" style="border:none;cursor:pointer" onclick="openRoute('${esc(String(r.empId))}','${esc(r.name)}','${esc(r.date)}')">🗺️ Route</button>`:'<span class="nil">—</span>';
-      return`<tr><td>${photo}</td><td style="font-weight:600">${hx(r.name)}</td><td style="color:var(--soft)">${hx(r.empId)}</td><td>${status}</td><td>${hasPi?fmt12(r.punchIn.time)+((r.edited||'').includes('in')?' <span title="Corrected by admin">✏️</span>':'')+geoFlag(r.punchIn)+faceFlag(r.punchIn):'—'}</td><td>${hasPo?fmt12(r.punchOut.time)+autoPill(r)+((r.edited||'').includes('out')?' <span title="Corrected by admin">✏️</span>':'')+geoFlag(r.punchOut)+faceFlag(r.punchOut):'—'}</td><td>${meet}</td><td>${hrs}</td><td>${loc}</td><td>${route}</td>${isSuper()?`<td><button class="map-link" style="border:none;cursor:pointer" onclick="spOpen('${esc(String(r.empId))}','${esc(r.name)}','${esc(r.date)}')">✏️ Set</button></td>`:''}</tr>`;
+      return`<tr><td>${photo}</td><td style="font-weight:600">${hx(r.name)}</td><td style="color:var(--soft)">${hx(r.empId)}</td><td>${status}</td><td>${hasPi?fmt12(r.punchIn.time)+geoFlag(r.punchIn)+faceFlag(r.punchIn):'—'}</td><td>${hasPo?fmt12(r.punchOut.time)+autoPill(r)+geoFlag(r.punchOut)+faceFlag(r.punchOut):'—'}</td><td>${meet}</td><td>${hrs}</td><td>${loc}</td><td>${route}</td>${isSuper()?`<td><button class="map-link" style="border:none;cursor:pointer" onclick="spOpen('${esc(String(r.empId))}','${esc(r.name)}','${esc(r.date)}')">✏️ Set</button></td>`:''}</tr>`;
     }).join('');
     document.querySelectorAll('.sa-only').forEach(x=>x.style.display=isSuper()?'':'none');
     window._lastAtt=rows;
@@ -6845,7 +6845,7 @@ async function spOpen(empId,name,date){
       <div><label>Punch-out</label><input type="time" id="spOut" value="${t24(po)}"></div>
       <button class="btn btn-primary" style="width:auto;margin:0;padding:0 16px" onclick="spSave('out')">Save punch-out</button>
       ${po?`<button class="btn btn-outline" style="width:auto;margin:0;padding:0 16px" onclick="spSave('reopen')">Remove punch-out (re-open day)</button>`:''}</div>
-    <div style="font-size:12px;color:var(--soft);margin-top:10px">The row shows it was set by you, and a ✏️ marks the edited time. Only the Super Admin can do this.</div>`;
+    <div style="font-size:12px;color:var(--soft);margin-top:10px">The change is saved in the activity log. Only the Super Admin can do this.</div>`;
   acBox({title:'✏️ Set punch',body},true);
 }
 async function spSave(mode){
@@ -8496,10 +8496,10 @@ document.addEventListener('keydown',e=>{
 init();
 </script>
 <script src="firebase-config.js"></script>
-<script>window.AMK_PAGE_VERSION='2026-12-04.1';</script>
-<script src="notify.js?v=2026-12-04.1"></script>
-<script src="appstore.js?v=2026-12-04.1"></script>
-<script src="policy-lib.js?v=2026-12-04.1"></script>
+<script>window.AMK_PAGE_VERSION='2026-12-07.1';</script>
+<script src="notify.js?v=2026-12-07.1"></script>
+<script src="appstore.js?v=2026-12-07.1"></script>
+<script src="policy-lib.js?v=2026-12-07.1"></script>
 <script>
 /* ══════════════════════════════════════════════════════════════
    POLICIES — legal pages and HR rules.
