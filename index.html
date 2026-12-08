@@ -778,6 +778,32 @@ body[data-screen="loginScreen"],body[data-screen="setupScreen"]{background:linea
 .ot-photos img{width:76px;height:76px;object-fit:cover;border-radius:8px;cursor:pointer;display:block;margin-bottom:2px}
 .ot-act{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-top:10px}
 .ot-act input{margin:0;padding:7px 10px;font-size:13px;width:84px;flex:none}
+#petrolOv{position:fixed;inset:0;background:var(--bg,#f0f1e8);z-index:900;display:none;flex-direction:column;overflow:auto;-webkit-overflow-scrolling:touch}
+#petrolOv.on{display:flex}
+.pt-top{display:flex;align-items:center;gap:10px;padding:14px 16px;background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:2}
+.pt-top b{font-size:16px;flex:1}
+.pt-top button{border:none;background:none;font-size:22px;cursor:pointer;color:var(--soft)}
+#ptBody{padding:14px 16px 28px;max-width:560px;width:100%;margin:0 auto}
+.pt-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:16px;margin-bottom:12px}
+.pt-veh{font-size:20px;font-weight:800}.pt-sub{font-size:13px;color:var(--soft);margin-top:2px}
+.pt-run{background:rgba(232,162,34,.14);border-radius:var(--rs);padding:10px 12px;margin:12px 0 4px;display:flex;flex-direction:column;gap:2px;font-size:13px}
+.pt-btn{display:block;width:100%;padding:14px 16px;margin-top:12px;border:none;border-radius:var(--rs);background:var(--accent);color:#fff;font-weight:800;font-size:15px;font-family:inherit;cursor:pointer}
+.pt-btn.stop{background:var(--red,#c0392b)}.pt-btn.ghost{background:transparent;color:var(--text);border:1px solid var(--border)}
+.pt-btn.small{display:inline-block;width:auto;padding:11px 14px;font-size:13px;margin-top:0}.pt-btn.on{background:#f5c542;color:#222;border-color:#f5c542}
+.pt-btn:disabled{opacity:.55}
+.pt-tot{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 4px;font-size:13px;color:var(--soft)}.pt-tot b{color:var(--text);font-size:14px}
+.pt-list .pt-row{display:flex;justify-content:space-between;gap:10px;padding:10px 4px;border-top:1px solid var(--border);font-size:13px}
+.pt-row small{display:block;color:var(--soft);font-size:11px;margin-top:2px}
+.pt-h{font-size:18px;font-weight:800;margin-bottom:10px}
+.pt-cam{position:relative;background:#000;border-radius:var(--r);overflow:hidden;aspect-ratio:3/4;max-height:62vh;width:100%}
+.pt-cam video{width:100%;height:100%;object-fit:cover;display:block}
+.pt-frame{position:absolute;left:6%;right:6%;top:30%;height:40%;border:2px solid #fff;border-radius:10px;box-shadow:0 0 0 999px rgba(0,0,0,.38);pointer-events:none}
+.pt-tip{position:absolute;left:0;right:0;bottom:10px;text-align:center;color:#fff;font-size:12px;text-shadow:0 1px 3px #000;padding:0 12px}
+.pt-ctl{display:flex;gap:8px;align-items:stretch;margin-top:12px;flex-wrap:wrap}.pt-ctl .pt-btn:not(.small){flex:1;margin-top:0;min-width:150px}
+.pt-alt{margin-top:12px;font-size:12px;color:var(--soft);text-align:center}.pt-link{color:var(--accent);font-weight:700;position:relative;cursor:pointer;text-decoration:underline}.pt-link input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+.pt-shot{width:100%;border-radius:var(--r);display:block;margin-bottom:12px;max-height:46vh;object-fit:contain;background:#111}
+.pt-lab{display:block;font-size:13px;font-weight:700}.pt-lab input{display:block;width:100%;margin-top:5px;padding:14px;font-size:22px;font-weight:800;letter-spacing:.5px;border:2px solid var(--border);border-radius:var(--rs);font-family:inherit}
+.pt-ocr{font-size:12px;color:var(--soft);margin-top:6px}.pt-calc{margin-top:8px;font-size:14px}.pt-warn{color:var(--red);font-size:12px;font-weight:600}
 .ot-act input.note{flex:1;min-width:130px;width:auto}
 #otChips{display:flex;flex-wrap:wrap;gap:6px}
 #otChips .chip.on{background:#B45309;color:#fff}
@@ -1886,6 +1912,7 @@ body.rec-on{padding-top:calc(40px + env(safe-area-inset-top,0px))}
 </div></div>
 
 <!-- ══ CAMERA SCREEN ══ -->
+<div id="petrolOv"><div class="pt-top"><b>⛽ Petrol trip</b><button type="button" onclick="petrolClose()" aria-label="Close">✕</button></div><div id="ptBody"></div></div>
 <div id="cameraScreen" class="screen">
 <div class="card">
   <div class="emp-badge">
@@ -2049,6 +2076,7 @@ body.rec-on{padding-top:calc(40px + env(safe-area-inset-top,0px))}
     <button class="tab-btn" onclick="switchTab('monthly')">📊 Monthly</button>
     <button class="tab-btn" onclick="switchTab('leaves')">📋 Leaves</button>
     <button class="tab-btn" onclick="switchTab('overtime')">⏱ Overtime</button>
+    <button class="tab-btn" onclick="switchTab('petrol')">⛽ Petrol</button>
     <button class="tab-btn" onclick="switchTab('employees')">👥 Staff</button>
     <button class="tab-btn" onclick="switchTab('places')">📍 Places</button>
     <button class="tab-btn sa-only" onclick="switchTab('holidays')">🗓 Holidays</button>
@@ -2306,6 +2334,15 @@ body.rec-on{padding-top:calc(40px + env(safe-area-inset-top,0px))}
     <div id="otList"></div>
   </div>
 
+  <!-- PETROL TAB -->
+  <div id="tabPetrol" class="tab-pane">
+    <div class="add-form">
+      <div class="pl-row"><label class="pl-lab">Show <select id="ptFilter" onchange="loadPetrolTab()"><option value="pending">Waiting for a decision</option><option value="approved">Approved</option><option value="rejected">Not approved</option><option value="">Everything (last 45 days)</option></select></label><button class="pl-btn ghost" onclick="loadPetrolTab()">🔄 Refresh</button></div>
+      <div class="pl-tip">Staff photograph the meter when they start and stop a trip and type the reading. The kilometres are the difference between the two readings, and the amount is kilometres × the Bike or Car rate. <b>Only approved trips go into the Salary sheet.</b> Switch petrol on for a person in the Staff tab; set the rates in Reports → Report settings.</div>
+    </div>
+    <div id="petrolList"></div>
+  </div>
+
   <!-- REPORTS TAB -->
   <div id="tabReports" class="tab-pane">
     <div class="add-form" id="perBox_rpt" style="margin-bottom:18px"></div>
@@ -2327,6 +2364,8 @@ body.rec-on{padding-top:calc(40px + env(safe-area-inset-top,0px))}
         <div><label style="margin:0 0 4px">Office start</label><input type="text" id="setStart" placeholder="09:30 AM"></div>
         <div><label style="margin:0 0 4px">Late after (min)</label><input type="number" id="setGrace" min="0" placeholder="10"></div>
         <div><label style="margin:0 0 4px">Travel ₹ per km</label><input type="number" id="setRate" min="0" step="0.5" placeholder="0"></div>
+        <div><label style="margin:0 0 4px">⛽ Petrol ₹/km · Bike</label><input type="number" id="setPetBike" min="0" step="0.5" placeholder="0"></div>
+        <div><label style="margin:0 0 4px">⛽ Petrol ₹/km · Car</label><input type="number" id="setPetCar" min="0" step="0.5" placeholder="0"></div>
         <div><button onclick="saveReportSettings()" style="padding:9px 13px;background:var(--accent);color:#fff;border:none;border-radius:var(--rs);cursor:pointer;font-weight:700;font-family:inherit;font-size:13px">Save</button></div>
       </div>
       <div class="msg msg-success" id="setOk"></div>
@@ -2361,6 +2400,7 @@ body.rec-on{padding-top:calc(40px + env(safe-area-inset-top,0px))}
       <div class="ru-grid">
         <div><label style="margin:0 0 4px">Half day if punch-in after</label><input type="text" id="ruHalf" placeholder="11:00 AM"></div>
         <div><label style="margin:0 0 4px">Late marks that cost a half day</label><input type="number" id="ruLateN" min="0" placeholder="3 (0 = off)"></div>
+        <div><label style="margin:0 0 4px">Minimum days to be paid for Sundays &amp; holidays</label><input type="number" id="ruOffMin" min="0" max="31" placeholder="15 (0 = off)"></div>
         <div><label style="margin:0 0 4px">Location tracking stops at</label><input type="text" id="ruEnd" placeholder="07:30 PM"></div>
         <div><label style="margin:0 0 4px">Office ends at <span style="font-weight:400;color:var(--soft)">(overtime can start after)</span></label><input type="text" id="ruOffEnd" placeholder="06:30 PM"></div>
         <div><label style="margin:0 0 4px">Low battery alert at (%)</label><input type="number" id="ruBatt" min="5" max="50" placeholder="15"></div>
@@ -3382,6 +3422,7 @@ async function adminBadges(){
     setTabBadge('corrections',(c||[]).filter(x=>x.status==='pending').length);
     setTabBadge('leaves',(l||[]).filter(x=>x.status==='pending').length);
     try{ const o=await api('listOvertime',{}); setTabBadge('overtime',(o||[]).filter(x=>x.status==='pending').length); }catch(e){}
+    try{ const o=await api('petrolList',{status:'pending'}); setTabBadge('petrol',(o||[]).length); }catch(e){}
   }catch(e){}
 }
 
@@ -3854,11 +3895,11 @@ async function sendWeeklyNow(){
 /* ── Rules, tracking settings ── */
 const trackOn=()=>((_D.settings||{}).trackAll)!=='0';
 const trackEndMins=()=>{ const v=(_D.settings||{}).trackEnd||'07:30 PM'; return parseTimeMins(v); };
-function payRules(){ const s=_D.settings||{}; return {halfAfter:s.halfDayAfter?parseTimeMins(s.halfDayAfter):null,lateN:parseInt(s.lateToHalf)||0}; }
+function payRules(){ const s=_D.settings||{}; return {halfAfter:s.halfDayAfter?parseTimeMins(s.halfDayAfter):null,lateN:parseInt(s.lateToHalf)||0,offMin:parseInt(s.offPayMin)||0}; }
 function isHalfDay(r){ const x=payRules(); return x.halfAfter!==null&&!!(r&&r.punchIn)&&parseTimeMins(r.punchIn.time)>x.halfAfter; }
 function initRules(){
   const s=_D.settings||{}, g=id=>document.getElementById(id); if(!g('ruHalf')) return;
-  g('ruHalf').value=s.halfDayAfter||''; g('ruLateN').value=s.lateToHalf||''; g('ruEnd').value=s.trackEnd||'07:30 PM'; if(g('ruOffEnd')) g('ruOffEnd').value=s.officeEnd||'06:30 PM';
+  g('ruHalf').value=s.halfDayAfter||''; g('ruLateN').value=s.lateToHalf||''; if(g('ruOffMin')) g('ruOffMin').value=s.offPayMin||''; g('ruEnd').value=s.trackEnd||'07:30 PM'; if(g('ruOffEnd')) g('ruOffEnd').value=s.officeEnd||'06:30 PM';
   g('ruBatt').value=s.lowBattery||15; g('ruSilent').value=s.silentMinsAll||150; g('ruTrack').checked=s.trackAll!=='0';
 }
 async function saveRules(){
@@ -3868,7 +3909,7 @@ async function saveRules(){
   if(!end){ err.textContent='Tracking stop time like 07:30 PM.'; err.classList.add('show'); return; }
   const offEnd=g('ruOffEnd')?normTime(g('ruOffEnd').value):'06:30 PM';
   if(!offEnd){ err.textContent='Office end time like 06:30 PM.'; err.classList.add('show'); return; }
-  const settings={halfDayAfter:hn,lateToHalf:String(Math.max(0,parseInt(g('ruLateN').value)||0)),trackEnd:end,officeEnd:offEnd,lowBattery:String(Math.min(50,Math.max(5,parseInt(g('ruBatt').value)||15))),silentMinsAll:String(Math.max(60,parseInt(g('ruSilent').value)||150)),trackAll:g('ruTrack').checked?'1':'0'};
+  const settings={halfDayAfter:hn,lateToHalf:String(Math.max(0,parseInt(g('ruLateN').value)||0)),offPayMin:String(Math.min(31,Math.max(0,parseInt(g('ruOffMin').value)||0))),trackEnd:end,officeEnd:offEnd,lowBattery:String(Math.min(50,Math.max(5,parseInt(g('ruBatt').value)||15))),silentMinsAll:String(Math.max(60,parseInt(g('ruSilent').value)||150)),trackAll:g('ruTrack').checked?'1':'0'};
   loading(true,'Saving…');
   try{ if(USE_SHEETS) await api('saveSettings',{settings}); _D.settings=Object.assign({},_D.settings,settings); saveCache(); loading(false); ok.textContent='✅ Saved.'; ok.classList.add('show'); }
   catch(e){ loading(false); err.textContent=e.message; err.classList.add('show'); }
@@ -3887,8 +3928,10 @@ function monthStory(e,by,start,end,R){
     else if(leaveOn(e.id,ds,['pending'])){ absent++; pend++; notes.push(ds.slice(8)+' absent (leave pending)'); st.absent.push({d:ds,w:'leave asked, not approved yet'}); days[ds]={cls:'absent',w:'leave asked, not approved yet'}; }
     else{ absent++; notes.push(ds.slice(8)+' absent'); st.absent.push({d:ds,w:''}); days[ds]={cls:'absent'}; }
   }
-  const ded=R.lateN>0?Math.floor(late/R.lateN)*0.5:0, unpaid=absent+half*0.5+ded;
-  return {id:e.id,name:e.name,dept:e.department||'',cal,work,full,half,late,ded,leave,absent,unpaid,payable:cal-unpaid,office:st.office.length,field:st.field.length,wfh:st.wfh.length,factory:st.factory.length,nomode:st.nomode.length,ot:0,ots:[],notes:notes.join(' · '),st,from,lateAt:set.start+' + '+set.grace+' min',days,pend};
+  const ded=R.lateN>0?Math.floor(late/R.lateN)*0.5:0;
+  /* Minimum-attendance rule: in a finished month, a person with fewer than the minimum days (present, half = 0.5, approved leave) is not paid for Sundays and holidays */
+  const need=R.offMin>0?(from>start?Math.min(R.offMin,Math.floor(cal/2)):R.offMin):0, here=full+half*0.5+leave, offCut=(R.complete&&need>0&&here<need)?st.off.length:0, unpaid=absent+half*0.5+ded+offCut;
+  return {id:e.id,name:e.name,dept:e.department||'',cal,work,full,half,late,ded,leave,absent,unpaid,offCut,need,here,payable:cal-unpaid,office:st.office.length,field:st.field.length,wfh:st.wfh.length,factory:st.factory.length,nomode:st.nomode.length,ot:0,ots:[],notes:notes.join(' · '),st,from,lateAt:set.start+' + '+set.grace+' min',days,pend};
 }
 async function payrollBuild(){
   const mv=(document.getElementById('rptMonth').value||todayStr().slice(0,7)).trim(), mm=mv.match(/^(\d{4})-(\d{1,2})$/);
@@ -3896,16 +3939,18 @@ async function payrollBuild(){
   const y=+mm[1], mo=+mm[2], p2=n=>String(n).padStart(2,'0'), last=new Date(y,mo,0).getDate();
   const start=y+'-'+p2(mo)+'-01', endFull=y+'-'+p2(mo)+'-'+p2(last), yest=isoAdd(todayStr(),-1), end=endFull<yest?endFull:yest;
   if(end<start) throw new Error('Nothing to count yet for that month.');
-  const d=await api('monthReport',{start,end:endFull})||{}, R=payRules(), key=id=>String(id).toUpperCase();
+  const d=await api('monthReport',{start,end:endFull})||{}, R=payRules(), key=id=>String(id).toUpperCase(); R.complete=(end===endFull);
   const byEmp={}; (d.attendance||[]).forEach(r=>{ if(r.punchIn) (byEmp[key(r.empId)]=byEmp[key(r.empId)]||{})[r.date]=r; });
   await syncLeaves(true);
   const emps=await getEmployees(); let pendDays=0;
+  const ptBy={}; (d.petrol||[]).forEach(t=>{ const k=key(t.empId), o=ptBy[k]=ptBy[k]||{km:0,amt:0,pend:0,list:[]}; if(t.status==='approved'){ o.km+=+t.km||0; o.amt+=+t.amount||0; o.list.push(t); } else if(t.status==='pending') o.pend+=+t.km||0; });
   const otBy={}, otList={}; (d.overtime||[]).forEach(o=>{ if(o.status==='approved'){ otBy[key(o.empId)]=(otBy[key(o.empId)]||0)+(o.approvedMins||0); (otList[key(o.empId)]=otList[key(o.empId)]||[]).push({d:o.date||String(o.startedAt||'').slice(0,10),m:o.approvedMins||0,why:o.reason||''}); } });
   const list=emps.map(e=>{
     const m=monthStory(e,byEmp[key(e.id)]||{},start,end,R); pendDays+=m.pend;
-    return Object.assign(m,{ot:otBy[key(e.id)]||0,ots:otList[key(e.id)]||[]});
+    const pt=ptBy[key(e.id)]||{km:0,amt:0,pend:0,list:[]};
+    return Object.assign(m,{ot:otBy[key(e.id)]||0,ots:otList[key(e.id)]||[],pkm:Math.round(pt.km*10)/10,pamt:Math.round(pt.amt*100)/100,ppend:Math.round(pt.pend*10)/10,pl:pt.list});
   }).sort((a,b)=>a.name<b.name?-1:1);
-  return {month:mv,end,list,R,pendDays,anyNoMode:list.some(x=>x.nomode>0)};
+  return {month:mv,end,list,R,pendDays,anyNoMode:list.some(x=>x.nomode>0),anyPetrol:list.some(x=>x.pkm>0||x.ppend>0)};
 }
 const fmtD=n=>Number.isInteger(n)?String(n):n.toFixed(1);
 /* Tap a number on the salary sheet: the days and the sum behind it */
@@ -3923,12 +3968,14 @@ function salWhy(i,k,src){
     ded:['Late cut',`${e.late} late mark${e.late===1?'':'s'} ÷ every ${R.lateN} = ${Math.floor(e.late/(R.lateN||1))} × ½ day = <b>${fmtD(e.ded)}</b> day${e.ded===1?'':'s'} cut.`+li(S.late,late)],
     leave:['Leave (paid)',`${e.leave} day${e.leave===1?'':'s'} of approved leave.`+li(S.leave,x=>'<b>'+day(x.d)+'</b> · '+hx(x.w))],
     absent:['Absent (unpaid)',`${e.absent} working day${e.absent===1?'':'s'} with no punch-in and no approved leave.`+li(S.absent,x=>'<b>'+day(x.d)+'</b>'+(x.w?' · '+hx(x.w):''))],
-    pay:['Payable days',`<div class="sal-sum">${e.cal} calendar days<br>− ${e.absent} absent<br>− ${fmtD(e.half*0.5)} (½ × ${e.half} half day${e.half===1?'':'s'})<br>− ${fmtD(e.ded)} late cut<br>= <b>${fmtD(e.payable)}</b> payable days</div>Sundays, holidays and approved leave are paid.`],
+    pay:['Payable days',`<div class="sal-sum">${e.cal} calendar days<br>− ${e.absent} absent<br>− ${fmtD(e.half*0.5)} (½ × ${e.half} half day${e.half===1?'':'s'})<br>− ${fmtD(e.ded)} late cut${e.offCut?`<br>− ${e.offCut} Sunday / holiday (only ${fmtD(e.here)} of the ${e.need} days needed)`:''}<br>= <b>${fmtD(e.payable)}</b> payable days</div>${e.offCut?'Sundays and holidays are not paid because the attendance (present days, half day = ½, approved leave) is below the minimum.':'Sundays, holidays and approved leave are paid.'}`],
     office:['Office days',`${e.office} day${e.office===1?'':'s'} punched in on Office work.`+li(S.office,late2)],
     field:['Field days',`${e.field} day${e.field===1?'':'s'} punched in on Field work.`+li(S.field,late2)],
     wfh:['Work From Home days',`${e.wfh} day${e.wfh===1?'':'s'} punched in on Work From Home.`+li(S.wfh,late2)],
     factory:['Factory days',`${e.factory} day${e.factory===1?'':'s'} punched in on Factory work.`+li(S.factory,late2)],
     nomode:['Mode not recorded',`${e.nomode} day${e.nomode===1?'':'s'} with a punch-in but no work mode saved (older punches, or punched by an admin).`+li(S.nomode,late2)],
+    pkm:['Petrol km (approved)',`${fmtD(e.pkm)} km from approved petrol trips.`+(e.ppend?` <b>${fmtD(e.ppend)} km</b> more is still waiting for approval and is not counted.`:'')+li(e.pl,x=>'<b>'+day(x.date)+'</b> · '+hx(x.vehicle==='car'?'Car':'Bike')+' · '+fmtD(+x.km)+' km · ₹'+fmtRs(+x.amount))],
+    pamt:['Petrol allowance (approved)',`₹${fmtRs(e.pamt)} in total, from approved trips only.`+li(e.pl,x=>'<b>'+day(x.date)+'</b> · '+fmtD(+x.km)+' km × ₹'+fmtRs(+x.rate)+' = ₹'+fmtRs(+x.amount))],
     ot:['Overtime (approved)',`${fmtMins(e.ot)} in total. Shown for information; not added to payable days.`+li(e.ots,x=>'<b>'+(x.d?day(x.d):'—')+'</b> · '+fmtMins(x.m)+(x.why?' · '+hx(x.why):''))]
   }, t=T[k]; if(!t) return;
   document.getElementById('modalTitle').textContent=e.name+' · '+t[0];
@@ -3939,15 +3986,15 @@ async function payrollShow(){
   const el=document.getElementById('salContent'); el.innerHTML='<div class="empty">⏳ Working it out…</div>';
   try{
     const r=await payrollBuild(); window._payroll=r;
-    el.innerHTML=`<div class="sal-wrap"><table class="tbl"><thead><tr><th>Employee</th><th>Days</th><th>Work days</th><th>Present</th><th>Half</th><th>Late</th><th>Late cut</th><th>Leave</th><th>Absent</th><th>Payable</th><th>OT hrs</th><th>🏢 Office</th><th>🚗 Field</th><th>🏠 WFH</th><th>🏭 Factory</th>${r.anyNoMode?'<th>Mode not set</th>':''}</tr></thead><tbody>${r.list.map((e,i)=>`<tr><td><b>${hx(e.name)}</b><div style="color:var(--soft);font-size:11px">${hx(e.id)}${e.dept?' · '+hx(e.dept):''}</div></td>${[['cal',e.cal],['work',e.work],['present',e.full],['half',e.half||''],['late',e.late||''],['ded',e.ded?'−'+fmtD(e.ded):''],['leave',e.leave||''],['absent',e.absent||''],['pay','<b>'+fmtD(e.payable)+'</b>'],['ot',e.ot?fmtMins(e.ot):''],['office',e.office||''],['field',e.field||''],['wfh',e.wfh||''],['factory',e.factory||'']].concat(r.anyNoMode?[['nomode',e.nomode||'']]:[]).map(c=>c[1]===''?'<td></td>':`<td><button type="button" class="sal-tap" onclick="salWhy(${i},'${c[0]}')" title="Tap to see the days behind this number">${c[1]}</button></td>`).join('')}</tr>`).join('')}</tbody></table></div><div style="font-size:11px;color:var(--soft);margin-top:6px">👆 Tap any number to see the days behind it.</div><div style="font-size:11px;color:var(--soft);margin-top:6px">Counted up to ${r.end}. Half day: ${r.R.halfAfter===null?'rule off':'punch-in after '+_D.settings.halfDayAfter}. Late cut: ${r.R.lateN?'every '+r.R.lateN+' late marks = ½ day':'rule off'}. Payable = calendar days − absences − ½ per half day − late cut. Approved leave is paid. Office / Field / WFH / Factory = days punched in on that work mode (a day that switched mode counts under the mode it ended with). Days before someone's joining date are not counted.</div>${r.pendDays?`<div class="msg msg-error show" style="margin-top:8px">⚠️ ${r.pendDays} day${r.pendDays>1?'s':''} of leave still waiting for approval are counted as absent. Approve or reject them in the Leaves tab, then press Show again.</div>`:''}`;
+    el.innerHTML=`<div class="sal-wrap"><table class="tbl"><thead><tr><th>Employee</th><th>Days</th><th>Work days</th><th>Present</th><th>Half</th><th>Late</th><th>Late cut</th><th>Leave</th><th>Absent</th><th>Payable</th><th>OT hrs</th><th>🏢 Office</th><th>🚗 Field</th><th>🏠 WFH</th><th>🏭 Factory</th>${r.anyNoMode?'<th>Mode not set</th>':''}${r.anyPetrol?'<th>⛽ Petrol km</th><th>⛽ Petrol ₹</th>':''}</tr></thead><tbody>${r.list.map((e,i)=>`<tr><td><b>${hx(e.name)}</b><div style="color:var(--soft);font-size:11px">${hx(e.id)}${e.dept?' · '+hx(e.dept):''}</div></td>${[['cal',e.cal],['work',e.work],['present',e.full],['half',e.half||''],['late',e.late||''],['ded',e.ded?'−'+fmtD(e.ded):''],['leave',e.leave||''],['absent',e.absent||''],['pay','<b>'+fmtD(e.payable)+'</b>'],['ot',e.ot?fmtMins(e.ot):''],['office',e.office||''],['field',e.field||''],['wfh',e.wfh||''],['factory',e.factory||'']].concat(r.anyNoMode?[['nomode',e.nomode||'']]:[]).concat(r.anyPetrol?[['pkm',e.pkm?fmtD(e.pkm):''],['pamt',e.pamt?'₹'+fmtRs(e.pamt):'']]:[]).map(c=>c[1]===''?'<td></td>':`<td><button type="button" class="sal-tap" onclick="salWhy(${i},'${c[0]}')" title="Tap to see the days behind this number">${c[1]}</button></td>`).join('')}</tr>`).join('')}</tbody></table></div><div style="font-size:11px;color:var(--soft);margin-top:6px">👆 Tap any number to see the days behind it.</div><div style="font-size:11px;color:var(--soft);margin-top:6px">Counted up to ${r.end}. Half day: ${r.R.halfAfter===null?'rule off':'punch-in after '+_D.settings.halfDayAfter}. Late cut: ${r.R.lateN?'every '+r.R.lateN+' late marks = ½ day':'rule off'}. Payable = calendar days − absences − ½ per half day − late cut. Approved leave is paid. Office / Field / WFH / Factory = days punched in on that work mode (a day that switched mode counts under the mode it ended with).${r.anyPetrol?' Petrol km and ₹ count approved trips only.':''} Days before someone's joining date are not counted.</div>${r.pendDays?`<div class="msg msg-error show" style="margin-top:8px">⚠️ ${r.pendDays} day${r.pendDays>1?'s':''} of leave still waiting for approval are counted as absent. Approve or reject them in the Leaves tab, then press Show again.</div>`:''}`;
   }catch(e){ el.innerHTML='<div class="msg msg-error show">'+e.message+'</div>'; }
 }
 async function payrollCSV(){
   try{
     const r=await payrollBuild(); window._payroll=r;
     const q=csvCell;
-    const hdr=['ID','Name','Department','Calendar days','Working days','Full days present','Half days','Late marks','Late deduction (days)','Approved leave days','Absent days','Unpaid days','Payable days','Approved overtime hours','Office days','Field days','Work From Home days','Factory days','Mode not recorded','Notes (day of month)'];
-    const rows=r.list.map(e=>[e.id,e.name,e.dept,e.cal,e.work,e.full,e.half,e.late,e.ded,e.leave,e.absent,fmtD(e.unpaid),fmtD(e.payable),e.ot?(e.ot/60).toFixed(2):'',e.office,e.field,e.wfh,e.factory,e.nomode,e.notes].map(q).join(','));
+    const hdr=['ID','Name','Department','Calendar days','Working days','Full days present','Half days','Late marks','Late deduction (days)','Approved leave days','Absent days','Unpaid days','Payable days','Approved overtime hours','Office days','Field days','Work From Home days','Factory days','Mode not recorded','Petrol km (approved)','Petrol amount Rs (approved)','Petrol km waiting for approval','Notes (day of month)'];
+    const rows=r.list.map(e=>[e.id,e.name,e.dept,e.cal,e.work,e.full,e.half,e.late,e.ded,e.leave,e.absent,fmtD(e.unpaid),fmtD(e.payable),e.ot?(e.ot/60).toFixed(2):'',e.office,e.field,e.wfh,e.factory,e.nomode,e.pkm||'',e.pamt||'',e.ppend||'',e.notes].map(q).join(','));
     saveTextFile('salary-'+r.month+'.csv',[hdr.join(','),...rows].join('\n'));
   }catch(e){ alert(e.message); }
 }
@@ -4287,6 +4334,7 @@ function renderHomeActs(){
   { const o=otOpenRow(); _otShown=otSig();
     if(o) T.push(`<button class="hm-tile live" onclick="openOvertime('stop')"><div class="ti">⏱</div><b>Stop overtime</b><span>Since ${otClock(o.startTime)} · <span id="hmOtSub">${otRunTxt(o)}</span></span></button>`);
     else if(_otShown==='start') T.push(`<button class="hm-tile" onclick="openOvertime('start')"><div class="ti">⏱</div><b>Start overtime</b><span>Working extra · your admin approves</span></button>`); }
+  { const pv=String((curRec()||{}).petrolVehicle||''); if(pv&&!am) T.push(`<button class="hm-tile" onclick="petrolOpen()"><div class="ti">⛽</div><b>Petrol trip</b><span>Meter photo at start &amp; stop</span></button>`); }
   el.className='hm-grid n'+T.length; el.innerHTML=T.join('');
   const L=[];
   if(!am&&W&&inNow&&!(_wm.open)) L.push(`<button onclick="openPunch('personal')">🏃 <span>Urgent personal work</span><small>Step out · time kept separate</small></button>`);
@@ -6281,7 +6329,7 @@ function supLogout(){ stopSafetyWatch(); currentSupervisor=null; if(_tok){ viaEm
    ADMIN TABS
 ══════════════════════════════════════════════════════════════ */
 function switchTab(tab){
-  const tabs=['attendance','live','monthly','leaves','overtime','employees','places','holidays','policies','leads','tasks','travel','reports','corrections','log','safety','org'];
+  const tabs=['attendance','live','monthly','leaves','overtime','petrol','employees','places','holidays','policies','leads','tasks','travel','reports','corrections','log','safety','org'];
   document.querySelectorAll('.tab-btn').forEach((b,i)=>b.classList.toggle('active',tabs[i]===tab));
   try{ const ab=document.querySelector('.tab-btn.active'); if(ab&&ab.scrollIntoView&&innerWidth<1024) ab.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'}); }catch(e){}
   try{ const ab=document.querySelector('#adminScreen .tab-btn.active'), row=ab&&ab.parentNode; if(ab&&innerWidth>=1024&&row.scrollHeight>row.clientHeight){ const top=ab.offsetTop, bot=top+ab.offsetHeight; if(top<row.scrollTop||bot>row.scrollTop+row.clientHeight) row.scrollTop=Math.max(0,top-(row.clientHeight-ab.offsetHeight)/2); } }catch(e){}
@@ -6293,6 +6341,7 @@ function switchTab(tab){
   if(tab==='monthly')    initMonthly();
   if(tab==='leaves')     loadLeavesTab();
   if(tab==='overtime')   loadOtTab();
+  if(tab==='petrol')     loadPetrolTab();
   if(tab==='employees')  renderEmpList();
   if(tab==='places')     { renderPlaces(); if(canEditPlaces()) plInitMap(); }
   if(tab==='holidays')   renderHolList();
@@ -6900,6 +6949,7 @@ function edDraw(d,e){
       ${empDeptSel(e)}
       <select class="dept-sel" title="What this person does: decides the buttons on their home screen" onchange="setEmpWT('${esc(e.id)}',this.value)">${[['office','Office'],['sales','Sales'],['site','Site tech'],['','Everything']].map(o=>`<option value="${o[0]}"${String(e.workType||'')===o[0]?' selected':''}>${o[1]}</option>`).join('')}</select>
       <select class="dept-sel" title="Category for leave rules: Field staff work Sundays and earn a comp-off for each" onchange="setEmpCat('${esc(e.id)}',this.value)">${[['','Office / Factory'],['field','Field'],['wfh','Work From Home']].map(o=>`<option value="${o[0]}"${String(e.category||'')===o[0]?' selected':''}>${o[1]}</option>`).join('')}</select>
+      <select class="dept-sel" title="Petrol allowance: choose Bike or Car to switch it on for this person" onchange="setEmpPetrol('${esc(e.id)}',this.value)">${[['','⛽ No petrol allowance'],['bike','⛽ Petrol: Bike'],['car','⛽ Petrol: Car']].map(o=>`<option value="${o[0]}"${String(e.petrolVehicle||'')===o[0]?' selected':''}>${o[1]}</option>`).join('')}</select>
       <button class="key-btn" title="Ask this person to record a meeting" onclick="recAsk('${esc(e.id)}')">🎙 Ask to record</button>
       <button class="key-btn" title="Listen to this person's meeting recordings" onclick="recListOpen('${esc(e.id)}')">🎧 Recordings</button>
       ${placesNow().length?`<button class="key-btn" title="Offices / factories this person punches at" onclick="openEmpPlaces('${esc(e.id)}')">📍 Places${placesFor(e).length?' ('+placesFor(e).length+')':''}</button>`:''}
@@ -7408,6 +7458,164 @@ async function loadOtTab(){
     if(st==='pending') setTabBadge('overtime',rows.length);
     el.innerHTML=rows.length?rows.map(r=>otCard(r,'tab')).join(''):'<div class="empty"><img class="eimg" src="img/empty-clipboard.webp" alt="" loading="lazy">'+(st==='pending'?'Nothing is waiting for a decision.':'No overtime here yet.')+'</div>';
   }catch(e){ el.innerHTML='<div class="msg msg-error show">⚠️ '+hx(otApiErr(e))+'</div>'; }
+}
+
+/* ══ Petrol allowance: staff send a photo of the meter at the start and at the stop of a trip; the admin approves ══
+   The only km record is the number the employee types (read from the photo by free on-phone OCR when it can, always confirmed by the person). */
+let _pt={data:null,mode:'main',kind:'',photo:'',stream:null,torch:false,geo:null};
+const fmtRs=n=>{ n=Number(n)||0; return Number.isInteger(n)?String(n):n.toFixed(2); };
+const ptVeh=v=>v==='car'?'🚗 Car':v==='bike'?'🏍️ Bike':'';
+const ptKmTxt=n=>{ n=Number(n)||0; return (Math.round(n*10)/10).toLocaleString('en-IN'); };
+function ptOpenRow(){ return _pt.data&&(_pt.data.trips||[]).find(t=>t.status==='open')||null; }
+async function petrolOpen(){
+  if(!currentEmp) return;
+  const ov=document.getElementById('petrolOv'); ov.classList.add('on'); document.body.style.overflow='hidden';
+  ptStopCam(); _pt.mode='main'; _pt.photo=''; ptDraw('<div class="empty">⏳ Loading…</div>');
+  try{ _pt.data=await api('petrolMy',{empId:currentEmp.id}); ptMain(); }
+  catch(e){ ptDraw('<div class="msg msg-error show">⚠️ '+hx(e.message)+'</div><button class="pt-btn ghost" onclick="petrolClose()">Close</button>'); }
+}
+function petrolClose(){ ptStopCam(); document.getElementById('petrolOv').classList.remove('on'); document.body.style.overflow=''; }
+function ptDraw(h){ document.getElementById('ptBody').innerHTML=h; }
+function ptBack(){ ptStopCam(); ptMain(); }
+function ptMain(){
+  const d=_pt.data, o=ptOpenRow(), rate=d.vehicle==='car'?d.rates.car:d.rates.bike;
+  _pt.mode='main';
+  const rateTxt=rate>0?'₹'+fmtRs(rate)+' per km':'<b style="color:var(--red)">Rate not set yet. Ask your admin.</b>';
+  const st=t=>t.status==='pending'?'<b style="color:var(--amber)">Waiting for approval</b>':t.status==='approved'?'<b style="color:var(--green)">✅ Approved</b>':'<b style="color:var(--red)">Not approved</b>'+(t.note?'<small>“'+hx(t.note)+'”</small>':'');
+  const hist=(d.trips||[]).filter(t=>t.status!=='open');
+  const mo=todayStr().slice(0,7), okT=hist.filter(t=>t.status==='approved'&&String(t.date).slice(0,7)===mo), okKm=okT.reduce((a,t)=>a+(+t.km||0),0), okRs=okT.reduce((a,t)=>a+(+t.amount||0),0);
+  ptDraw(`<div class="pt-card"><div class="pt-veh">${ptVeh(d.vehicle)}</div><div class="pt-sub">${rateTxt}</div>
+    ${o?`<div class="pt-run"><b>Trip running</b><span>Started ${otClock(o.startTime)} · meter ${ptKmTxt(o.startKm)} km</span></div><button class="pt-btn stop" onclick="ptCapture('stop')">⏹ Stop trip · photo of meter</button>`
+       :`<div class="pt-sub" style="margin-top:6px">${+d.last>0?'Last meter reading: <b>'+ptKmTxt(d.last)+' km</b>':'No earlier trip yet.'}</div><button class="pt-btn" onclick="ptCapture('start')">▶ Start trip · photo of meter</button>`}
+    </div>
+    <div class="pt-tot"><span>Approved this month</span><b>${ptKmTxt(okKm)} km · ₹${fmtRs(okRs)}</b></div>
+    <div class="pt-list">${hist.length?hist.slice(0,25).map(t=>`<div class="pt-row"><div><b>${otWhen(t)}</b><small>${otClock(t.startTime)} → ${otClock(t.stopTime)} · ${ptKmTxt(t.startKm)} → ${ptKmTxt(t.stopKm)}</small></div><div style="text-align:right"><b>${ptKmTxt(t.km)} km · ₹${fmtRs(t.amount)}</b><small>${st(t)}</small></div></div>`).join(''):'<div class="empty" style="padding:14px">No trips yet.</div>'}</div>
+    <button class="pt-btn ghost" onclick="petrolClose()">Close</button>`);
+}
+/* ── camera with torch ── */
+function ptStopCam(){ try{ if(_pt.stream) _pt.stream.getTracks().forEach(t=>t.stop()); }catch(e){} _pt.stream=null; _pt.torch=false; }
+async function ptCapture(kind){
+  _pt.kind=kind; _pt.photo=''; _pt.mode='cam';
+  try{ if(navigator.geolocation) navigator.geolocation.getCurrentPosition(p=>{ _pt.geo={lat:p.coords.latitude.toFixed(6),lng:p.coords.longitude.toFixed(6)}; },()=>{},{enableHighAccuracy:true,timeout:15000,maximumAge:60000}); }catch(e){}
+  ptDraw(`<div class="pt-h">${kind==='start'?'▶ Start of trip':'⏹ End of trip'}</div>
+    <div class="pt-cam"><video id="ptVideo" autoplay playsinline muted></video><div class="pt-frame"></div><div class="pt-tip" id="ptTip">Keep the meter numbers inside the box</div></div>
+    <div class="pt-ctl"><button class="pt-btn ghost small" id="ptTorch" style="display:none" onclick="ptToggleTorch()">🔦 Light</button><button class="pt-btn" onclick="ptSnap()">📸 Take photo</button><button class="pt-btn ghost small" onclick="ptBack()">Cancel</button></div>
+    <div class="pt-alt">Camera not working? <span class="pt-link">Use the phone camera app<input type="file" accept="image/*" capture="environment" onchange="ptFile(this)"></span></div>`);
+  try{
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia) throw new Error('no camera');
+    _pt.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false});
+    const v=document.getElementById('ptVideo'); if(!v||_pt.mode!=='cam'){ ptStopCam(); return; } v.srcObject=_pt.stream; await v.play().catch(()=>{});
+    const tr=_pt.stream.getVideoTracks()[0], cap=(tr&&tr.getCapabilities)?tr.getCapabilities():{};
+    if(cap&&cap.torch){ const tb=document.getElementById('ptTorch'); if(tb) tb.style.display='inline-block'; }
+  }catch(e){ const t=document.getElementById('ptTip'); if(t) t.textContent='Camera did not open. Use “the phone camera app” below.'; }
+}
+async function ptToggleTorch(){
+  try{ const tr=_pt.stream&&_pt.stream.getVideoTracks()[0]; if(!tr) return; _pt.torch=!_pt.torch; await tr.applyConstraints({advanced:[{torch:_pt.torch}]});
+    const tb=document.getElementById('ptTorch'); if(tb){ tb.textContent=_pt.torch?'🔦 Light on':'🔦 Light'; tb.classList.toggle('on',_pt.torch); } }
+  catch(e){ _pt.torch=false; const tb=document.getElementById('ptTorch'); if(tb) tb.style.display='none'; }
+}
+function ptDrawScaled(c,src,w,h){ const m=1280, k=Math.min(1,m/Math.max(w,h)); c.width=Math.round(w*k); c.height=Math.round(h*k); c.getContext('2d').drawImage(src,0,0,c.width,c.height); }
+function ptSnap(){
+  const v=document.getElementById('ptVideo'); if(!v||!v.videoWidth){ alert('The camera is not ready yet. Wait a second and try again.'); return; }
+  const c=document.createElement('canvas'); ptDrawScaled(c,v,v.videoWidth,v.videoHeight); ptStopCam(); ptReview(c);
+}
+function ptFile(inp){
+  const f=inp.files&&inp.files[0]; if(!f) return; const img=new Image(), u=URL.createObjectURL(f);
+  img.onload=()=>{ const c=document.createElement('canvas'); ptDrawScaled(c,img,img.naturalWidth,img.naturalHeight); URL.revokeObjectURL(u); ptStopCam(); ptReview(c); };
+  img.onerror=()=>{ URL.revokeObjectURL(u); alert('That photo could not be opened. Try again.'); }; img.src=u;
+}
+/* ── review: photo, reading (OCR first, the person confirms), live km and rupees ── */
+function ptReview(c){
+  _pt.photo=c.toDataURL('image/jpeg',0.72); _pt.mode='review';
+  const isStop=_pt.kind==='stop';
+  ptDraw(`<div class="pt-h">${isStop?'⏹ End of trip':'▶ Start of trip'}</div>
+    <img class="pt-shot" src="${_pt.photo}" alt="">
+    <label class="pt-lab">Meter reading (km)<input id="ptKm" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 12345" oninput="ptCalc()"></label>
+    <div class="pt-ocr" id="ptOcr">⏳ Reading the number from the photo…</div>
+    <div class="pt-calc" id="ptCalc"></div><div class="msg msg-error" id="ptErr"></div>
+    <div class="pt-ctl"><button class="pt-btn" id="ptSave" onclick="ptSave()">${isStop?'Save and stop trip':'Save and start trip'}</button><button class="pt-btn ghost small" onclick="ptCapture('${_pt.kind}')">Retake</button><button class="pt-btn ghost small" onclick="ptBack()">Cancel</button></div>`);
+  ptOcr(c);
+}
+function ptCalc(){
+  const el=document.getElementById('ptCalc'); if(!el) return; el.innerHTML='';
+  const v=String(document.getElementById('ptKm').value||'').replace(/[,\s]/g,''); if(!/^\d{1,7}(\.\d)?$/.test(v)) return;
+  const d=_pt.data, o=ptOpenRow(), n=+v;
+  if(_pt.kind==='start'){ if(+d.last>0&&n<+d.last) el.innerHTML='<span class="pt-warn">⚠️ This is less than your last reading ('+ptKmTxt(d.last)+' km). Check the number.</span>'; return; }
+  if(!o) return; const km=Math.round((n-(+o.startKm))*10)/10;
+  if(km<0){ el.innerHTML='<span class="pt-warn">⚠️ This is less than the start reading ('+ptKmTxt(o.startKm)+' km). Check the number.</span>'; return; }
+  const rate=d.vehicle==='car'?+d.rates.car:+d.rates.bike;
+  el.innerHTML='Trip: <b>'+ptKmTxt(km)+' km</b>'+(rate>0?' · Amount: <b>₹'+fmtRs(Math.round(km*rate*100)/100)+'</b>':'')+(km>1000?'<br><span class="pt-warn">⚠️ More than 1000 km in one trip. Check the number.</span>':'');
+}
+function ptLoadOcr(){
+  return new Promise((res,rej)=>{ if(window.Tesseract) return res(window.Tesseract);
+    const s=document.createElement('script'); s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js'; s.onload=()=>res(window.Tesseract); s.onerror=()=>rej(new Error('ocr download failed')); document.head.appendChild(s); });
+}
+function ptPrep(c,invert){   // the middle band of the photo, grey, stretched contrast, big enough to read
+  const w=c.width, h=c.height, sx=Math.round(w*0.06), sw=Math.round(w*0.88), sy=Math.round(h*0.30), sh=Math.round(h*0.40);
+  const o=document.createElement('canvas'), k=Math.max(1,Math.min(3,1600/sw)); o.width=Math.round(sw*k); o.height=Math.round(sh*k);
+  const x=o.getContext('2d'); x.drawImage(c,sx,sy,sw,sh,0,0,o.width,o.height);
+  const im=x.getImageData(0,0,o.width,o.height), p=im.data; let lo=255,hi=0;
+  for(let i=0;i<p.length;i+=4){ const g=(p[i]*0.3+p[i+1]*0.59+p[i+2]*0.11)|0; p[i]=g; if(g<lo) lo=g; if(g>hi) hi=g; }
+  const sp=Math.max(1,hi-lo);
+  for(let i=0;i<p.length;i+=4){ let g=((p[i]-lo)*255/sp)|0; if(invert) g=255-g; p[i]=p[i+1]=p[i+2]=g; }
+  x.putImageData(im,0,0); return o;
+}
+function ptPick(txt){   // the longest run of digits that looks like an odometer
+  const m=(String(txt||'').match(/\d[\d.]*/g)||[]).map(s=>s.replace(/\.+$/,'')).filter(s=>/^\d{1,7}(\.\d)?$/.test(s)); if(!m.length) return '';
+  m.sort((a,b)=>b.replace('.','').length-a.replace('.','').length); return m[0];
+}
+async function ptOcr(c){
+  let w=null, found='';
+  try{
+    const T=await Promise.race([ptLoadOcr(),new Promise((_,r)=>setTimeout(()=>r(new Error('slow')),20000))]);
+    w=await T.createWorker('eng'); await w.setParameters({tessedit_char_whitelist:'0123456789.',tessedit_pageseg_mode:'7'});
+    for(const inv of [false,true]){ const r=await Promise.race([w.recognize(ptPrep(c,inv)),new Promise((_,x)=>setTimeout(()=>x(new Error('slow')),25000))]); found=ptPick(r&&r.data&&r.data.text); if(found.replace('.','').length>=3) break; }
+  }catch(e){ found=''; }
+  try{ if(w) await w.terminate(); }catch(e){}
+  const note=document.getElementById('ptOcr'), inp=document.getElementById('ptKm'); if(!note||!inp||_pt.mode!=='review') return;
+  if(found&&!inp.value){ inp.value=found; note.innerHTML='🔎 Read from the photo. <b>Check that it matches the meter.</b>'; ptCalc(); }
+  else if(!found) note.innerHTML='Type the number you see on the meter.';
+  else note.innerHTML='';
+}
+async function ptSave(){
+  const err=document.getElementById('ptErr'), km=String(document.getElementById('ptKm').value||'').replace(/[,\s]/g,''); err.classList.remove('show');
+  if(!/^\d{1,7}(\.\d)?$/.test(km)){ err.textContent='Type the meter reading as a number, like 12345.'; err.classList.add('show'); return; }
+  const g=_pt.geo||{}, b=document.getElementById('ptSave'), kind=_pt.kind; b.disabled=true; loading(true,'Saving…');
+  try{
+    const r=await api(kind==='start'?'petrolStart':'petrolStop',{empId:currentEmp.id,name:currentEmp.name,km,photo:_pt.photo,lat:g.lat?String(g.lat):'',lng:g.lng?String(g.lng):'',area:''});
+    _pt.data=await api('petrolMy',{empId:currentEmp.id}); loading(false); ptMain();
+    if(kind==='stop'&&r&&r.km!==undefined){ const m=document.createElement('div'); m.className='msg msg-success show'; m.textContent='✅ Saved: '+ptKmTxt(r.km)+' km'+(r.amount?' · ₹'+fmtRs(r.amount):'')+'. It goes to your admin for approval.'; document.getElementById('ptBody').prepend(m); }
+  }catch(e){ loading(false); b.disabled=false; err.textContent=e.message; err.classList.add('show'); }
+}
+/* ── admin / supervisor side ── */
+function ptCard(r){
+  const st=r.status, id=r.id, photo=(k,l)=>/^(data:image|https?:)/.test(r[k+'Photo']||'')?`<figure><img src="${hx(r[k+'Photo'])}" alt="" onclick="ptShowPhoto('${esc(id)}','${esc(k)}')"><figcaption>${l}</figcaption></figure>`:'';
+  const map=(k,l)=>r[k+'Lat']?`<a class="map-link" href="${mapsUrl(r[k+'Lat'],r[k+'Lng'])}" target="_blank">📍 ${l}</a> `:'';
+  const badge=st==='pending'?'<span style="color:var(--amber)">Waiting for a decision</span>':st==='approved'?'<span style="color:var(--green)">✅ Approved</span>':'<span style="color:var(--red)">Not approved</span>';
+  const act=st==='pending'?`<div class="ot-act"><input id="ptN_${hx(id)}" placeholder="Reason (needed to reject)" style="width:190px"><button class="pl-btn" onclick="ptDecide('${esc(id)}','approved')">✅ Approve</button><button class="pl-btn ghost" onclick="ptDecide('${esc(id)}','rejected')">Not approved</button></div>`:(r.decidedBy||r.note?`<div style="font-size:11px;color:var(--soft);margin-top:8px">${r.decidedBy?'Decided by '+hx(r.decidedBy):''}${r.note?' · “'+hx(r.note)+'”':''}</div>`:'');
+  return `<div class="ot-card"><div class="ot-top"><div><div style="font-weight:700">${hx(r.name)} <span style="color:var(--soft);font-weight:400;font-size:12px">${hx(r.empId)}</span></div><div style="font-size:12px;color:var(--soft)">${otWhen(r)} · ${otClock(r.startTime)} → ${otClock(r.stopTime)} · ${ptVeh(r.vehicle)}</div></div><div style="text-align:right"><div style="font-weight:700;font-size:15px">${ptKmTxt(r.km)} km · ₹${fmtRs(r.amount)}</div><div style="font-size:12px">${badge}</div></div></div>
+    <div style="font-size:12px;color:var(--soft);margin-top:6px">Meter: ${ptKmTxt(r.startKm)} → ${ptKmTxt(r.stopKm)} · rate ₹${fmtRs(r.rate)} per km</div>
+    <div class="ot-photos">${photo('start','Start')}${photo('stop','Stop')}</div><div style="margin-top:6px">${map('start','Start place')}${map('stop','Stop place')}</div>${act}</div>`;
+}
+function ptShowPhoto(id,k){ const r=(window._ptAdm||[]).find(x=>x.id===id); if(!r) return; openModal(r.name,(k==='start'?'Petrol trip start · meter ':'Petrol trip stop · meter ')+ptKmTxt(r[k+'Km'])+' km',r[k+'Photo'],r[k+'Lat'],r[k+'Lng'],r[k+'Area']); }
+async function loadPetrolTab(){
+  const el=document.getElementById('petrolList'); if(!el) return; el.innerHTML='<div class="empty">⏳ Loading…</div>';
+  try{
+    const st=document.getElementById('ptFilter').value, rows=(await api('petrolList',{photos:true,status:st}))||[]; window._ptAdm=rows;
+    if(st==='pending') setTabBadge('petrol',rows.length);
+    el.innerHTML=rows.length?rows.map(ptCard).join(''):'<div class="empty"><img class="eimg" src="img/empty-clipboard.webp" alt="" loading="lazy">'+(st==='pending'?'No petrol trip is waiting for a decision.':'No petrol trips here yet.')+'</div>';
+  }catch(e){ el.innerHTML='<div class="msg msg-error show">⚠️ '+hx(e.message)+'</div>'; }
+}
+async function ptDecide(id,status){
+  const n=document.getElementById('ptN_'+id), note=n?n.value.trim():'';
+  if(status==='rejected'&&!note){ alert('Write a short reason for the employee.'); if(n) n.focus(); return; }
+  loading(true,'Saving…');
+  try{ await api('petrolDecide',{id,status,note}); loading(false); loadPetrolTab(); adminBadges(); }
+  catch(e){ loading(false); alert(e.message); }
+}
+async function setEmpPetrol(id,val){
+  try{ if(USE_SHEETS) await api('setPetrolVehicle',{id,vehicle:val}); const e=(_D.employees||[]).find(x=>String(x.id)===String(id)); if(e) e.petrolVehicle=val; saveCache(); }
+  catch(err){ alert('Error: '+err.message); renderEmpList(); }
 }
 
 /* ══ Site Labour Register: the In-charge's screen (sites, workers, daily hazri, payments with signature, hisaab) ══
@@ -7991,7 +8199,7 @@ function perPrint(pfx){
 function initReports(){
   const rm=document.getElementById('rptMonth'); if(rm&&!rm.value) rm.value=todayStr().slice(0,7);
   const s=settingsNow();
-  document.getElementById('setStart').value=s.start; document.getElementById('setGrace').value=s.grace; document.getElementById('setRate').value=s.rate||'';
+  document.getElementById('setStart').value=s.start; document.getElementById('setGrace').value=s.grace; document.getElementById('setRate').value=s.rate||''; { const S=_D.settings||{}; document.getElementById('setPetBike').value=S.petrolRateBike||''; document.getElementById('setPetCar').value=S.petrolRateCar||''; }
   renderDeptList(); try{ wtDraw(); }catch(e){} initAlerts(); initRules(); periodInit('rpt');
   try{ wrDraw(); }catch(e){ console.warn(e); }
 }
@@ -7999,7 +8207,7 @@ async function saveReportSettings(){
   const ok=document.getElementById('setOk');
   const st=String(document.getElementById('setStart').value||'').trim();
   if(st&&!/^\d{1,2}:\d{2}(\s*[AaPp][Mm])?$/.test(st)){ alert('Office start like 09:30 AM'); return; }
-  const settings={officeStart:st?(/[ap]m/i.test(st)?st.toUpperCase().replace(/\s*([AP]M)/,' $1'):fmt12(st+':00')):'',graceMins:document.getElementById('setGrace').value,taRate:document.getElementById('setRate').value};
+  const settings={officeStart:st?(/[ap]m/i.test(st)?st.toUpperCase().replace(/\s*([AP]M)/,' $1'):fmt12(st+':00')):'',graceMins:document.getElementById('setGrace').value,taRate:document.getElementById('setRate').value,petrolRateBike:document.getElementById('setPetBike').value,petrolRateCar:document.getElementById('setPetCar').value};
   loading(true,'Saving…');
   try{ if(USE_SHEETS) await api('saveSettings',{settings}); _D.settings=Object.assign({},_D.settings,settings); saveCache(); loading(false); ok.textContent='✅ Saved.'; ok.classList.add('show'); setTimeout(()=>ok.classList.remove('show'),2500); }
   catch(e){ loading(false); alert('Error: '+e.message); }
@@ -8109,10 +8317,10 @@ function reportPrintHtml(r,who){
 }
 function salaryPrintHtml(r,who){
   const mn=monthName(r.month), R=r.R;
-  const rows=r.list.map(e=>`<tr><td><b>${hx(e.name)}</b><div style="color:var(--soft);font-size:10px">${hx(e.id)}${e.dept?' · '+hx(e.dept):''}</div></td><td>${e.cal}</td><td>${e.work}</td><td>${e.full+e.half}</td><td>${e.half||''}</td><td>${e.late||''}</td><td>${e.ded?'−'+fmtD(e.ded):''}</td><td>${e.leave||''}</td><td>${e.absent||''}</td><td><b>${fmtD(e.payable)}</b></td><td>${e.ot?fmtMins(e.ot):''}</td><td>${e.office||''}</td><td>${e.field||''}</td><td>${e.wfh||''}</td><td>${e.factory||''}</td></tr>`).join('');   // the day-by-day notes stay in the CSV only
+  const rows=r.list.map(e=>`<tr><td><b>${hx(e.name)}</b><div style="color:var(--soft);font-size:10px">${hx(e.id)}${e.dept?' · '+hx(e.dept):''}</div></td><td>${e.cal}</td><td>${e.work}</td><td>${e.full+e.half}</td><td>${e.half||''}</td><td>${e.late||''}</td><td>${e.ded?'−'+fmtD(e.ded):''}</td><td>${e.leave||''}</td><td>${e.absent||''}</td><td><b>${fmtD(e.payable)}</b></td><td>${e.ot?fmtMins(e.ot):''}</td><td>${e.office||''}</td><td>${e.field||''}</td><td>${e.wfh||''}</td><td>${e.factory||''}</td>${r.anyPetrol?`<td>${e.pkm?fmtD(e.pkm):''}</td><td>${e.pamt?fmtRs(e.pamt):''}</td>`:''}</tr>`).join('');   // the day-by-day notes stay in the CSV only
   const body=`<style>.sal{table-layout:fixed}.sal th{white-space:nowrap;text-align:center}.sal th:first-child{text-align:left}.sal td{text-align:center;white-space:nowrap;padding:4px 7px;line-height:1.25}.sal td:first-child{text-align:left;white-space:normal}.sal td:nth-child(10){background:#f3f8f6}</style>
-  <table class="sal"><colgroup><col style="width:20%">${'<col style="width:6%">'.repeat(8)}<col style="width:8%"><col style="width:6%">${'<col style="width:4.5%">'.repeat(4)}</colgroup><thead><tr><th>Employee</th><th>Days</th><th>Work days</th><th>Present</th><th>Half</th><th>Late</th><th>Late cut</th><th>Leave</th><th>Absent</th><th>Payable days</th><th>OT hrs</th><th>Office</th><th>Field</th><th>WFH</th><th>Factory</th></tr></thead><tbody>${rows}</tbody></table>
-  <div class="note">Counted up to ${r.end}. Sundays and holidays are paid. Approved leave is paid. Absences are unpaid. A half day counts as 0.5${R&&R.lateN>0?`. Every ${R.lateN} late marks cost half a day`:''}. Payable days = calendar days − unpaid days. OT hrs = approved overtime, shown for information only; it is not added to payable days. Office / Field / WFH / Factory = days punched in on that work mode.</div>${r.pendDays?`<div class="note"><b>Note:</b> ${r.pendDays} leave day${r.pendDays>1?'s are':' is'} still pending approval and counted as absent here.</div>`:''}
+  <table class="sal"><colgroup>${r.anyPetrol?`<col style="width:17%">${'<col style="width:5.5%">'.repeat(8)}<col style="width:7%"><col style="width:5%">${'<col style="width:4%">'.repeat(4)}${'<col style="width:5.5%">'.repeat(2)}`:`<col style="width:20%">${'<col style="width:6%">'.repeat(8)}<col style="width:8%"><col style="width:6%">${'<col style="width:4.5%">'.repeat(4)}`}</colgroup><thead><tr><th>Employee</th><th>Days</th><th>Work days</th><th>Present</th><th>Half</th><th>Late</th><th>Late cut</th><th>Leave</th><th>Absent</th><th>Payable days</th><th>OT hrs</th><th>Office</th><th>Field</th><th>WFH</th><th>Factory</th>${r.anyPetrol?'<th>Petrol km</th><th>Petrol ₹</th>':''}</tr></thead><tbody>${rows}</tbody></table>
+  <div class="note">Counted up to ${r.end}. Sundays and holidays are paid. Approved leave is paid. Absences are unpaid. A half day counts as 0.5${R&&R.lateN>0?`. Every ${R.lateN} late marks cost half a day`:''}. Payable days = calendar days − unpaid days. OT hrs = approved overtime, shown for information only; it is not added to payable days. Office / Field / WFH / Factory = days punched in on that work mode.${r.anyPetrol?' Petrol km and ₹ are approved trips only.':''}</div>${r.pendDays?`<div class="note"><b>Note:</b> ${r.pendDays} leave day${r.pendDays>1?'s are':' is'} still pending approval and counted as absent here.</div>`:''}
   <div class="sign"><div>Prepared by</div><div>Checked by</div><div>Approved by</div></div>`;
   return printShell({title:'Amitek salary sheet '+mn,heading:'Salary-ready Sheet · '+mn,sub:scopeLabel()+'<br>Attendance counted up to '+r.end,body,who,orient:'landscape'});
 }
@@ -8496,10 +8704,10 @@ document.addEventListener('keydown',e=>{
 init();
 </script>
 <script src="firebase-config.js"></script>
-<script>window.AMK_PAGE_VERSION='2026-12-07.1';</script>
-<script src="notify.js?v=2026-12-07.1"></script>
-<script src="appstore.js?v=2026-12-07.1"></script>
-<script src="policy-lib.js?v=2026-12-07.1"></script>
+<script>window.AMK_PAGE_VERSION='2026-12-08.1';</script>
+<script src="notify.js?v=2026-12-08.1"></script>
+<script src="appstore.js?v=2026-12-08.1"></script>
+<script src="policy-lib.js?v=2026-12-08.1"></script>
 <script>
 /* ══════════════════════════════════════════════════════════════
    POLICIES — legal pages and HR rules.
