@@ -287,7 +287,7 @@ body.rV .tab-btn[onclick="switchTab('places')"]{display:none}
   /* ═══ DESKTOP ADMIN LAYOUT — screens 1024px and wider ═══ */
 @media (min-width:1024px){
   #app:has(#adminScreen.active),#app:has(#supervisorScreen.active){max-width:none}
-  #adminScreen.active{max-width:1440px;margin:0 auto}
+  #adminScreen.active{max-width:none;margin:0 auto}
   #adminScreen>.card{display:grid;grid-template-columns:200px minmax(0,1fr);column-gap:28px;align-items:start;padding:24px 28px}
   #adminScreen .topbar{grid-column:1/-1}
   #adminScreen .tab-row{grid-column:1;grid-row:2/span 20;flex-direction:column;flex-wrap:nowrap;gap:6px;position:sticky;top:16px;margin:0}
@@ -498,7 +498,7 @@ body.rV .tab-btn[onclick="switchTab('places')"]{display:none}
 .lg-sheet .lg-area{font-size:18px;font-weight:700;overflow-wrap:anywhere}.lg-sheet .lg-sub{font-size:13px;color:var(--soft);margin:2px 0 10px}
 .lg-sheet .lg-ver{font-size:13px;font-weight:600;padding:8px 10px;border-radius:12px;margin-bottom:10px}.lg-sheet .lg-ver.good{background:var(--greenBg);color:var(--green)}.lg-sheet .lg-ver.warn{background:var(--amberBg);color:var(--amber)}
 .trk-note{margin:10px 16px 0;padding:9px 12px;border-radius:12px;background:var(--surface2);color:var(--soft);font-size:12px;line-height:1.45}
-.sal-wrap{overflow-x:auto;margin-top:10px}.sal-wrap table{font-size:12px;white-space:nowrap}
+.sal-wrap{overflow:auto;max-height:68vh;margin-top:10px;overscroll-behavior:contain}.sal-wrap table{font-size:12px;white-space:nowrap}.sal-wrap .tbl{overflow:visible}.sal-wrap .tbl th{position:sticky;top:0;z-index:3;background:#e3efee}.sal-wrap .tbl th:first-child,.sal-wrap .tbl td:first-child{position:sticky;left:0;z-index:2;background:#f4f9f8}.sal-wrap .tbl th:first-child{z-index:4;background:#e3efee}
 .ru-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:9px}
 
 /* ── Safety: check now + SOS ── */
@@ -8704,10 +8704,10 @@ document.addEventListener('keydown',e=>{
 init();
 </script>
 <script src="firebase-config.js"></script>
-<script>window.AMK_PAGE_VERSION='2026-12-08.1';</script>
-<script src="notify.js?v=2026-12-08.1"></script>
-<script src="appstore.js?v=2026-12-08.1"></script>
-<script src="policy-lib.js?v=2026-12-08.1"></script>
+<script>window.AMK_PAGE_VERSION='2026-12-08.2';</script>
+<script src="notify.js?v=2026-12-08.2"></script>
+<script src="appstore.js?v=2026-12-08.2"></script>
+<script src="policy-lib.js?v=2026-12-08.2"></script>
 <script>
 /* ══════════════════════════════════════════════════════════════
    POLICIES — legal pages and HR rules.
