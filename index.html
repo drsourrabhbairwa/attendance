@@ -7737,7 +7737,7 @@ function lbAttHtml(){
     return `<div class="lb-row" style="flex-wrap:wrap">${lbAv(w)}<div class="lb-who"><b>${hx(w.name)}</b><small>${hx(lbTradeTxt(w))} · ${hx(lbRateTxt(c))}</small></div>
       <div class="lb-seg" role="group" aria-label="Hazri for ${hx(w.name)}">${['P','H','A'].map(k=>`<button class="${k}${a.st===k?' on':''}"${dis} onclick="lbMark('${esc(c.workerId)}','${k}')" aria-pressed="${a.st===k}">${k}</button>`).join('')}</div>
       ${a.st&&a.st!=='A'?`<div class="lb-ot" style="flex-basis:100%;padding-left:48px">Overtime <button${dis} onclick="lbOt('${esc(c.workerId)}',-1)">−</button><b>${a.ot} h</b><button${dis} onclick="lbOt('${esc(c.workerId)}',1)">+</button></div>`:''}</div>`; }).join('');
-  if(can) h+=`<div class="lb-bar" style="margin-top:12px"><button class="btn btn-outline" onclick="lbPhoto('team')">📷 ${_lb.photo?'Team photo added ✓':'Team photo (optional)'}</button></div><button class="btn btn-primary" onclick="lbSaveDay()">Save today's hazri</button><div class="lb-err" id="lbErr"></div><div class="lb-note">P = full day · H = half day · A = absent. Time and location are saved with it.</div>`;
+  if(can) h+=`<div class="lb-bar" style="margin-top:12px;align-items:center">${_lb.photo?`<img src="${_lb.photo}" alt="Team photo" style="width:56px;height:56px;object-fit:cover;border-radius:10px;border:1px solid var(--border)">`:''}<button class="btn ${_lb.photo?'btn-outline':'btn-primary'}" onclick="lbLiveCam()">📷 ${_lb.photo?'Team photo taken ✓ · take again':'Take team photo (needed)'}</button></div><button class="btn btn-primary" onclick="lbSaveDay()">Save today's hazri</button><div class="lb-err" id="lbErr"></div><div class="lb-note">P = full day · H = half day · A = absent. A live team photo is needed when anyone is present. Time and location are saved with it.</div>`;
   return h;
 }
 function lbMark(id,k){ _lb.att[id]=_lb.att[id]||{st:'',ot:0}; _lb.att[id].st=k; if(k==='A') _lb.att[id].ot=0; labDraw(); }
@@ -7752,6 +7752,7 @@ async function lbPos(){ try{ const f=await freshFix(); return {lat:f.lat,lng:f.l
 async function lbSaveDay(){
   const entries=lbCrew().map(c=>({workerId:c.workerId,st:(_lb.att[c.workerId]||{}).st,ot:(_lb.att[c.workerId]||{}).ot||0})).filter(e=>e.st);
   const er=document.getElementById('lbErr'); if(!entries.length){ er.textContent='Mark at least one worker.'; return; }
+  if(!_lb.photo&&entries.some(e=>e.st==='P'||e.st==='H')){ er.textContent='Take a live photo of the team first. Tap “Take team photo”.'; lbLiveCam(); return; }
   loading(true,'Getting location…');
   try{ const p=await lbPos(); loading(true,'Saving…');
     await api('labDaySave',{empId:currentEmp.id,siteId:_lb.site,date:todayStr(),entries,lat:p.lat,lng:p.lng,photo:_lb.photo||''});
@@ -7904,6 +7905,46 @@ async function lbRemoveCrew(){ if(!confirm('Remove this worker from the site? Th
   try{ await api('labCrewRemove',{empId:currentEmp.id,siteId:_lb.site,workerId:_lb.form.id}); _lb.form=null; loading(false); await labRefresh(false); }catch(e){ loading(false); lbErr(e.message); } }
 /* photos: worker face, ID proof, team */
 let _lbPhotoFor='';
+/* Live team photo for labour hazri: the camera opens inside the app (no gallery); date, time and site are printed on the photo */
+let _lbCam=null;
+function lbCamStop(){ try{ if(_lbCam) _lbCam.getTracks().forEach(t=>t.stop()); }catch(e){} _lbCam=null; }
+function lbCamClose(){ lbCamStop(); const o=document.getElementById('lbCamOv'); if(o) o.remove(); document.body.style.overflow=''; }
+async function lbLiveCam(){
+  lbCamClose();
+  const o=document.createElement('div'); o.id='lbCamOv'; o.setAttribute('role','dialog'); o.setAttribute('aria-label','Team photo');
+  o.style.cssText='position:fixed;inset:0;z-index:9998;background:#0B1615;display:flex;flex-direction:column;padding:14px;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px));gap:12px';
+  o.innerHTML=`<div style="color:#fff;font-weight:700;font-size:16px">📷 Team photo · ${hx((lbSite()||{}).name||'Site')}</div>
+    <div style="flex:1;min-height:0;border-radius:16px;overflow:hidden;background:#000;position:relative"><video id="lbCamV" autoplay playsinline muted style="width:100%;height:100%;object-fit:cover"></video><div id="lbCamTip" style="position:absolute;left:0;right:0;bottom:0;padding:10px;color:#fff;font-size:13px;text-align:center;background:linear-gradient(transparent,rgba(0,0,0,.6))">Keep all the workers in the photo</div></div>
+    <div style="display:flex;gap:10px"><button class="btn btn-outline" style="flex:0 0 auto;background:#fff" onclick="lbCamFlip()">🔄 Flip</button><button class="btn btn-primary" style="flex:1" onclick="lbCamSnap()">📸 Take photo</button><button class="btn btn-outline" style="flex:0 0 auto;background:#fff" onclick="lbCamClose()">Cancel</button></div>
+    <div id="lbCamAlt" style="display:none;color:#cfe;font-size:13px;text-align:center">Camera did not open. <label style="text-decoration:underline;cursor:pointer">Use the phone camera<input type="file" accept="image/*" capture="environment" style="display:none" onchange="lbCamFile(this)"></label></div>`;
+  document.body.appendChild(o); document.body.style.overflow='hidden';
+  await lbCamOpen(window._lbFace||'environment');
+}
+async function lbCamOpen(face){
+  lbCamStop(); window._lbFace=face;
+  try{
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia) throw new Error('no camera');
+    _lbCam=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:face},width:{ideal:1920},height:{ideal:1080}},audio:false});
+    const v=document.getElementById('lbCamV'); if(!v){ lbCamStop(); return; } v.srcObject=_lbCam; await v.play().catch(()=>{});
+  }catch(e){ const a=document.getElementById('lbCamAlt'), t=document.getElementById('lbCamTip'); if(a) a.style.display='block'; if(t) t.textContent='The camera did not open. Allow camera for this app in phone settings.'; }
+}
+function lbCamFlip(){ lbCamOpen(window._lbFace==='user'?'environment':'user'); }
+function lbCamFinish(src,w,h){
+  const m=1280, k=Math.min(1,m/Math.max(w,h)), c=document.createElement('canvas'); c.width=Math.round(w*k); c.height=Math.round(h*k);
+  const x=c.getContext('2d'); x.drawImage(src,0,0,c.width,c.height);
+  const txt=new Date().toLocaleString('en-IN',{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'})+' · '+((lbSite()||{}).name||'')+' · '+((currentEmp&&currentEmp.name)||'');
+  const fs=Math.max(14,Math.round(c.width/42)); x.font='600 '+fs+'px system-ui,sans-serif';
+  x.fillStyle='rgba(0,0,0,.55)'; x.fillRect(0,c.height-fs*1.9,c.width,fs*1.9); x.fillStyle='#fff'; x.fillText(txt,fs*0.6,c.height-fs*0.65,c.width-fs*1.2);
+  _lb.photo=c.toDataURL('image/jpeg',0.72); lbCamClose(); labDraw(); toastMsg('✅ Team photo taken');
+}
+function lbCamSnap(){ const v=document.getElementById('lbCamV'); if(!v||!v.videoWidth){ alert('The camera is not ready yet. Wait a second and try again.'); return; } lbCamFinish(v,v.videoWidth,v.videoHeight); }
+function lbCamFile(inp){
+  const f=inp.files&&inp.files[0]; if(!f) return;
+  if(f.lastModified&&Date.now()-f.lastModified>5*60*1000){ alert('Please take a new photo now. An old photo from the gallery cannot be used.'); return; }
+  const img=new Image(), u=URL.createObjectURL(f);
+  img.onload=()=>{ URL.revokeObjectURL(u); lbCamFinish(img,img.naturalWidth,img.naturalHeight); };
+  img.onerror=()=>{ URL.revokeObjectURL(u); alert('That photo could not be opened. Try again.'); }; img.src=u;
+}
 function lbPhoto(kind){ _lbPhotoFor=kind; const el=document.getElementById('lbFile'); el.value=''; el.click(); }
 async function labFilePicked(inp){
   const f=inp.files&&inp.files[0]; if(!f) return;
@@ -8752,10 +8793,10 @@ document.addEventListener('keydown',e=>{
 init();
 </script>
 <script src="firebase-config.js"></script>
-<script>window.AMK_PAGE_VERSION='2026-12-09.1';</script>
-<script src="notify.js?v=2026-12-09.1"></script>
-<script src="appstore.js?v=2026-12-09.1"></script>
-<script src="policy-lib.js?v=2026-12-09.1"></script>
+<script>window.AMK_PAGE_VERSION='2026-12-09.2';</script>
+<script src="notify.js?v=2026-12-09.2"></script>
+<script src="appstore.js?v=2026-12-09.2"></script>
+<script src="policy-lib.js?v=2026-12-09.2"></script>
 <script>
 /* ══════════════════════════════════════════════════════════════
    POLICIES — legal pages and HR rules.
