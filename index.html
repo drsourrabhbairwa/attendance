@@ -2366,10 +2366,10 @@ body.rec-on{padding-top:calc(40px + env(safe-area-inset-top,0px))}
         <div><label style="margin:0 0 4px">Travel ₹ per km</label><input type="number" id="setRate" min="0" step="0.5" placeholder="0"></div>
         <div><label style="margin:0 0 4px">⛽ Petrol ₹/km · Bike</label><input type="number" id="setPetBike" min="0" step="0.5" placeholder="0"></div>
         <div><label style="margin:0 0 4px">⛽ Petrol ₹/km · Car</label><input type="number" id="setPetCar" min="0" step="0.5" placeholder="0"></div>
-        <div><label style="margin:0 0 4px">🍱 Lunch (min, 0 = off)</label><input type="number" id="setLunch" min="0" max="180" placeholder="30"></div>
-        <div><label style="margin:0 0 4px">☕ Break name</label><input type="text" id="setBrkName" maxlength="30" placeholder="Short break"></div>
-        <div><label style="margin:0 0 4px">☕ Break total (min, 0 = off)</label><input type="number" id="setBrkMins" min="0" max="240" placeholder="60"></div>
-        <div><label style="margin:0 0 4px">☕ Break in how many parts</label><input type="number" id="setBrkParts" min="1" max="10" placeholder="4"></div>
+        <div><label style="margin:0 0 4px">⏱️ Break time a day, lunch included (min, 0 = off)</label><input type="number" id="setBrkMins" min="0" max="240" placeholder="60"></div>
+        <div><label style="margin:0 0 4px">⏱️ In how many parts (lunch counts as one)</label><input type="number" id="setBrkParts" min="1" max="10" placeholder="4"></div>
+        <div><label style="margin:0 0 4px">🍱 Lunch button</label><select id="setLunch"><option value="30">On</option><option value="0">Off</option></select></div>
+        <div><label style="margin:0 0 4px">☕ Name of the short break</label><input type="text" id="setBrkName" maxlength="30" placeholder="Short break"></div>
         <div><button onclick="saveReportSettings()" style="padding:9px 13px;background:var(--accent);color:#fff;border:none;border-radius:var(--rs);cursor:pointer;font-weight:700;font-family:inherit;font-size:13px">Save</button></div>
       </div>
       <div class="msg msg-success" id="setOk"></div>
@@ -7609,7 +7609,7 @@ function bkLeft(){   // minutes left (negative = over) for the break that is run
   const d=_bk.data; if(!d||!d.open) return null;
   const st=bkClockMins(d.open.start); if(st==null) return null;
   const ran=Math.max(0,bkNowMins()-st), c=d.cfg||{};
-  const allow=d.open.kind==='lunch'?(+c.lunch||0):Math.max(0,(+c.mins||0)-((+d.used||0)-(+d.open.mins||0)));
+  const allow=Math.max(0,(+c.mins||0)-((+d.used||0)-(+d.open.mins||0)));   // lunch and short breaks share one break time
   return allow-ran;
 }
 function bkFmt(m){ m=Math.round(Math.abs(m)); return m>=60?Math.floor(m/60)+' h '+(m%60)+' min':m+' min'; }
@@ -7623,9 +7623,12 @@ function bkTiles(T){
     if(!_bk.tick) _bk.tick=setInterval(()=>{ const e=document.getElementById('hmBkSub'); if(!e||!bkOpen()){ clearInterval(_bk.tick); _bk.tick=null; return; } e.textContent=bkSub(); const l=bkLeft(); const b=e.closest('.hm-tile'); if(b) b.classList.toggle('bk-over',l!=null&&l<0); },20000);
     return;
   }
-  if(+c.lunch>0&&!d.lunchTaken) T.push(`<button class="hm-tile" onclick="bkStart('lunch')"><div class="ti">🍱</div><b>Lunch break</b><span>${+c.lunch} min · once a day</span></button>`);
   const left=Math.max(0,(+c.mins||0)-(+d.used||0)), parts=Math.max(0,(+c.parts||0)-(+d.parts||0));
-  if(+c.mins>0&&left>0&&parts>0) T.push(`<button class="hm-tile" onclick="bkStart('break')"><div class="ti">☕</div><b>${nm}</b><span>${bkFmt(left)} left · ${parts} of ${+c.parts} left</span></button>`);
+  if(!(+c.mins>0)||left<=0||parts<=0) return;
+  const tot=bkFmt(+c.mins||0), lun=+c.lunch>0&&!d.lunchTaken;
+  T.push(`<div class="bk-group"><div class="bk-head">⏱️ Break time today: <b>${bkFmt(left)} left</b> of ${tot} · ${parts} of ${+c.parts} breaks left${+c.lunch>0?' · lunch is one of them':''}</div><div class="bk-row">
+    ${lun?`<button class="hm-tile" onclick="bkStart('lunch')"><div class="ti">🍱</div><b>Lunch</b><span>From the same ${tot}</span></button>`:''}
+    <button class="hm-tile" onclick="bkStart('break')"><div class="ti">☕</div><b>${nm}</b><span>From the same ${tot}</span></button></div></div>`);
 }
 async function bkStart(kind){
   if(_bk.busy) return; _bk.busy=true;
@@ -7643,7 +7646,7 @@ async function bkEnd(){
 function bkAdminLine(b){
   if(!b||!b.list||!b.list.length) return '';
   const parts=b.list.map(x=>(x.kind==='lunch'?'🍱 ':'☕ ')+x.start.replace(/:\d\d (?=[AP]M)/,' ')+' · '+x.mins+' min').join('\n');
-  return `<span class="bk-chip${b.over?' over':''}" title="${hx(parts)}">☕ ${bkFmt((+b.used||0)+(+b.lunch||0))}${b.over?' · '+bkFmt(b.over)+' over':''}</span>`;
+  return `<span class="bk-chip${b.over?' over':''}" title="${hx(parts)}">☕ ${bkFmt(+b.used||0)}${b.over?' · '+bkFmt(b.over)+' over':''}</span>`;
 }
 /* The staff list of employees may not carry the vehicle, so ask the server once after sign-in */
 let _ptVehSrv=null, _ptOpen=false, _ptAsk='';
@@ -8426,7 +8429,7 @@ function perPrint(pfx){
 function initReports(){
   const rm=document.getElementById('rptMonth'); if(rm&&!rm.value) rm.value=todayStr().slice(0,7);
   const s=settingsNow();
-  document.getElementById('setStart').value=s.start; document.getElementById('setGrace').value=s.grace; document.getElementById('setRate').value=s.rate||''; { const S=_D.settings||{}; document.getElementById('setPetBike').value=S.petrolRateBike||''; document.getElementById('setPetCar').value=S.petrolRateCar||''; document.getElementById('setLunch').value=S.lunchMins||''; document.getElementById('setBrkName').value=S.breakName||''; document.getElementById('setBrkMins').value=S.breakMins||''; document.getElementById('setBrkParts').value=S.breakParts||''; }
+  document.getElementById('setStart').value=s.start; document.getElementById('setGrace').value=s.grace; document.getElementById('setRate').value=s.rate||''; { const S=_D.settings||{}; document.getElementById('setPetBike').value=S.petrolRateBike||''; document.getElementById('setPetCar').value=S.petrolRateCar||''; document.getElementById('setLunch').value=String(S.lunchMins)==='0'?'0':'30'; document.getElementById('setBrkName').value=S.breakName||''; document.getElementById('setBrkMins').value=S.breakMins||''; document.getElementById('setBrkParts').value=S.breakParts||''; }
   renderDeptList(); try{ wtDraw(); }catch(e){} initAlerts(); initRules(); periodInit('rpt');
   try{ wrDraw(); }catch(e){ console.warn(e); }
 }
@@ -8434,7 +8437,7 @@ async function saveReportSettings(){
   const ok=document.getElementById('setOk');
   const st=String(document.getElementById('setStart').value||'').trim();
   if(st&&!/^\d{1,2}:\d{2}(\s*[AaPp][Mm])?$/.test(st)){ alert('Office start like 09:30 AM'); return; }
-  const settings={officeStart:st?(/[ap]m/i.test(st)?st.toUpperCase().replace(/\s*([AP]M)/,' $1'):fmt12(st+':00')):'',graceMins:document.getElementById('setGrace').value,taRate:document.getElementById('setRate').value,petrolRateBike:document.getElementById('setPetBike').value,petrolRateCar:document.getElementById('setPetCar').value,lunchMins:document.getElementById('setLunch').value.trim(),breakName:document.getElementById('setBrkName').value.trim().slice(0,30),breakMins:document.getElementById('setBrkMins').value.trim(),breakParts:document.getElementById('setBrkParts').value.trim()};
+  const settings={officeStart:st?(/[ap]m/i.test(st)?st.toUpperCase().replace(/\s*([AP]M)/,' $1'):fmt12(st+':00')):'',graceMins:document.getElementById('setGrace').value,taRate:document.getElementById('setRate').value,petrolRateBike:document.getElementById('setPetBike').value,petrolRateCar:document.getElementById('setPetCar').value,lunchMins:document.getElementById('setLunch').value,breakName:document.getElementById('setBrkName').value.trim().slice(0,30),breakMins:document.getElementById('setBrkMins').value.trim(),breakParts:document.getElementById('setBrkParts').value.trim()};
   loading(true,'Saving…');
   try{ if(USE_SHEETS) await api('saveSettings',{settings}); _D.settings=Object.assign({},_D.settings,settings); saveCache(); loading(false); ok.textContent='✅ Saved.'; ok.classList.add('show'); setTimeout(()=>ok.classList.remove('show'),2500); }
   catch(e){ loading(false); alert('Error: '+e.message); }
@@ -8931,10 +8934,10 @@ document.addEventListener('keydown',e=>{
 init();
 </script>
 <script src="firebase-config.js"></script>
-<script>window.AMK_PAGE_VERSION='2026-12-10.1';</script>
-<script src="notify.js?v=2026-12-10.1"></script>
-<script src="appstore.js?v=2026-12-10.1"></script>
-<script src="policy-lib.js?v=2026-12-10.1"></script>
+<script>window.AMK_PAGE_VERSION='2026-12-10.2';</script>
+<script src="notify.js?v=2026-12-10.2"></script>
+<script src="appstore.js?v=2026-12-10.2"></script>
+<script src="policy-lib.js?v=2026-12-10.2"></script>
 <script>
 /* ══════════════════════════════════════════════════════════════
    POLICIES — legal pages and HR rules.
@@ -9209,7 +9212,7 @@ try{ if(currentEmp&&polEl('homeScreen').classList.contains('active')) polHome();
 .mm-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.mm-sum button{border:1px solid var(--border);background:var(--surface);border-radius:12px;padding:8px 4px;cursor:pointer;font:inherit}.mm-sum b{display:block;font-size:17px}.mm-sum span{font-size:11px;color:var(--soft)}
 .mm-list{list-style:none;padding:0;margin:6px 0 0}.mm-list li{padding:6px 0;border-top:1px solid var(--border);font-size:13px}
 .sal-tap{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;border-bottom:1px dotted currentColor}
-.sal-flt{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}.sal-flt input,.sal-flt select{height:36px;padding:0 10px;border:1px solid var(--border);border-radius:10px;background:var(--surface);font-size:13px;min-width:0}.sal-flt input{flex:1 1 200px}.sal-flt select{flex:0 1 auto}.sal-flt-n{font-size:12px;color:var(--soft);font-weight:600;margin-left:auto}.hm-tile.bk-over{border-color:#E5484D!important;background:#FFF1F1!important}.hm-tile.bk-over span{color:#C02B30!important;font-weight:700}.bk-chip{display:inline-block;margin-top:3px;padding:1px 7px;border-radius:999px;background:rgba(16,70,74,.07);color:#10464A;font-size:10.5px;font-weight:600;white-space:nowrap}.bk-chip.over{background:#FFF1F1;color:#C02B30}.tbl-sticky{overflow:auto;max-height:72vh;overscroll-behavior:contain;border-radius:12px}.tbl-sticky .tbl{overflow:visible}.tbl-sticky .tbl th{position:sticky;top:0;z-index:3;background:#e3efee}.pc-thumb{width:44px;height:44px;object-fit:cover;border-radius:10px;vertical-align:middle;margin-right:8px;border:1px solid var(--border)}.pc-set{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:8px;font-size:13px}.pc-set select{height:34px;margin-left:6px;border:1px solid var(--border);border-radius:10px;padding:0 8px}.pc-sum{color:var(--soft);font-weight:600}.saf-two{display:flex;flex-direction:column;gap:6px}.sal-cat{display:inline-block;margin-top:3px;padding:1px 7px;border-radius:999px;background:rgba(16,70,74,.07);color:var(--ag-ink,#10464A);font-size:10.5px;font-weight:600}.sal-why{list-style:none;margin:8px 0 0;padding:0;max-height:52vh;overflow:auto}.sal-why li{padding:5px 0;border-top:1px solid var(--border)}
+.sal-flt{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}.sal-flt input,.sal-flt select{height:36px;padding:0 10px;border:1px solid var(--border);border-radius:10px;background:var(--surface);font-size:13px;min-width:0}.sal-flt input{flex:1 1 200px}.sal-flt select{flex:0 1 auto}.sal-flt-n{font-size:12px;color:var(--soft);font-weight:600;margin-left:auto}.bk-group{grid-column:1/-1;border:1px solid var(--border);border-radius:16px;padding:10px;background:var(--surface)}.bk-head{font-size:13px;color:var(--ink,#10211F);margin:2px 4px 10px}.bk-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}.bk-row .hm-tile{margin:0}.hm-tile.bk-over{border-color:#E5484D!important;background:#FFF1F1!important}.hm-tile.bk-over span{color:#C02B30!important;font-weight:700}.bk-chip{display:inline-block;margin-top:3px;padding:1px 7px;border-radius:999px;background:rgba(16,70,74,.07);color:#10464A;font-size:10.5px;font-weight:600;white-space:nowrap}.bk-chip.over{background:#FFF1F1;color:#C02B30}.tbl-sticky{overflow:auto;max-height:72vh;overscroll-behavior:contain;border-radius:12px}.tbl-sticky .tbl{overflow:visible}.tbl-sticky .tbl th{position:sticky;top:0;z-index:3;background:#e3efee}.pc-thumb{width:44px;height:44px;object-fit:cover;border-radius:10px;vertical-align:middle;margin-right:8px;border:1px solid var(--border)}.pc-set{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:8px;font-size:13px}.pc-set select{height:34px;margin-left:6px;border:1px solid var(--border);border-radius:10px;padding:0 8px}.pc-sum{color:var(--soft);font-weight:600}.saf-two{display:flex;flex-direction:column;gap:6px}.sal-cat{display:inline-block;margin-top:3px;padding:1px 7px;border-radius:999px;background:rgba(16,70,74,.07);color:var(--ag-ink,#10464A);font-size:10.5px;font-weight:600}.sal-why{list-style:none;margin:8px 0 0;padding:0;max-height:52vh;overflow:auto}.sal-why li{padding:5px 0;border-top:1px solid var(--border)}
 .sal-late{color:#B45309;font-weight:700;font-size:11px}.sal-sum{font-variant-numeric:tabular-nums;background:var(--surface2);border-radius:10px;padding:8px 10px;margin-bottom:8px}
 .otp{display:flex;gap:8px;justify-content:center;margin:6px 0 12px}
 .otp-d{width:44px;height:54px;padding:0;margin:0;text-align:center;font-size:22px;font-weight:700;border-radius:14px;border:1.5px solid var(--border);background:rgba(255,255,255,.72);caret-color:#1F7A5A;transition:border-color .15s,transform .15s,box-shadow .15s}
