@@ -2106,7 +2106,7 @@ body.rec-on{padding-top:calc(40px + env(safe-area-inset-top,0px))}
       <button onclick="loadAttTab()">Search</button>
       <button onclick="exportCSV()" style="background:var(--green)">⬇ CSV</button>
     </div>
-    <div style="overflow-x:auto">
+    <div class="tbl-sticky">
       <table class="tbl">
         <thead><tr><th>Photo</th><th>Name</th><th>ID</th><th>Status</th><th>Punch In</th><th>Punch Out</th><th>Meetings</th><th>Hours</th><th>Location</th><th>Day route</th><th class="sa-only" style="display:none">Set punch</th></tr></thead>
         <tbody id="attBody"></tbody>
@@ -2366,6 +2366,10 @@ body.rec-on{padding-top:calc(40px + env(safe-area-inset-top,0px))}
         <div><label style="margin:0 0 4px">Travel ₹ per km</label><input type="number" id="setRate" min="0" step="0.5" placeholder="0"></div>
         <div><label style="margin:0 0 4px">⛽ Petrol ₹/km · Bike</label><input type="number" id="setPetBike" min="0" step="0.5" placeholder="0"></div>
         <div><label style="margin:0 0 4px">⛽ Petrol ₹/km · Car</label><input type="number" id="setPetCar" min="0" step="0.5" placeholder="0"></div>
+        <div><label style="margin:0 0 4px">🍱 Lunch (min, 0 = off)</label><input type="number" id="setLunch" min="0" max="180" placeholder="30"></div>
+        <div><label style="margin:0 0 4px">☕ Break name</label><input type="text" id="setBrkName" maxlength="30" placeholder="Short break"></div>
+        <div><label style="margin:0 0 4px">☕ Break total (min, 0 = off)</label><input type="number" id="setBrkMins" min="0" max="240" placeholder="60"></div>
+        <div><label style="margin:0 0 4px">☕ Break in how many parts</label><input type="number" id="setBrkParts" min="1" max="10" placeholder="4"></div>
         <div><button onclick="saveReportSettings()" style="padding:9px 13px;background:var(--accent);color:#fff;border:none;border-radius:var(--rs);cursor:pointer;font-weight:700;font-family:inherit;font-size:13px">Save</button></div>
       </div>
       <div class="msg msg-success" id="setOk"></div>
@@ -3480,12 +3484,57 @@ function handleEmpPoll(d){
 function showCheckPrompt(c){
   const m=document.getElementById('chkModal'); if(!m) return;
   if(_chkShown!==c.id){ _chkShown=c.id; if(window.AmkNotify) AmkNotify.alarmStart(); else beep(4); }
+  if(c.kind==='photo'){
+    const ph=_chkPhoto[c.id];
+    document.getElementById('chkBody').innerHTML=`<div class="chk-ic">📸</div><h3>Photo check</h3>
+    <p>Please send a <b>live selfie</b> with your location now. You have <b>10 minutes</b>.</p>
+    ${ph?`<img src="${ph}" alt="Your selfie" style="width:96px;height:96px;object-fit:cover;border-radius:14px;margin:4px auto 8px;display:block">`:''}
+    <div id="chkMsg" class="chk-msg"></div>
+    <button class="btn" id="chkSend" style="background:var(--accent);color:#fff" onclick="${ph?`answerMyCheck('${esc(c.id)}')`:`chkSelfie('${esc(c.id)}')`}">${ph?'📍 Send selfie and location':'📸 Take selfie'}</button>
+    ${ph?`<button class="btn btn-outline" onclick="chkSelfie('${esc(c.id)}')">Take the selfie again</button>`:''}`;
+    m.classList.add('open'); return;
+  }
   document.getElementById('chkBody').innerHTML=`<div class="chk-ic">📍</div><h3>Please confirm your location</h3>
     <p><b>${hx(c.requestedBy||'The office')}</b> asked for your location${c.note?': “'+hx(c.note)+'”':''}.</p>
     <div id="chkMsg" class="chk-msg"></div>
     <button class="btn" id="chkSend" style="background:var(--accent);color:#fff" onclick="answerMyCheck('${esc(c.id)}')">📍 Send my location</button>
     <button class="btn btn-outline" onclick="snoozeCheck('${esc(c.id)}')">Later (5 min)</button>`;
   m.classList.add('open');
+}
+/* Photo check: a live selfie taken inside the app (no gallery), with the date and time printed on it */
+const _chkPhoto={}; let _chkCam=null;
+function chkCamStop(){ try{ if(_chkCam) _chkCam.getTracks().forEach(t=>t.stop()); }catch(e){} _chkCam=null; const o=document.getElementById('chkCamOv'); if(o) o.remove(); }
+async function chkSelfie(id){
+  chkCamStop();
+  const o=document.createElement('div'); o.id='chkCamOv'; o.setAttribute('role','dialog'); o.setAttribute('aria-label','Take a selfie');
+  o.style.cssText='position:fixed;inset:0;z-index:10050;background:#0B1615;display:flex;flex-direction:column;padding:14px;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px));gap:12px';
+  o.innerHTML=`<div style="color:#fff;font-weight:700;font-size:16px">📸 Selfie for the photo check</div>
+    <div style="flex:1;min-height:0;border-radius:16px;overflow:hidden;background:#000;position:relative"><video id="chkCamV" autoplay playsinline muted style="width:100%;height:100%;object-fit:cover;transform:scaleX(-1)"></video><div id="chkCamTip" style="position:absolute;left:0;right:0;bottom:0;padding:10px;color:#fff;font-size:13px;text-align:center;background:linear-gradient(transparent,rgba(0,0,0,.6))">Keep your face inside the screen</div></div>
+    <div style="display:flex;gap:10px"><button class="btn btn-primary" style="flex:1;margin:0" onclick="chkSnap('${esc(id)}')">📸 Take selfie</button><button class="btn btn-outline" style="flex:0 0 auto;background:#fff;margin:0" onclick="chkCamStop()">Cancel</button></div>
+    <div id="chkCamAlt" style="display:none;color:#cfe;font-size:13px;text-align:center">Camera did not open. <label style="text-decoration:underline;cursor:pointer">Use the phone camera<input type="file" accept="image/*" capture="user" style="display:none" onchange="chkCamFile(this,'${esc(id)}')"></label></div>`;
+  document.body.appendChild(o);
+  try{
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia) throw new Error('no camera');
+    _chkCam=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'user'},width:{ideal:1280},height:{ideal:720}},audio:false});
+    const v=document.getElementById('chkCamV'); if(!v){ chkCamStop(); return; } v.srcObject=_chkCam; await v.play().catch(()=>{});
+  }catch(e){ const a=document.getElementById('chkCamAlt'), t=document.getElementById('chkCamTip'); if(a) a.style.display='block'; if(t) t.textContent='The camera did not open. Allow camera for this app in phone settings.'; }
+}
+function chkFinish(id,src,w,h,mirror){
+  const k=Math.min(1,960/Math.max(w,h)), c=document.createElement('canvas'); c.width=Math.round(w*k); c.height=Math.round(h*k);
+  const x=c.getContext('2d'); if(mirror){ x.translate(c.width,0); x.scale(-1,1); } x.drawImage(src,0,0,c.width,c.height); x.setTransform(1,0,0,1,0,0);
+  const txt=new Date().toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})+' · '+((currentEmp&&currentEmp.name)||'');
+  const fs=Math.max(13,Math.round(c.width/30)); x.font='600 '+fs+'px system-ui,sans-serif';
+  x.fillStyle='rgba(0,0,0,.55)'; x.fillRect(0,c.height-fs*1.9,c.width,fs*1.9); x.fillStyle='#fff'; x.fillText(txt,fs*0.6,c.height-fs*0.65,c.width-fs*1.2);
+  _chkPhoto[id]=c.toDataURL('image/jpeg',0.7); chkCamStop();
+  const ck=(_chkPending||[]).find(q=>q.id===id); if(ck){ _chkShown=id; showCheckPrompt(ck); }
+}
+function chkSnap(id){ const v=document.getElementById('chkCamV'); if(!v||!v.videoWidth){ alert('The camera is not ready yet. Wait a second and try again.'); return; } chkFinish(id,v,v.videoWidth,v.videoHeight,true); }
+function chkCamFile(inp,id){
+  const f=inp.files&&inp.files[0]; if(!f) return;
+  if(f.lastModified&&Date.now()-f.lastModified>5*60*1000){ alert('Please take a new selfie now. An old photo from the gallery cannot be used.'); return; }
+  const img=new Image(), u=URL.createObjectURL(f);
+  img.onload=()=>{ URL.revokeObjectURL(u); chkFinish(id,img,img.naturalWidth,img.naturalHeight,false); };
+  img.onerror=()=>{ URL.revokeObjectURL(u); alert('That photo could not be opened. Try again.'); }; img.src=u;
 }
 function hideCheckPrompt(){ try{ if(window.AmkNotify) AmkNotify.alarmStop(); }catch(e){} const m=document.getElementById('chkModal'); if(m) m.classList.remove('open'); }
 function snoozeCheck(id){ _chkSnooze[id]=Date.now()+5*60000; _chkShown=''; hideCheckPrompt(); renderEmpSafety(); }
@@ -3501,6 +3550,7 @@ async function answerMyCheck(id){
   }
   const area=await reverseGeocode(pos.lat,pos.lng);
   const p={id,empId:emp.id,date:todayStr(),time:nowTime(),lat:pos.lat.toFixed(6),lng:pos.lng.toFixed(6),area,accuracy:pos.acc,source:NATIVE?'app':'web'};
+  if(_chkPhoto[id]) p.photo=_chkPhoto[id];
   if(bat.battery!==undefined){ p.battery=bat.battery; p.charging=bat.charging; }
   const sw=mySite();
   if(sw&&sw.siteLat){
@@ -3508,12 +3558,12 @@ async function answerMyCheck(id){
     Object.assign(p,{siteId:sw.id,siteLat:sw.siteLat,siteLng:sw.siteLng,distMeters:dist,status,withinBound:status==='YES',mode:sw.mode||'site'});
   }
   try{ await api('answerCheck',p); }catch(e){ msg.className='chk-msg show bad'; btn.disabled=false; msg.textContent='⚠️ Could not send ('+e.message+'). Check your internet and try again.'; return; }
-  _chkDone[id]=1; _chkPending=_chkPending.filter(c=>c.id!==id);
-  msg.className='chk-msg show ok'; msg.innerHTML='✅ Location sent: '+hx(area||'received'); setTimeout(()=>{ hideCheckPrompt(); renderEmpSafety(); },1800);
+  _chkDone[id]=1; _chkPending=_chkPending.filter(c=>c.id!==id); const wasPhoto=!!_chkPhoto[id]; delete _chkPhoto[id];
+  msg.className='chk-msg show ok'; msg.innerHTML=(wasPhoto?'✅ Selfie and location sent: ':'✅ Location sent: ')+hx(area||'received'); setTimeout(()=>{ hideCheckPrompt(); renderEmpSafety(); },1800);
 }
 async function tellOfficeNoGps(id,why){
   const emp=currentEmp, msg=document.getElementById('chkMsg'); if(!emp) return;
-  try{ await api('answerCheck',{id,empId:emp.id,gps:false,area:why,date:todayStr(),time:nowTime(),source:NATIVE?'app':'web'}); _chkDone[id]=1; _chkPending=_chkPending.filter(c=>c.id!==id); msg.className='chk-msg show ok'; msg.textContent='✅ The office knows your GPS is not working.'; setTimeout(()=>{ hideCheckPrompt(); renderEmpSafety(); },2000); }
+  try{ await api('answerCheck',Object.assign({id,empId:emp.id,gps:false,area:why,date:todayStr(),time:nowTime(),source:NATIVE?'app':'web'},_chkPhoto[id]?{photo:_chkPhoto[id]}:{})); _chkDone[id]=1; _chkPending=_chkPending.filter(c=>c.id!==id); msg.className='chk-msg show ok'; msg.textContent='✅ The office knows your GPS is not working.'; setTimeout(()=>{ hideCheckPrompt(); renderEmpSafety(); },2000); }
   catch(e){ msg.className='chk-msg show bad'; msg.textContent='⚠️ Could not send ('+e.message+').'; }
 }
 
@@ -3637,7 +3687,18 @@ function safEmps(role){
   if(role==='sup'&&currentSupervisor){ const as=(currentSupervisor.assignedEmp||'').split(',').map(s=>s.trim().toUpperCase()).filter(Boolean); if(as.length) l=l.filter(e=>as.includes(String(e.id).toUpperCase())); }
   return l.sort((a,b)=>String(a.name).localeCompare(String(b.name)));
 }
+function pcMins(a,b){ const x=Date.parse(a), y=Date.parse(b); return isNaN(x)||isNaN(y)?null:Math.max(0,Math.round((y-x)/60000)); }
+function photoCheckLine(c){
+  const t=_saf.now;
+  if(c.status==='answered'){
+    const m=pcMins(c.requestedAt,c.answeredAt), late=m!=null&&m>10;
+    return `${c.photo?`<a href="${hx(c.photo)}" target="_blank" rel="noopener"><img src="${hx(c.photo)}" alt="Selfie" class="pc-thumb"></a>`:''}<span style="color:${late?'var(--amber)':'var(--green)'};font-weight:700">${late?'⏰ Late':'✅ On time'}</span> · answered in ${m==null?'?':m} min · ${hhmm(c.answeredAt)}${c.lat?` · ${hx(c.area||'')} <a class="map-link" href="${mapsUrl(c.lat,c.lng)}" target="_blank">📍 Map</a>`:c.result==='NO GPS'?' · GPS off':''}`;
+  }
+  if(c.status==='pending') return `<span style="color:var(--amber);font-weight:700">⏳ Waiting for selfie</span> · asked ${agoText(c.requestedAt,t)}`;
+  return `<span style="color:var(--red);font-weight:700">❌ No answer</span> · asked ${hhmm(c.requestedAt)}`;
+}
 function checkLine(c){
+  if(c.kind==='photo') return photoCheckLine(c);
   const t=_saf.now, wait=agoText(c.requestedAt,t);
   if(c.status==='answered'){
     const r=c.result, col=r==='YES'||r==='LOCATED'?'var(--green)':r==='NO'||r==='NO GPS'||r==='FAKE GPS'?'var(--red)':'var(--amber)';
@@ -3674,14 +3735,35 @@ function renderSafety(elId,role){
   el.innerHTML=`<h3 style="margin:0 0 8px;font-size:15px">🚨 Emergencies ${live.length?'<span class="viol-badge">'+live.length+' open</span>':''}</h3>
     ${live.length?live.map(card).join(''):'<div class="saf-none">✅ No open emergency.</div>'}
     ${done.length?`<details class="saf-done"><summary>Recently closed (${done.length})</summary>${done.map(card).join('')}</details>`:''}
+    ${pcSection(role,elId)}
     <h3 style="margin:16px 0 4px;font-size:15px">📍 Check now</h3>
     <div style="font-size:12px;color:var(--soft);margin-bottom:8px">Ask someone to confirm where they are. Their phone beeps and asks for a location; you see the answer here. No answer in 10 minutes → you are e-mailed.</div>
     <input type="text" id="safFilter_${role}" class="saf-in" placeholder="Search name or ID…" value="${hx(flt)}" oninput="renderSafety('${esc(elId)}','${esc(role)}');var f=document.getElementById('safFilter_${role}');f.focus();f.setSelectionRange(f.value.length,f.value.length)">
     ${emps.length?emps.map(e=>{ const c=last[String(e.id).toUpperCase()], pend=c&&c.status==='pending';
-      return `<div class="saf-emp"><div><b>${hx(e.name)}</b> <small>${hx(e.id)}</small><div class="saf-meta">${c?checkLine(c):'Never asked'}</div></div><button class="sb chk" ${pend?'disabled':''} onclick="askCheck('${esc(e.id)}')">${pend?'⏳ Asked':'📍 Check now'}</button></div>`; }).join(''):'<div class="saf-none">No staff found.</div>'}
+      return `<div class="saf-emp"><div><b>${hx(e.name)}</b> <small>${hx(e.id)}</small><div class="saf-meta">${c?checkLine(c):'Never asked'}</div></div><div class="saf-two"><button class="sb chk" ${pend?'disabled':''} onclick="askCheck('${esc(e.id)}')">${pend?'⏳ Asked':'📍 Check now'}</button><button class="sb chk" ${pend?'disabled':''} onclick="askPhotoCheck('${esc(e.id)}')">📸 Selfie now</button></div></div>`; }).join(''):'<div class="saf-none">No staff found.</div>'}
     ${!showAll&&empsAll.length>emps.length?`<button type="button" class="saf-all" onclick="(window._safAll=window._safAll||{})['${esc(role)}']=1;renderSafety('${esc(elId)}','${esc(role)}')">Show all ${empsAll.length} staff</button>`:''}`;
   Object.keys(keepV).forEach(k=>{ const i=document.getElementById(k); if(i) i.value=keepV[k]; });
   if(focusId&&focusId.startsWith('an_')){ const i=document.getElementById(focusId); if(i) i.focus(); }
+}
+/* Admin: surprise photo checks (WFH staff) — the number a day, today's results, and a button to ask one person now */
+function pcSection(role,elId){
+  const today=todayStr(), all=(_saf.checks||[]).filter(c=>c.kind==='photo'&&String(c.requestedAt).slice(0,10)===today);
+  const n=String((_D.settings||{}).photoChecks||'0'), ans=all.filter(c=>c.status==='answered'), late=ans.filter(c=>{ const m=pcMins(c.requestedAt,c.answeredAt); return m!=null&&m>10; }).length, miss=all.filter(c=>c.status==='missed').length;
+  const opt=v=>`<option value="${v}"${n===v?' selected':''}>${v==='0'?'Off':v+' a day'}</option>`;
+  return `<h3 style="margin:16px 0 4px;font-size:15px">📸 Surprise photo checks · Work From Home</h3>
+    <div style="font-size:12px;color:var(--soft);margin-bottom:8px">At times nobody knows in advance, the phone of each person working from home asks for a live selfie and the location. They have 10 minutes. Nobody is asked during lunch, a break, a meeting or personal work.</div>
+    <div class="pc-set">${isSuper()?`<label>How many a day <select id="pcN" onchange="pcSave(this.value,'${esc(elId)}','${esc(role)}')">${['0','1','2','3'].map(opt).join('')}</select></label>`:`<span>${n==='0'?'Switched off':n+' a day'}</span>`}
+      <span class="pc-sum">Today: ${all.length} asked · ${ans.length-late} on time · ${late} late · ${miss} no answer</span></div>
+    ${all.length?all.slice(0,30).map(c=>`<div class="saf-emp"><div><b>${hx(c.name)}</b> <small>${hx(c.empId)}</small>${c.auto?'':' <small>· asked by '+hx(c.requestedBy||'admin')+'</small>'}<div class="saf-meta">${photoCheckLine(c)}</div></div></div>`).join(''):'<div class="saf-none">No photo check today yet.</div>'}`;
+}
+async function pcSave(v,elId,role){
+  try{ await api('saveSettings',{settings:{photoChecks:v}}); _D.settings=Object.assign({},_D.settings,{photoChecks:v}); saveCache(); safToast(v==='0'?'Photo checks switched off.':'Photo checks: '+v+' a day for Work From Home staff.'); }
+  catch(e){ safToast(e.message,true); }
+  renderSafety(elId,role);
+}
+async function askPhotoCheck(empId){
+  try{ const r=await api('requestCheck',{empId,kind:'photo'}); safToast(r&&r.already?'Already asked — waiting for the answer.':'Asked '+empNameOf(empId)+' for a selfie now.'); if(_safRole){ _saf=await api('getSafety',{})||_saf; renderSafetyViews(); } }
+  catch(e){ safToast(e.message,true); }
 }
 async function askCheck(empId){
   try{
@@ -3948,9 +4030,10 @@ async function payrollBuild(){
   const list=emps.map(e=>{
     const m=monthStory(e,byEmp[key(e.id)]||{},start,end,R); pendDays+=m.pend;
     const pt=ptBy[key(e.id)]||{km:0,amt:0,pend:0,list:[]};
-    return Object.assign(m,{ot:otBy[key(e.id)]||0,ots:otList[key(e.id)]||[],pkm:Math.round(pt.km*10)/10,pamt:Math.round(pt.amt*100)/100,ppend:Math.round(pt.pend*10)/10,pl:pt.list});
+    const bkl=Object.values(byEmp[key(e.id)]||{}).filter(r=>r.date>=start&&r.date<=end&&r.breaks&&r.breaks.over>0).map(r=>({date:r.date,over:+r.breaks.over,b:r.breaks})).sort((a,b)=>a.date<b.date?-1:1);
+    return Object.assign(m,{bko:bkl.reduce((t,x)=>t+x.over,0),bkl,ot:otBy[key(e.id)]||0,ots:otList[key(e.id)]||[],pkm:Math.round(pt.km*10)/10,pamt:Math.round(pt.amt*100)/100,ppend:Math.round(pt.pend*10)/10,pl:pt.list});
   }).sort((a,b)=>(b.full+b.half*0.5)-(a.full+a.half*0.5)||b.payable-a.payable||(a.name<b.name?-1:1));   // most present first, least present at the bottom
-  return {month:mv,end,list,R,pendDays,anyNoMode:list.some(x=>x.nomode>0),anyPetrol:list.some(x=>x.pkm>0||x.ppend>0)};
+  return {month:mv,end,list,R,pendDays,anyNoMode:list.some(x=>x.nomode>0),anyPetrol:list.some(x=>x.pkm>0||x.ppend>0),anyBreak:list.some(x=>x.bko>0)};
 }
 const fmtD=n=>Number.isInteger(n)?String(n):n.toFixed(1);
 const salCat=c=>c==='field'?'🚗 Field':c==='wfh'?'🏠 Work From Home':'🏢 Office / Factory';   // the staff type set in the Staff tab
@@ -3980,6 +4063,7 @@ function salWhy(i,k,src){
     wfh:['Work From Home days',`${e.wfh} day${e.wfh===1?'':'s'} punched in on Work From Home.`+li(S.wfh,late2)],
     factory:['Factory days',`${e.factory} day${e.factory===1?'':'s'} punched in on Factory work.`+li(S.factory,late2)],
     nomode:['Mode not recorded',`${e.nomode} day${e.nomode===1?'':'s'} with a punch-in but no work mode saved (older punches, or punched by an admin).`+li(S.nomode,late2)],
+    bko:['Break time over the limit',`${bkFmt(e.bko)} over on ${e.bkl.length} day${e.bkl.length===1?'':'s'}. Lunch and breaks are paid; this is only shown so you know. Nothing is cut.`+li(e.bkl,x=>'<b>'+day(x.date)+'</b> · '+bkFmt(x.over)+' over ('+x.b.list.map(y=>(y.kind==='lunch'?'lunch ':'')+y.mins+' min').join(', ')+')')],
     pkm:['Petrol km (approved)',`${fmtD(e.pkm)} km from approved petrol trips.`+(e.ppend?` <b>${fmtD(e.ppend)} km</b> more is still waiting for approval and is not counted.`:'')+li(e.pl,x=>'<b>'+day(x.date)+'</b> · '+hx(x.vehicle==='car'?'Car':'Bike')+' · '+fmtD(+x.km)+' km · ₹'+fmtRs(+x.amount))],
     pamt:['Petrol allowance (approved)',`₹${fmtRs(e.pamt)} in total, from approved trips only.`+li(e.pl,x=>'<b>'+day(x.date)+'</b> · '+fmtD(+x.km)+' km × ₹'+fmtRs(+x.rate)+' = ₹'+fmtRs(+x.amount))],
     ot:['Overtime (approved)',`${fmtMins(e.ot)} in total. Shown for information; not added to payable days.`+li(e.ots,x=>'<b>'+(x.d?day(x.d):'—')+'</b> · '+fmtMins(x.m)+(x.why?' · '+hx(x.why):''))]
@@ -3996,7 +4080,7 @@ function salFilterBar(r){
     <input id="sfQ" type="search" placeholder="🔍 Search name or ID" oninput="salRender()">
     <select id="sfDept" onchange="salRender()">${o('','All departments')}${depts.map(d=>o(d,d)).join('')}</select>
     <select id="sfCat" onchange="salRender()">${o('','All staff types')}${o('office','🏢 Office / Factory')}${o('field','🚗 Field')}${o('wfh','🏠 Work From Home')}</select>
-    <select id="sfShow" onchange="salRender()">${o('','Everyone')}${o('absent','Has absent days')}${o('late','Has late marks')}${o('half','Has half days')}${o('leave','Has leave')}${o('zero','Payable is 0')}${r.R.offMin?o('short','Below minimum days'):''}${r.anyPetrol?o('petrol','Has petrol'):''}</select>
+    <select id="sfShow" onchange="salRender()">${o('','Everyone')}${o('absent','Has absent days')}${o('late','Has late marks')}${o('half','Has half days')}${o('leave','Has leave')}${o('zero','Payable is 0')}${r.R.offMin?o('short','Below minimum days'):''}${r.anyPetrol?o('petrol','Has petrol'):''}${r.anyBreak?o('bko','Break time over'):''}</select>
     <select id="sfSort" onchange="salRender()">${o('present','Most present first')}${o('least','Least present first')}${o('pay','Payable: high to low')}${o('name','Name A to Z')}</select>
     <span id="sfCount" class="sal-flt-n"></span>
   </div>`;
@@ -4013,12 +4097,13 @@ function salRender(){
     if(sh==='absent'&&!e.absent) return false; if(sh==='late'&&!e.late) return false; if(sh==='half'&&!e.half) return false;
     if(sh==='leave'&&!e.leave) return false; if(sh==='zero'&&e.payable>0) return false; if(sh==='short'&&!e.short) return false;
     if(sh==='petrol'&&!(e.pkm>0||e.ppend>0)) return false;
+    if(sh==='bko'&&!(e.bko>0)) return false;
     return true;
   };
   const cmp={present:(a,b)=>pres(b.e)-pres(a.e)||b.e.payable-a.e.payable,least:(a,b)=>pres(a.e)-pres(b.e)||a.e.payable-b.e.payable,pay:(a,b)=>b.e.payable-a.e.payable||pres(b.e)-pres(a.e),name:()=>0}[so]||(()=>0);
   const view=r.list.map((e,i)=>({e,i})).filter(x=>ok(x.e)).sort((a,b)=>cmp(a,b)||(a.e.name<b.e.name?-1:1));
   const n=document.getElementById('sfCount'); if(n) n.textContent=view.length===r.list.length?r.list.length+' people':'Showing '+view.length+' of '+r.list.length;
-  box.innerHTML=`${view.length?'':'<div class="empty" style="margin-top:10px">Nobody matches these filters.</div>'}<div class="sal-wrap"${view.length?'':' hidden'}><table class="tbl"><thead><tr><th>Employee</th><th>Days</th><th>Work days</th><th>Present</th><th>Half</th><th>Late</th><th>Late cut</th><th>Leave</th><th>Absent</th><th>Payable</th><th>OT hrs</th><th>🏢 Office</th><th>🚗 Field</th><th>🏠 WFH</th><th>🏭 Factory</th>${r.anyNoMode?'<th>Mode not set</th>':''}${r.anyPetrol?'<th>⛽ Petrol km</th><th>⛽ Petrol ₹</th>':''}</tr></thead><tbody>${view.map(({e,i})=>`<tr><td><b>${hx(e.name)}</b><div style="color:var(--soft);font-size:11px">${hx(e.id)}${e.dept?' · '+hx(e.dept):''}</div><div class="sal-cat">${salCat(e.cat)}</div></td>${[['cal',e.cal],['work',e.work],['present',e.full],['half',e.half||''],['late',e.late||''],['ded',e.ded?'−'+fmtD(e.ded):''],['leave',e.leave||''],['absent',e.absent||''],['pay','<b>'+fmtD(e.payable)+'</b>'],['ot',e.ot?fmtMins(e.ot):''],['office',e.office||''],['field',e.field||''],['wfh',e.wfh||''],['factory',e.factory||'']].concat(r.anyNoMode?[['nomode',e.nomode||'']]:[]).concat(r.anyPetrol?[['pkm',e.pkm?fmtD(e.pkm):''],['pamt',e.pamt?'₹'+fmtRs(e.pamt):'']]:[]).map(c=>c[1]===''?'<td></td>':`<td><button type="button" class="sal-tap" onclick="salWhy(${i},'${c[0]}')" title="Tap to see the days behind this number">${c[1]}</button></td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  box.innerHTML=`${view.length?'':'<div class="empty" style="margin-top:10px">Nobody matches these filters.</div>'}<div class="sal-wrap"${view.length?'':' hidden'}><table class="tbl"><thead><tr><th>Employee</th><th>Days</th><th>Work days</th><th>Present</th><th>Half</th><th>Late</th><th>Late cut</th><th>Leave</th><th>Absent</th><th>Payable</th><th>OT hrs</th><th>🏢 Office</th><th>🚗 Field</th><th>🏠 WFH</th><th>🏭 Factory</th>${r.anyNoMode?'<th>Mode not set</th>':''}${r.anyPetrol?'<th>⛽ Petrol km</th><th>⛽ Petrol ₹</th>':''}${r.anyBreak?'<th>☕ Break over</th>':''}</tr></thead><tbody>${view.map(({e,i})=>`<tr><td><b>${hx(e.name)}</b><div style="color:var(--soft);font-size:11px">${hx(e.id)}${e.dept?' · '+hx(e.dept):''}</div><div class="sal-cat">${salCat(e.cat)}</div></td>${[['cal',e.cal],['work',e.work],['present',e.full],['half',e.half||''],['late',e.late||''],['ded',e.ded?'−'+fmtD(e.ded):''],['leave',e.leave||''],['absent',e.absent||''],['pay','<b>'+fmtD(e.payable)+'</b>'],['ot',e.ot?fmtMins(e.ot):''],['office',e.office||''],['field',e.field||''],['wfh',e.wfh||''],['factory',e.factory||'']].concat(r.anyNoMode?[['nomode',e.nomode||'']]:[]).concat(r.anyPetrol?[['pkm',e.pkm?fmtD(e.pkm):''],['pamt',e.pamt?'₹'+fmtRs(e.pamt):'']]:[]).concat(r.anyBreak?[['bko',e.bko?bkFmt(e.bko):'']]:[]).map(c=>c[1]===''?'<td></td>':`<td><button type="button" class="sal-tap" onclick="salWhy(${i},'${c[0]}')" title="Tap to see the days behind this number">${c[1]}</button></td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 }
 async function payrollShow(){
   const el=document.getElementById('salContent'); el.innerHTML='<div class="empty">⏳ Working it out…</div>';
@@ -4362,7 +4447,8 @@ function renderHomeActs(){
   const inNow=!!(rec&&rec.punchIn&&!rec.punchOut), am=inNow&&getActiveMeeting(rec), sw=mySiteManual();
   const T=[];
   const W=wmOn();
-  if(inNow&&!am&&!W){
+  if(inNow&&!am) bkTiles(T);
+  if(inNow&&!am&&!W&&!bkOpen()){
     if(mySiteManual()) T.push(`<button class="hm-tile blocked" onclick="openPunch()"><div class="ti">🚗</div><b>Going for meeting</b><span>⛔ Stop site work first</span></button>`);
     else T.push(`<button class="hm-tile" onclick="openPunch('meeting')"><div class="ti">🚗</div><b>Going for meeting</b><span>Leave office · tap again when back</span></button>`);
     if(mySiteManual()) T.push(`<button class="hm-tile blocked" onclick="openPunch()"><div class="ti">🏃</div><b>Urgent personal work</b><span>⛔ Stop site work first</span></button>`);
@@ -6434,7 +6520,7 @@ async function loadAttTab(){
       const loc=r.punchIn&&r.punchIn.lat?`<a class="map-link" href="${mapsUrl(r.punchIn.lat,r.punchIn.lng)}" target="_blank">📍 Map</a>`:hasPi?'<span style="font-size:10px;color:var(--soft)">No GPS</span>':'<span class="nil">—</span>';
       const meet=mCnt>0?`<button class="badge b-meeting" onclick="showAttDetail('${esc(r.name)}','${esc(r.date)}')" style="border:none;cursor:pointer">${(()=>{const p=(r.meetings||[]).filter(x=>x.kind==='personal').length;return (mCnt-p?'🚗 '+(mCnt-p):'')+(p?(mCnt-p?' ':'')+'🏃 '+p:'');})()}</button>`:'<span class="nil">—</span>';
       const route=hasPi?`<button class="map-link" style="border:none;cursor:pointer" onclick="openRoute('${esc(String(r.empId))}','${esc(r.name)}','${esc(r.date)}')">🗺️ Route</button>`:'<span class="nil">—</span>';
-      return`<tr><td>${photo}</td><td style="font-weight:600">${hx(r.name)}</td><td style="color:var(--soft)">${hx(r.empId)}</td><td>${status}</td><td>${hasPi?fmt12(r.punchIn.time)+geoFlag(r.punchIn)+faceFlag(r.punchIn):'—'}</td><td>${hasPo?fmt12(r.punchOut.time)+autoPill(r)+geoFlag(r.punchOut)+faceFlag(r.punchOut):'—'}</td><td>${meet}</td><td>${hrs}</td><td>${loc}</td><td>${route}</td>${isSuper()?`<td><button class="map-link" style="border:none;cursor:pointer" onclick="spOpen('${esc(String(r.empId))}','${esc(r.name)}','${esc(r.date)}')">✏️ Set</button></td>`:''}</tr>`;
+      return`<tr><td>${photo}</td><td style="font-weight:600">${hx(r.name)}</td><td style="color:var(--soft)">${hx(r.empId)}</td><td>${status}</td><td>${hasPi?fmt12(r.punchIn.time)+geoFlag(r.punchIn)+faceFlag(r.punchIn):'—'}</td><td>${hasPo?fmt12(r.punchOut.time)+autoPill(r)+geoFlag(r.punchOut)+faceFlag(r.punchOut):'—'}</td><td>${meet}</td><td>${hrs}${r.breaks?'<div>'+bkAdminLine(r.breaks)+'</div>':''}</td><td>${loc}</td><td>${route}</td>${isSuper()?`<td><button class="map-link" style="border:none;cursor:pointer" onclick="spOpen('${esc(String(r.empId))}','${esc(r.name)}','${esc(r.date)}')">✏️ Set</button></td>`:''}</tr>`;
     }).join('');
     document.querySelectorAll('.sa-only').forEach(x=>x.style.display=isSuper()?'':'none');
     window._lastAtt=rows;
@@ -7507,6 +7593,58 @@ const fmtRs=n=>{ n=Number(n)||0; return Number.isInteger(n)?String(n):n.toFixed(
 const ptVeh=v=>v==='car'?'🚗 Car':v==='bike'?'🏍️ Bike':'';
 const ptKmTxt=n=>{ n=Number(n)||0; return (Math.round(n*10)/10).toLocaleString('en-IN'); };
 function ptOpenRow(){ return _pt.data&&(_pt.data.trips||[]).find(t=>t.status==='open')||null; }
+/* ══ Lunch and breaks: staff start and end them on the home screen. One lunch a day; the short break (the admin can rename it) has a total time that may be split
+   into a few parts. Both are paid. Going over only shows a warning here and the extra minutes on the admin's screens. */
+let _bk={data:null,ask:'',busy:false,tick:null};
+function bkGet(){
+  if(!currentEmp||!USE_SHEETS) return null;
+  const key=String(currentEmp.id)+'|'+todayStr();
+  if(_bk.ask!==key){ _bk.ask=key; api('breakMy',{empId:currentEmp.id}).then(d=>{ _bk.data=d||null; try{ renderHomeActs(); }catch(e){} }).catch(()=>{}); }
+  return _bk.data;
+}
+function bkOpen(){ const d=_bk.data; return !!(d&&d.open&&_bk.ask===(currentEmp?String(currentEmp.id)+'|'+todayStr():'')); }
+function bkClockMins(t){ const m=parseTimeMins(t); return m==null||isNaN(m)?null:m; }
+function bkNowMins(){ const n=new Date(); return n.getHours()*60+n.getMinutes()+n.getSeconds()/60; }
+function bkLeft(){   // minutes left (negative = over) for the break that is running now
+  const d=_bk.data; if(!d||!d.open) return null;
+  const st=bkClockMins(d.open.start); if(st==null) return null;
+  const ran=Math.max(0,bkNowMins()-st), c=d.cfg||{};
+  const allow=d.open.kind==='lunch'?(+c.lunch||0):Math.max(0,(+c.mins||0)-((+d.used||0)-(+d.open.mins||0)));
+  return allow-ran;
+}
+function bkFmt(m){ m=Math.round(Math.abs(m)); return m>=60?Math.floor(m/60)+' h '+(m%60)+' min':m+' min'; }
+function bkSub(){ const l=bkLeft(); if(l==null) return 'Tap when you are back'; return l>=0?bkFmt(l)+' left · tap when back':'⚠️ '+bkFmt(l)+' over · tap when back'; }
+function bkTiles(T){
+  const d=bkGet(); if(!d||!d.cfg) return;
+  const c=d.cfg, nm=hx(c.name||'Short break');
+  if(d.open){
+    const lu=d.open.kind==='lunch', l=bkLeft();
+    T.push(`<button class="hm-tile live${l!=null&&l<0?' bk-over':''}" onclick="bkEnd()"><div class="ti">${lu?'🍱':'☕'}</div><b>I am back from ${lu?'lunch':nm}</b><span id="hmBkSub">${bkSub()}</span></button>`);
+    if(!_bk.tick) _bk.tick=setInterval(()=>{ const e=document.getElementById('hmBkSub'); if(!e||!bkOpen()){ clearInterval(_bk.tick); _bk.tick=null; return; } e.textContent=bkSub(); const l=bkLeft(); const b=e.closest('.hm-tile'); if(b) b.classList.toggle('bk-over',l!=null&&l<0); },20000);
+    return;
+  }
+  if(+c.lunch>0&&!d.lunchTaken) T.push(`<button class="hm-tile" onclick="bkStart('lunch')"><div class="ti">🍱</div><b>Lunch break</b><span>${+c.lunch} min · once a day</span></button>`);
+  const left=Math.max(0,(+c.mins||0)-(+d.used||0)), parts=Math.max(0,(+c.parts||0)-(+d.parts||0));
+  if(+c.mins>0&&left>0&&parts>0) T.push(`<button class="hm-tile" onclick="bkStart('break')"><div class="ti">☕</div><b>${nm}</b><span>${bkFmt(left)} left · ${parts} of ${+c.parts} left</span></button>`);
+}
+async function bkStart(kind){
+  if(_bk.busy) return; _bk.busy=true;
+  try{ const d=await api('breakStart',{empId:currentEmp.id,name:currentEmp.name,kind}); _bk.data=d; toastMsg(kind==='lunch'?'🍱 Lunch started. Enjoy your meal.':'☕ '+((d.cfg&&d.cfg.name)||'Break')+' started.'); }
+  catch(e){ alert(e.message); }
+  _bk.busy=false; try{ renderHomeActs(); }catch(e){}
+}
+async function bkEnd(){
+  if(_bk.busy) return; _bk.busy=true;
+  try{ const d=await api('breakEnd',{empId:currentEmp.id,name:currentEmp.name}); _bk.data=d; toastMsg(d&&d.over?'Welcome back. You were '+bkFmt(d.over)+' over today.':'✅ Welcome back.'); }
+  catch(e){ alert(e.message); }
+  _bk.busy=false; try{ renderHomeActs(); }catch(e){}
+}
+/* Admin: a short line about one person's breaks on one day */
+function bkAdminLine(b){
+  if(!b||!b.list||!b.list.length) return '';
+  const parts=b.list.map(x=>(x.kind==='lunch'?'🍱 ':'☕ ')+x.start.replace(/:\d\d (?=[AP]M)/,' ')+' · '+x.mins+' min').join('\n');
+  return `<span class="bk-chip${b.over?' over':''}" title="${hx(parts)}">☕ ${bkFmt((+b.used||0)+(+b.lunch||0))}${b.over?' · '+bkFmt(b.over)+' over':''}</span>`;
+}
 /* The staff list of employees may not carry the vehicle, so ask the server once after sign-in */
 let _ptVehSrv=null, _ptOpen=false, _ptAsk='';
 function ptMyVeh(){
@@ -8288,7 +8426,7 @@ function perPrint(pfx){
 function initReports(){
   const rm=document.getElementById('rptMonth'); if(rm&&!rm.value) rm.value=todayStr().slice(0,7);
   const s=settingsNow();
-  document.getElementById('setStart').value=s.start; document.getElementById('setGrace').value=s.grace; document.getElementById('setRate').value=s.rate||''; { const S=_D.settings||{}; document.getElementById('setPetBike').value=S.petrolRateBike||''; document.getElementById('setPetCar').value=S.petrolRateCar||''; }
+  document.getElementById('setStart').value=s.start; document.getElementById('setGrace').value=s.grace; document.getElementById('setRate').value=s.rate||''; { const S=_D.settings||{}; document.getElementById('setPetBike').value=S.petrolRateBike||''; document.getElementById('setPetCar').value=S.petrolRateCar||''; document.getElementById('setLunch').value=S.lunchMins||''; document.getElementById('setBrkName').value=S.breakName||''; document.getElementById('setBrkMins').value=S.breakMins||''; document.getElementById('setBrkParts').value=S.breakParts||''; }
   renderDeptList(); try{ wtDraw(); }catch(e){} initAlerts(); initRules(); periodInit('rpt');
   try{ wrDraw(); }catch(e){ console.warn(e); }
 }
@@ -8296,7 +8434,7 @@ async function saveReportSettings(){
   const ok=document.getElementById('setOk');
   const st=String(document.getElementById('setStart').value||'').trim();
   if(st&&!/^\d{1,2}:\d{2}(\s*[AaPp][Mm])?$/.test(st)){ alert('Office start like 09:30 AM'); return; }
-  const settings={officeStart:st?(/[ap]m/i.test(st)?st.toUpperCase().replace(/\s*([AP]M)/,' $1'):fmt12(st+':00')):'',graceMins:document.getElementById('setGrace').value,taRate:document.getElementById('setRate').value,petrolRateBike:document.getElementById('setPetBike').value,petrolRateCar:document.getElementById('setPetCar').value};
+  const settings={officeStart:st?(/[ap]m/i.test(st)?st.toUpperCase().replace(/\s*([AP]M)/,' $1'):fmt12(st+':00')):'',graceMins:document.getElementById('setGrace').value,taRate:document.getElementById('setRate').value,petrolRateBike:document.getElementById('setPetBike').value,petrolRateCar:document.getElementById('setPetCar').value,lunchMins:document.getElementById('setLunch').value.trim(),breakName:document.getElementById('setBrkName').value.trim().slice(0,30),breakMins:document.getElementById('setBrkMins').value.trim(),breakParts:document.getElementById('setBrkParts').value.trim()};
   loading(true,'Saving…');
   try{ if(USE_SHEETS) await api('saveSettings',{settings}); _D.settings=Object.assign({},_D.settings,settings); saveCache(); loading(false); ok.textContent='✅ Saved.'; ok.classList.add('show'); setTimeout(()=>ok.classList.remove('show'),2500); }
   catch(e){ loading(false); alert('Error: '+e.message); }
@@ -8793,10 +8931,10 @@ document.addEventListener('keydown',e=>{
 init();
 </script>
 <script src="firebase-config.js"></script>
-<script>window.AMK_PAGE_VERSION='2026-12-09.2';</script>
-<script src="notify.js?v=2026-12-09.2"></script>
-<script src="appstore.js?v=2026-12-09.2"></script>
-<script src="policy-lib.js?v=2026-12-09.2"></script>
+<script>window.AMK_PAGE_VERSION='2026-12-10.1';</script>
+<script src="notify.js?v=2026-12-10.1"></script>
+<script src="appstore.js?v=2026-12-10.1"></script>
+<script src="policy-lib.js?v=2026-12-10.1"></script>
 <script>
 /* ══════════════════════════════════════════════════════════════
    POLICIES — legal pages and HR rules.
@@ -9071,7 +9209,7 @@ try{ if(currentEmp&&polEl('homeScreen').classList.contains('active')) polHome();
 .mm-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.mm-sum button{border:1px solid var(--border);background:var(--surface);border-radius:12px;padding:8px 4px;cursor:pointer;font:inherit}.mm-sum b{display:block;font-size:17px}.mm-sum span{font-size:11px;color:var(--soft)}
 .mm-list{list-style:none;padding:0;margin:6px 0 0}.mm-list li{padding:6px 0;border-top:1px solid var(--border);font-size:13px}
 .sal-tap{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;border-bottom:1px dotted currentColor}
-.sal-flt{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}.sal-flt input,.sal-flt select{height:36px;padding:0 10px;border:1px solid var(--border);border-radius:10px;background:var(--surface);font-size:13px;min-width:0}.sal-flt input{flex:1 1 200px}.sal-flt select{flex:0 1 auto}.sal-flt-n{font-size:12px;color:var(--soft);font-weight:600;margin-left:auto}.sal-cat{display:inline-block;margin-top:3px;padding:1px 7px;border-radius:999px;background:rgba(16,70,74,.07);color:var(--ag-ink,#10464A);font-size:10.5px;font-weight:600}.sal-why{list-style:none;margin:8px 0 0;padding:0;max-height:52vh;overflow:auto}.sal-why li{padding:5px 0;border-top:1px solid var(--border)}
+.sal-flt{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}.sal-flt input,.sal-flt select{height:36px;padding:0 10px;border:1px solid var(--border);border-radius:10px;background:var(--surface);font-size:13px;min-width:0}.sal-flt input{flex:1 1 200px}.sal-flt select{flex:0 1 auto}.sal-flt-n{font-size:12px;color:var(--soft);font-weight:600;margin-left:auto}.hm-tile.bk-over{border-color:#E5484D!important;background:#FFF1F1!important}.hm-tile.bk-over span{color:#C02B30!important;font-weight:700}.bk-chip{display:inline-block;margin-top:3px;padding:1px 7px;border-radius:999px;background:rgba(16,70,74,.07);color:#10464A;font-size:10.5px;font-weight:600;white-space:nowrap}.bk-chip.over{background:#FFF1F1;color:#C02B30}.tbl-sticky{overflow:auto;max-height:72vh;overscroll-behavior:contain;border-radius:12px}.tbl-sticky .tbl{overflow:visible}.tbl-sticky .tbl th{position:sticky;top:0;z-index:3;background:#e3efee}.pc-thumb{width:44px;height:44px;object-fit:cover;border-radius:10px;vertical-align:middle;margin-right:8px;border:1px solid var(--border)}.pc-set{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:8px;font-size:13px}.pc-set select{height:34px;margin-left:6px;border:1px solid var(--border);border-radius:10px;padding:0 8px}.pc-sum{color:var(--soft);font-weight:600}.saf-two{display:flex;flex-direction:column;gap:6px}.sal-cat{display:inline-block;margin-top:3px;padding:1px 7px;border-radius:999px;background:rgba(16,70,74,.07);color:var(--ag-ink,#10464A);font-size:10.5px;font-weight:600}.sal-why{list-style:none;margin:8px 0 0;padding:0;max-height:52vh;overflow:auto}.sal-why li{padding:5px 0;border-top:1px solid var(--border)}
 .sal-late{color:#B45309;font-weight:700;font-size:11px}.sal-sum{font-variant-numeric:tabular-nums;background:var(--surface2);border-radius:10px;padding:8px 10px;margin-bottom:8px}
 .otp{display:flex;gap:8px;justify-content:center;margin:6px 0 12px}
 .otp-d{width:44px;height:54px;padding:0;margin:0;text-align:center;font-size:22px;font-weight:700;border-radius:14px;border:1.5px solid var(--border);background:rgba(255,255,255,.72);caret-color:#1F7A5A;transition:border-color .15s,transform .15s,box-shadow .15s}
