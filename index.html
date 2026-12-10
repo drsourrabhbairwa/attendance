@@ -2071,24 +2071,24 @@ body.rec-on{padding-top:calc(40px + env(safe-area-inset-top,0px))}
     <div style="display:flex;gap:6px"><button class="org-act" id="adminSwitch" style="display:none" onclick="openSwitch()">🔀 Switch</button><button class="org-act" id="adminMyWork" style="display:none" onclick="leaveManage()">🏠 My work</button><button class="org-act" id="myPwBtn" style="display:none" onclick="openMyPassword()">🔑 My password</button><button class="btn-sm btn-danger" style="border:none;cursor:pointer;color:#fff;font-weight:700;padding:7px 13px;border-radius:var(--rs)" onclick="adminLogout()">Logout</button></div>
   </div>
   <div class="tab-row">
-    <button class="tab-btn active" onclick="switchTab('attendance')">📅 Attendance</button>
-    <button class="tab-btn" onclick="switchTab('live')">👁 Live</button>
-    <button class="tab-btn" onclick="switchTab('monthly')">📊 Monthly</button>
-    <button class="tab-btn" onclick="switchTab('leaves')">📋 Leaves</button>
-    <button class="tab-btn" onclick="switchTab('overtime')">⏱ Overtime</button>
-    <button class="tab-btn" onclick="switchTab('petrol')">⛽ Petrol</button>
-    <button class="tab-btn" onclick="switchTab('employees')">👥 Staff</button>
-    <button class="tab-btn" onclick="switchTab('places')">📍 Places</button>
-    <button class="tab-btn sa-only" onclick="switchTab('holidays')">🗓 Holidays</button>
-    <button class="tab-btn sa-only" onclick="switchTab('policies')">📜 Policies</button>
-    <button class="tab-btn" onclick="switchTab('leads')">🤝 Leads</button>
-    <button class="tab-btn" onclick="switchTab('tasks')">✅ Tasks</button>
-    <button class="tab-btn" onclick="switchTab('travel')">🚗 Travel km</button>
-    <button class="tab-btn" onclick="switchTab('reports')">📈 Reports</button>
-    <button class="tab-btn" onclick="switchTab('corrections')">✏️ Corrections</button>
-    <button class="tab-btn sa-only" onclick="switchTab('log')">🧾 Log</button>
-    <button class="tab-btn" onclick="switchTab('safety')">🚨 Safety</button>
-    <button class="tab-btn" id="tabBtnOrg" onclick="switchTab('org')">👑 Managers &amp; Hierarchy</button>
+    <button class="tab-btn active" onclick="switchTab('attendance')"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/><path d="m8.5 15 2.3 2.3 4.7-4.6"/></svg><span class="tb-l">Attendance</span><span class="tb-n" hidden></span></button>
+    <button class="tab-btn" onclick="switchTab('live')"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2.4"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 16.2a6 6 0 0 0 0-8.4M5 5a10 10 0 0 0 0 14M19 19a10 10 0 0 0 0-14"/></svg><span class="tb-l">Live</span><span class="tb-n" hidden></span></button>
+    <button class="tab-btn" onclick="switchTab('monthly')"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16"/><rect x="5.5" y="11" width="3" height="6.5" rx="1"/><rect x="10.5" y="6.5" width="3" height="11" rx="1"/><rect x="15.5" y="13.5" width="3" height="4" rx="1"/></svg><span class="tb-l">Monthly</span><span class="tb-n" hidden></span></button>
+    <button class="tab-btn" onclick="switchTab('leaves')"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 2.8h6v2.6H9z"/><path d="M8.5 11h7M8.5 14.5h7M8.5 18h4"/></svg><span class="tb-l">Leaves</span><span class="tb-n" hidden></span></button>
+    <button class="tab-btn" onclick="switchTab('overtime')"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4.2l2.8 1.8M9.5 2.5h5"/></svg><span class="tb-l">Overtime</span><span class="tb-n" hidden></span></button>
+    <button class="tab-btn" onclick="switchTab('petrol')"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16M3 21h13M4 10h11"/><path d="M15 8.5h1.6a1.9 1.9 0 0 1 1.9 1.9V17a1.5 1.5 0 0 0 3 0V8.2L18.5 5.5"/></svg><span class="tb-l">Petrol</span><span class="tb-n" hidden></span></button>
+    <button class="tab-btn" onclick="switchTab('employees')"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3.5"/><path d="M2.8 20a6.2 6.2 0 0 1 12.4 0"/><path d="M16 5.2a3.4 3.4 0 0 1 0 6.6M18 14.3A6 6 0 0 1 21.2 20"/></svg><span class="tb-l">Staff</span><span class="tb-n" hidden></span></button>
+    <button class="tab-btn" onclick="switchTab('places')"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.5s-7-6.1-7-11.7a7 7 0 0 1 14 0c0 5.6-7 11.7-7 11.7z"/><circle cx="12" cy="9.8" r="2.6"/></svg><span class="tb-l">Places</span><span class="tb-n" hidden></span></button>
+    <button class="tab-btn sa-only" onclick="switchTab('holidays')"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/><path d="m12 12.2.9 1.9 2 .3-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.3z"/></svg><span class="tb-l">Holidays</span><span class="tb-n" hidden></span></button>
+    <button class="tab-btn sa-only" onclick="switchTab('policies')"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2.8H7a2 2 0 0 0-2 2v14.4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7.8z"/><path d="M14 2.8v5h5M8.8 12.5h6.4M8.8 16h6.4"/></svg><span class="tb-l">Policies</span><span class="tb-n" hidden></span></button>
+    <button class="tab-btn" onclick="switchTab('leads')"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.8"/><circle cx="12" cy="12" r="1.3"/></svg><span class="tb-l">Leads</span><span class="tb-n" hidden></span></button>
+    <button class="tab-btn" onclick="switchTab('tasks')"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="m8 12.3 2.8 2.8L16.3 9.5"/></svg><span class="tb-l">Tasks</span><span class="tb-n" hidden></span></button>
+    <button class="tab-btn" onclick="switchTab('travel')"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17h14M4.5 17v-4.6l1.9-5a2 2 0 0 1 1.9-1.4h7.4a2 2 0 0 1 1.9 1.4l1.9 5V17"/><path d="M4.5 12.4h15"/><circle cx="7.8" cy="17.5" r="1.8"/><circle cx="16.2" cy="17.5" r="1.8"/></svg><span class="tb-l">Travel km</span><span class="tb-n" hidden></span></button>
+    <button class="tab-btn" onclick="switchTab('reports')"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 20.5h17"/><path d="m4.5 15.5 5-5 3.8 3.8L20 7.5"/><path d="M15 7.5h5v5"/></svg><span class="tb-l">Reports</span><span class="tb-n" hidden></span></button>
+    <button class="tab-btn" onclick="switchTab('corrections')"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.6 3.6a2.1 2.1 0 0 1 3 3L8.4 17.8 4 19l1.2-4.4z"/><path d="m14.5 5.7 3 3"/></svg><span class="tb-l">Corrections</span><span class="tb-n" hidden></span></button>
+    <button class="tab-btn sa-only" onclick="switchTab('log')"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4.2" cy="6" r="1"/><circle cx="4.2" cy="12" r="1"/><circle cx="4.2" cy="18" r="1"/></svg><span class="tb-l">Log</span><span class="tb-n" hidden></span></button>
+    <button class="tab-btn" onclick="switchTab('safety')"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8 4.5 5.8v5.7c0 4.6 3.2 8.4 7.5 9.7 4.3-1.3 7.5-5.1 7.5-9.7V5.8z"/><path d="M12 8.3v4.5M12 16.2v.2"/></svg><span class="tb-l">Safety</span><span class="tb-n" hidden></span></button>
+    <button class="tab-btn" id="tabBtnOrg" onclick="switchTab('org')"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.8" width="6" height="5" rx="1.3"/><rect x="2.8" y="16.2" width="6" height="5" rx="1.3"/><rect x="15.2" y="16.2" width="6" height="5" rx="1.3"/><path d="M12 7.8v4.2M5.8 16.2V12h12.4v4.2"/></svg><span class="tb-l">Managers &amp; Hierarchy</span><span class="tb-n" hidden></span></button>
   </div>
 
   <!-- ATTENDANCE TAB -->
@@ -2137,7 +2137,7 @@ body.rec-on{padding-top:calc(40px + env(safe-area-inset-top,0px))}
         <div class="stat"><div class="n c-purple" id="mEmp">0</div><div class="l">Employees</div></div>
       </div>
     </div>
-    <div style="overflow-x:auto"><table class="tbl" id="monthTable" style="display:none">
+    <div class="tbl-sticky"><table class="tbl" id="monthTable" style="display:none">
       <thead><tr><th>Employee</th><th>ID</th><th>Working Days</th><th>Present</th><th>Absent</th><th>On leave</th><th>Missed Punch-out</th><th>Meetings</th><th>Attendance%</th><th>Avg Hrs/Day</th></tr></thead>
       <tbody id="monthBody"></tbody>
     </table></div>
@@ -3416,8 +3416,8 @@ async function decideFix(id,status){
 }
 function setTabBadge(tab,n){
   const b=document.querySelector(`.tab-btn[onclick="switchTab('${esc(tab)}')"]`); if(!b) return;
-  if(!b.dataset.l) b.dataset.l=b.textContent.replace(/\s*\(\d+\)$/,'');
-  b.textContent=b.dataset.l+(n?' ('+n+')':'');
+  const t=b.querySelector('.tb-n'); if(!t) return;
+  t.textContent=n>99?'99+':String(n||''); t.hidden=!n; b.setAttribute('aria-label',(b.querySelector('.tb-l')||b).textContent+(n?', '+n+' waiting':''));
 }
 async function adminBadges(){
   try{
@@ -8934,10 +8934,10 @@ document.addEventListener('keydown',e=>{
 init();
 </script>
 <script src="firebase-config.js"></script>
-<script>window.AMK_PAGE_VERSION='2026-12-10.2';</script>
-<script src="notify.js?v=2026-12-10.2"></script>
-<script src="appstore.js?v=2026-12-10.2"></script>
-<script src="policy-lib.js?v=2026-12-10.2"></script>
+<script>window.AMK_PAGE_VERSION='2026-12-10.3';</script>
+<script src="notify.js?v=2026-12-10.3"></script>
+<script src="appstore.js?v=2026-12-10.3"></script>
+<script src="policy-lib.js?v=2026-12-10.3"></script>
 <script>
 /* ══════════════════════════════════════════════════════════════
    POLICIES — legal pages and HR rules.
@@ -9212,7 +9212,7 @@ try{ if(currentEmp&&polEl('homeScreen').classList.contains('active')) polHome();
 .mm-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.mm-sum button{border:1px solid var(--border);background:var(--surface);border-radius:12px;padding:8px 4px;cursor:pointer;font:inherit}.mm-sum b{display:block;font-size:17px}.mm-sum span{font-size:11px;color:var(--soft)}
 .mm-list{list-style:none;padding:0;margin:6px 0 0}.mm-list li{padding:6px 0;border-top:1px solid var(--border);font-size:13px}
 .sal-tap{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;border-bottom:1px dotted currentColor}
-.sal-flt{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}.sal-flt input,.sal-flt select{height:36px;padding:0 10px;border:1px solid var(--border);border-radius:10px;background:var(--surface);font-size:13px;min-width:0}.sal-flt input{flex:1 1 200px}.sal-flt select{flex:0 1 auto}.sal-flt-n{font-size:12px;color:var(--soft);font-weight:600;margin-left:auto}.bk-group{grid-column:1/-1;border:1px solid var(--border);border-radius:16px;padding:10px;background:var(--surface)}.bk-head{font-size:13px;color:var(--ink,#10211F);margin:2px 4px 10px}.bk-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}.bk-row .hm-tile{margin:0}.hm-tile.bk-over{border-color:#E5484D!important;background:#FFF1F1!important}.hm-tile.bk-over span{color:#C02B30!important;font-weight:700}.bk-chip{display:inline-block;margin-top:3px;padding:1px 7px;border-radius:999px;background:rgba(16,70,74,.07);color:#10464A;font-size:10.5px;font-weight:600;white-space:nowrap}.bk-chip.over{background:#FFF1F1;color:#C02B30}.tbl-sticky{overflow:auto;max-height:72vh;overscroll-behavior:contain;border-radius:12px}.tbl-sticky .tbl{overflow:visible}.tbl-sticky .tbl th{position:sticky;top:0;z-index:3;background:#e3efee}.pc-thumb{width:44px;height:44px;object-fit:cover;border-radius:10px;vertical-align:middle;margin-right:8px;border:1px solid var(--border)}.pc-set{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:8px;font-size:13px}.pc-set select{height:34px;margin-left:6px;border:1px solid var(--border);border-radius:10px;padding:0 8px}.pc-sum{color:var(--soft);font-weight:600}.saf-two{display:flex;flex-direction:column;gap:6px}.sal-cat{display:inline-block;margin-top:3px;padding:1px 7px;border-radius:999px;background:rgba(16,70,74,.07);color:var(--ag-ink,#10464A);font-size:10.5px;font-weight:600}.sal-why{list-style:none;margin:8px 0 0;padding:0;max-height:52vh;overflow:auto}.sal-why li{padding:5px 0;border-top:1px solid var(--border)}
+.sal-flt{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}.sal-flt input,.sal-flt select{height:36px;padding:0 10px;border:1px solid var(--border);border-radius:10px;background:var(--surface);font-size:13px;min-width:0}.sal-flt input{flex:1 1 200px}.sal-flt select{flex:0 1 auto}.sal-flt-n{font-size:12px;color:var(--soft);font-weight:600;margin-left:auto}.bk-group{grid-column:1/-1;border:1px solid var(--border);border-radius:16px;padding:10px;background:var(--surface)}.bk-head{font-size:13px;color:var(--ink,#10211F);margin:2px 4px 10px}.bk-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}.bk-row .hm-tile{margin:0}.hm-tile.bk-over{border-color:#E5484D!important;background:#FFF1F1!important}.hm-tile.bk-over span{color:#C02B30!important;font-weight:700}.bk-chip{display:inline-block;margin-top:3px;padding:1px 7px;border-radius:999px;background:rgba(16,70,74,.07);color:#10464A;font-size:10.5px;font-weight:600;white-space:nowrap}.bk-chip.over{background:#FFF1F1;color:#C02B30}@media(min-width:1024px){#adminScreen .tab-btn{white-space:normal;line-height:1.3;position:relative;padding-left:44px!important}#adminScreen .tab-btn .tb-ic{position:absolute;left:14px;top:50%;margin-top:-9.5px;vertical-align:0!important}}#adminScreen .tab-btn .tb-ic{width:19px;height:19px;vertical-align:-4.5px;margin-right:10px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;opacity:.82}#adminScreen .tab-btn.active .tb-ic{opacity:1}#adminScreen .tab-btn .tb-n{float:right;margin-left:8px;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#E5484D;color:#fff;font-size:11px;font-weight:700;line-height:20px;text-align:center}#adminScreen .tab-btn.active .tb-n{background:#fff;color:var(--ag-primary,#10464A)}@media(max-width:1023px){#adminScreen .tab-btn .tb-ic{margin-right:7px}#adminScreen .tab-btn .tb-n{float:none;display:inline-block}#adminScreen .tab-btn .tb-n[hidden]{display:none}}.tbl-sticky{overflow:auto;max-height:72vh;overscroll-behavior:contain;border-radius:12px}.tbl-sticky .tbl{overflow:visible}.tbl-sticky .tbl th{position:sticky;top:0;z-index:3;background:#e3efee}.pc-thumb{width:44px;height:44px;object-fit:cover;border-radius:10px;vertical-align:middle;margin-right:8px;border:1px solid var(--border)}.pc-set{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:8px;font-size:13px}.pc-set select{height:34px;margin-left:6px;border:1px solid var(--border);border-radius:10px;padding:0 8px}.pc-sum{color:var(--soft);font-weight:600}.saf-two{display:flex;flex-direction:column;gap:6px}.sal-cat{display:inline-block;margin-top:3px;padding:1px 7px;border-radius:999px;background:rgba(16,70,74,.07);color:var(--ag-ink,#10464A);font-size:10.5px;font-weight:600}.sal-why{list-style:none;margin:8px 0 0;padding:0;max-height:52vh;overflow:auto}.sal-why li{padding:5px 0;border-top:1px solid var(--border)}
 .sal-late{color:#B45309;font-weight:700;font-size:11px}.sal-sum{font-variant-numeric:tabular-nums;background:var(--surface2);border-radius:10px;padding:8px 10px;margin-bottom:8px}
 .otp{display:flex;gap:8px;justify-content:center;margin:6px 0 12px}
 .otp-d{width:44px;height:54px;padding:0;margin:0;text-align:center;font-size:22px;font-weight:700;border-radius:14px;border:1.5px solid var(--border);background:rgba(255,255,255,.72);caret-color:#1F7A5A;transition:border-color .15s,transform .15s,box-shadow .15s}
