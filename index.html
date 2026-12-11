@@ -2137,6 +2137,7 @@ body.rec-on{padding-top:calc(40px + env(safe-area-inset-top,0px))}
         <div class="stat"><div class="n c-purple" id="mEmp">0</div><div class="l">Employees</div></div>
       </div>
     </div>
+    <div id="mFlt"></div>
     <div class="tbl-sticky"><table class="tbl" id="monthTable" style="display:none">
       <thead><tr><th>Employee</th><th>ID</th><th>Working Days</th><th>Present</th><th>Absent</th><th>On leave</th><th>Missed Punch-out</th><th>Meetings</th><th>Attendance%</th><th>Avg Hrs/Day</th></tr></thead>
       <tbody id="monthBody"></tbody>
@@ -4465,6 +4466,7 @@ function renderHomeActs(){
   if(!am&&W&&inNow&&!(_wm.open)) L.push(`<button onclick="openPunch('personal')">🏃 <span>Urgent personal work</span><small>Step out · time kept separate</small></button>`);
   if(!am){
     L.push(`<button onclick="showLeavePanel()">📋 <span>Apply for leave</span><small id="hmLeaveSub"></small></button>`);
+    L.push(`<button onclick="calOpen()">📅 <span>Holidays &amp; my leave</span><small>calendar for the year</small></button>`);
     L.push(`<button onclick="showFix()">✏️ <span>Fix a punch</span><small id="hmFixSub"></small></button>`);
   }
   if(pv) L.push(`<button onclick="petrolOpen()">⛽ <span>Petrol trips</span><small>${_ptOpen?'trip running':ptVeh(pv)}</small></button>`);
@@ -6582,17 +6584,19 @@ async function generateReport(){
     const roll=emps.filter(e=>!(String(e.status||'')==='resigned'&&(!isD(D10(e.lastWorkingDay))||D10(e.lastWorkingDay)<mStr+'-01')));   // someone who resigned before this month is not in it
     const stats=roll.map(emp=>{
       let present=0,missed=0,complete=0,totalMins=0,totalMeet=0,leave=0;
+      const L={present:[],absent:[],leave:[],missed:[],meet:[],hrs:[]};   // the dates behind each number, for the tap-to-see lists
       const jd=D10(emp.joined), lw=String(emp.status||'')==='resigned'?D10(emp.lastWorkingDay):'';
       const myDays=counted.filter(ds=>(!isD(jd)||ds>=jd)&&(!isD(lw)||ds<=lw)), wDays=myDays.length;   // no one is absent before joining or after leaving
       myDays.forEach(ds=>{
         const rec=byKey[String(emp.id).toUpperCase()+'|'+ds];
-        if(!rec||!rec.punchIn){ if(leaveOn(emp.id,ds)) leave++; return; }
-        present++;totalMeet+=(rec.meetings||[]).filter(x=>x.kind!=='personal').length;
-        if(rec.punchOut){complete++;totalMins+=officeMins(rec);}
-        else if(ds<today) missed++;
+        if(!rec||!rec.punchIn){ if(leaveOn(emp.id,ds)){ leave++; L.leave.push({d:ds}); } else L.absent.push({d:ds}); return; }
+        present++; const mt=(rec.meetings||[]).filter(x=>x.kind!=='personal').length; totalMeet+=mt; if(mt) L.meet.push({d:ds,n:mt});
+        L.present.push({d:ds,i:rec.punchIn,o:rec.punchOut||''});
+        if(rec.punchOut){complete++; const m=officeMins(rec); totalMins+=m; L.hrs.push({d:ds,m});}
+        else if(ds<today){ missed++; L.missed.push({d:ds,i:rec.punchIn}); }
       });
       // Average only over days with both punches, so a forgotten punch-out doesn't count as a 0-hour day
-      return{name:emp.name,id:emp.id,wd:wDays,present,leave,absent:Math.max(0,wDays-present-leave),missed,pct:wDays-leave>0?Math.round(present/(wDays-leave)*100):0,avgH:complete>0?(totalMins/60/complete).toFixed(1):'0',totalMeet};
+      return{name:emp.name,id:emp.id,dept:emp.department||'',cat:String(emp.category||''),L,wd:wDays,present,leave,absent:Math.max(0,wDays-present-leave),missed,pct:wDays-leave>0?Math.round(present/(wDays-leave)*100):0,avgH:complete>0?(totalMins/60/complete).toFixed(1):'0',totalMeet};
     });
     const inProgress=mStr===today.slice(0,7);
     document.getElementById('mDays').textContent=wDays;
@@ -6602,14 +6606,63 @@ async function generateReport(){
     document.getElementById('monthSum').style.display='';
     document.getElementById('monthEmpty').style.display='none';
     document.getElementById('monthTable').style.display='';
-    document.getElementById('monthBody').innerHTML=stats.map(e=>{
-      const col=e.pct>=90?'var(--green)':e.pct>=75?'var(--amber)':'var(--red)';
-      return`<tr><td style="font-weight:600">${hx(e.name)}</td><td style="color:var(--soft)">${hx(e.id)}</td><td>${e.wd}</td><td style="color:var(--green)">${e.present}</td><td style="color:var(--red)">${e.absent}</td><td style="color:var(--purple)">${e.leave||0}</td><td${e.missed?' style="color:var(--amber);font-weight:700"':''}>${e.missed}</td><td>${e.totalMeet}</td><td><strong style="color:${col}">${e.pct}%</strong></td><td>${e.avgH}h</td></tr>`;
-    }).join('');
     window._lastReport={wDays,oDays,stats,month,year,inProgress,today};
+    mFilterBar(); mRender();
   }catch(e){loading(false);alert('Error: '+e.message);}
 }
 
+/* Monthly report: filters (screen only — the CSV keeps everybody) and tap-a-number lists */
+function mFilterBar(){
+  const r=window._lastReport, box=document.getElementById('mFlt'); if(!r||!box) return;
+  const keep=id=>{ const x=document.getElementById(id); return x?x.value:''; }, q=keep('mfQ'), dp=keep('mfDept'), ct=keep('mfCat'), sh=keep('mfShow'), so=keep('mfSort');
+  const depts=[...new Set(r.stats.map(e=>e.dept).filter(Boolean))].sort();
+  const o=(v,t,cur)=>`<option value="${hx(v)}"${v===cur?' selected':''}>${hx(t)}</option>`;
+  box.innerHTML=`<div class="sal-flt">
+    <input id="mfQ" type="search" placeholder="🔍 Search name or ID" value="${hx(q)}" oninput="mRender()">
+    <select id="mfDept" onchange="mRender()">${o('','All departments',dp)}${depts.map(d=>o(d,d,dp)).join('')}</select>
+    <select id="mfCat" onchange="mRender()">${o('','All staff types',ct)}${o('office','🏢 Office / Factory',ct)}${o('field','🚗 Field',ct)}${o('wfh','🏠 Work From Home',ct)}</select>
+    <select id="mfShow" onchange="mRender()">${o('','Everyone',sh)}${o('low','Attendance below 75%',sh)}${o('good','Attendance 90% or more',sh)}${o('absent','Has absent days',sh)}${o('missed','Missed punch-out',sh)}${o('leave','Has leave',sh)}${o('zero','Not present at all',sh)}</select>
+    <select id="mfSort" onchange="mRender()">${o('pct','Attendance: high to low',so)}${o('pctl','Attendance: low to high',so)}${o('hrs','Avg hours: high to low',so)}${o('name','Name A to Z',so)}</select>
+    <span id="mfCount" class="sal-flt-n"></span></div>`;
+}
+function mRender(){
+  const r=window._lastReport, body=document.getElementById('monthBody'); if(!r||!body) return;
+  const g=id=>{ const x=document.getElementById(id); return x?x.value:''; };
+  const q=g('mfQ').trim().toLowerCase(), dp=g('mfDept'), ct=g('mfCat'), sh=g('mfShow'), so=g('mfSort')||'pct';
+  const ok=e=>{
+    if(q&&!(String(e.name).toLowerCase().includes(q)||String(e.id).toLowerCase().includes(q))) return false;
+    if(dp&&e.dept!==dp) return false;
+    if(ct&&(ct==='office'?(e.cat==='field'||e.cat==='wfh'):e.cat!==ct)) return false;
+    if(sh==='low'&&!(e.pct<75)) return false; if(sh==='good'&&!(e.pct>=90)) return false; if(sh==='absent'&&!e.absent) return false;
+    if(sh==='missed'&&!e.missed) return false; if(sh==='leave'&&!e.leave) return false; if(sh==='zero'&&e.present) return false;
+    return true;
+  };
+  const cmp={pct:(a,b)=>b.e.pct-a.e.pct||b.e.present-a.e.present,pctl:(a,b)=>a.e.pct-b.e.pct||a.e.present-b.e.present,hrs:(a,b)=>parseFloat(b.e.avgH)-parseFloat(a.e.avgH),name:()=>0}[so]||(()=>0);
+  const view=r.stats.map((e,i)=>({e,i})).filter(x=>ok(x.e)).sort((a,b)=>cmp(a,b)||(a.e.name<b.e.name?-1:1));
+  const n=document.getElementById('mfCount'); if(n) n.textContent=view.length===r.stats.length?r.stats.length+' people':'Showing '+view.length+' of '+r.stats.length;
+  const tap=(i,k,v,st)=>v?`<span class="sal-tap" role="button" tabindex="0" onclick="mWhy(${i},'${k}')" onkeydown="if(event.key==='Enter')mWhy(${i},'${k}')"${st?` style="${st}"`:''}>${v}</span>`:`<span${st?` style="${st}"`:''}>${v}</span>`;
+  body.innerHTML=view.length?view.map(({e,i})=>{
+    const col=e.pct>=90?'var(--green)':e.pct>=75?'var(--amber)':'var(--red)';
+    return`<tr><td style="font-weight:600">${hx(e.name)}<div class="sal-cat">${salCat(e.cat)}</div></td><td style="color:var(--soft)">${hx(e.id)}${e.dept?'<div style="font-size:11px">'+hx(e.dept)+'</div>':''}</td><td>${e.wd}</td><td>${tap(i,'present',e.present,'color:var(--green)')}</td><td>${tap(i,'absent',e.absent,'color:var(--red)')}</td><td>${tap(i,'leave',e.leave||0,'color:var(--purple)')}</td><td>${tap(i,'missed',e.missed,e.missed?'color:var(--amber);font-weight:700':'')}</td><td>${tap(i,'meet',e.totalMeet,'')}</td><td style="font-weight:700;color:${col}">${e.pct}%</td><td>${tap(i,'hrs',e.avgH+'h','')}</td></tr>`;
+  }).join(''):'<tr><td colspan="10"><div class="empty" style="padding:14px">Nobody matches these filters.</div></td></tr>';
+}
+function mWhy(i,k){
+  const r=window._lastReport, e=r&&r.stats[i]; if(!e) return;
+  const day=d=>new Date(d+'T12:00:00').toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'});
+  const li=(arr,f)=>arr.length?'<ul class="sal-why">'+arr.map(x=>'<li>'+f(x)+'</li>').join('')+'</ul>':'<div class="empty" style="padding:8px">None.</div>';
+  const t=(v)=>hx(typeof fmt12==='function'?fmt12(v):v), L=e.L;
+  const T={
+    present:['Present days',`${e.present} day${e.present===1?'':'s'} present.`+li(L.present,x=>'<b>'+day(x.d)+'</b> · in '+t(x.i)+(x.o?' · out '+t(x.o):' · <span style="color:var(--amber)">no punch-out</span>'))],
+    absent:['Absent days',`${e.absent} working day${e.absent===1?'':'s'} with no punch-in and no leave.`+li(L.absent,x=>'<b>'+day(x.d)+'</b>')],
+    leave:['Leave days',`${e.leave||0} day${e.leave===1?'':'s'} on approved leave.`+li(L.leave,x=>'<b>'+day(x.d)+'</b>')],
+    missed:['Missed punch-out',`${e.missed} day${e.missed===1?'':'s'} punched in but never punched out.`+li(L.missed,x=>'<b>'+day(x.d)+'</b> · in '+t(x.i))],
+    meet:['Meetings',`${e.totalMeet} meeting${e.totalMeet===1?'':'s'} in this month.`+li(L.meet,x=>'<b>'+day(x.d)+'</b> · '+x.n+' meeting'+(x.n===1?'':'s'))],
+    hrs:['Hours each day',`Average ${e.avgH} h a day, counted only on days with both punch-in and punch-out.`+li(L.hrs,x=>'<b>'+day(x.d)+'</b> · '+Math.floor(x.m/60)+' h '+Math.round(x.m%60)+' min')]
+  }, w=T[k]; if(!w) return;
+  document.getElementById('modalTitle').textContent=e.name+' · '+w[0];
+  document.getElementById('modalBody').innerHTML='<div style="font-size:13px;line-height:1.5">'+w[1]+'</div>';
+  document.getElementById('detailModal').classList.add('open');
+}
 function exportMonthlyCSV(){
   const r=window._lastReport;if(!r){alert('Generate the report first.');return;}
   const mName=new Date(r.year,r.month-1,1).toLocaleString('en-IN',{month:'long',year:'numeric'});
@@ -6735,6 +6788,52 @@ function showLeavePanel(){
   refreshMyLeaves(currentEmp.id).then(()=>{ loadLeaveBalance(); loadLeaveHistory(); });
   loadLeaveBalance();
   loadLeaveHistory();
+}
+/* ══ Staff calendar: the year's holidays, the person's days off and their own leave, a month at a time, with the year's holiday list below */
+let _cal={y:0,m:0};
+function calLeaveOn(ds){
+  const me=String(currentEmp&&currentEmp.id||'').toUpperCase();
+  return (_D.leaves||[]).find(l=>l.fromDate&&String(l.empId).toUpperCase()===me&&(l.status==='approved'||l.status==='pending')&&l.fromDate<=ds&&ds<=(l.toDate||l.fromDate))||null;
+}
+function calOpen(){
+  if(!currentEmp) return;
+  const t=new Date(); _cal={y:t.getFullYear(),m:t.getMonth()};
+  let o=document.getElementById('calOv'); if(o) o.remove();
+  o=document.createElement('div'); o.id='calOv'; o.className='cal-ov'; o.setAttribute('role','dialog'); o.setAttribute('aria-label','Holidays and my leave');
+  o.innerHTML='<div class="cal-card"><div class="cal-top"><b>📅 Holidays &amp; my leave</b><button class="cal-x" onclick="calClose()" aria-label="Close">✕</button></div><div id="calBody"></div></div>';
+  o.addEventListener('click',e=>{ if(e.target===o) calClose(); });
+  document.body.appendChild(o); document.body.style.overflow='hidden';
+  calDraw();
+  refreshMyLeaves(currentEmp.id).then(()=>{ if(document.getElementById('calOv')) calDraw(); }).catch(()=>{});
+}
+function calClose(){ const o=document.getElementById('calOv'); if(o) o.remove(); document.body.style.overflow=''; }
+function calMove(n){ let m=_cal.m+n, y=_cal.y; if(m<0){m=11;y--;} if(m>11){m=0;y++;} _cal={y,m}; calDraw(); }
+function calDraw(){
+  const box=document.getElementById('calBody'); if(!box) return;
+  const {y,m}=_cal, pad=n=>String(n).padStart(2,'0'), today=todayStr(), dim=new Date(y,m+1,0).getDate(), first=new Date(y,m,1).getDay();
+  const H=allHols(), field=empCat(currentEmp.id)==='field';
+  let cells='', nOff=0, nLv=0;
+  for(let i=0;i<first;i++) cells+='<div class="cal-d cal-e"></div>';
+  for(let d=1;d<=dim;d++){
+    const ds=y+'-'+pad(m+1)+'-'+pad(d), wd=new Date(y,m,d).getDay(), hol=H[ds], sun=wd===0&&!field, lv=calLeaveOn(ds);
+    let cls='cal-d', tip='';
+    if(hol){ cls+=' cal-hol'; tip=hol; nOff++; } else if(sun){ cls+=' cal-sun'; tip='Sunday'; }
+    if(lv){ cls+=lv.status==='approved'?' cal-lv':' cal-lvp'; tip=(tip?tip+' · ':'')+(lv.type||'Leave')+(lv.status==='approved'?' (approved)':' (waiting)'); if(!hol&&!sun) nLv++; }
+    if(ds===today) cls+=' cal-today';
+    cells+=`<div class="${cls}" title="${hx(tip)}"><span>${d}</span>${hol?'<i>'+hx(hol)+'</i>':lv?'<i>'+hx(lv.type||'Leave')+'</i>':''}</div>`;
+  }
+  const yh=Object.keys(H).filter(d=>d.slice(0,4)===String(y)).sort();
+  const name=new Date(y,m,1).toLocaleString('en-IN',{month:'long',year:'numeric'});
+  const myY=(_D.leaves||[]).filter(l=>String(l.empId).toUpperCase()===String(currentEmp.id).toUpperCase()&&String(l.fromDate||'').slice(0,4)===String(y)&&(l.status==='approved'||l.status==='pending'));
+  const day=ds=>new Date(ds+'T12:00:00').toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'});
+  box.innerHTML=`<div class="cal-nav"><button onclick="calMove(-1)" aria-label="Previous month">‹</button><b>${name}</b><button onclick="calMove(1)" aria-label="Next month">›</button></div>
+    <div class="cal-grid">${['S','M','T','W','T','F','S'].map(x=>'<div class="cal-h">'+x+'</div>').join('')}${cells}</div>
+    <div class="cal-key"><span><i class="k hol"></i>Holiday</span>${field?'':'<span><i class="k sun"></i>Sunday</span>'}<span><i class="k lv"></i>My leave</span><span><i class="k lvp"></i>Leave waiting</span></div>
+    <div class="cal-sum">${name}: ${nOff} holiday${nOff===1?'':'s'}${nLv?' · '+nLv+' day'+(nLv===1?'':'s')+' of my leave':''}</div>
+    <h4 class="cal-sh">🎉 Holidays in ${y}</h4>
+    ${yh.length?'<ul class="cal-list">'+yh.map(d=>`<li class="${d<today?'past':''}"><b>${day(d)}</b><span>${hx(H[d])}</span></li>`).join('')+'</ul>':'<div class="empty" style="padding:8px">No holidays added for this year yet.</div>'}
+    <h4 class="cal-sh">📋 My leave in ${y}</h4>
+    ${myY.length?'<ul class="cal-list">'+myY.sort((a,b)=>a.fromDate<b.fromDate?-1:1).map(l=>`<li><b>${day(l.fromDate)}${l.toDate&&l.toDate!==l.fromDate?' – '+day(l.toDate):''}</b><span>${hx(l.type||'Leave')} · ${l.status==='approved'?'✅ approved':'⏳ waiting'}</span></li>`).join('')+'</ul>':'<div class="empty" style="padding:8px">No leave this year.</div>'}`;
 }
 function hideLeavePanel(){ if(currentEmp) loadHome(); else showScreen('loginScreen'); }
 
@@ -8934,10 +9033,10 @@ document.addEventListener('keydown',e=>{
 init();
 </script>
 <script src="firebase-config.js"></script>
-<script>window.AMK_PAGE_VERSION='2026-12-10.3';</script>
-<script src="notify.js?v=2026-12-10.3"></script>
-<script src="appstore.js?v=2026-12-10.3"></script>
-<script src="policy-lib.js?v=2026-12-10.3"></script>
+<script>window.AMK_PAGE_VERSION='2026-12-11.1';</script>
+<script src="notify.js?v=2026-12-11.1"></script>
+<script src="appstore.js?v=2026-12-11.1"></script>
+<script src="policy-lib.js?v=2026-12-11.1"></script>
 <script>
 /* ══════════════════════════════════════════════════════════════
    POLICIES — legal pages and HR rules.
@@ -9212,7 +9311,7 @@ try{ if(currentEmp&&polEl('homeScreen').classList.contains('active')) polHome();
 .mm-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.mm-sum button{border:1px solid var(--border);background:var(--surface);border-radius:12px;padding:8px 4px;cursor:pointer;font:inherit}.mm-sum b{display:block;font-size:17px}.mm-sum span{font-size:11px;color:var(--soft)}
 .mm-list{list-style:none;padding:0;margin:6px 0 0}.mm-list li{padding:6px 0;border-top:1px solid var(--border);font-size:13px}
 .sal-tap{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;border-bottom:1px dotted currentColor}
-.sal-flt{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}.sal-flt input,.sal-flt select{height:36px;padding:0 10px;border:1px solid var(--border);border-radius:10px;background:var(--surface);font-size:13px;min-width:0}.sal-flt input{flex:1 1 200px}.sal-flt select{flex:0 1 auto}.sal-flt-n{font-size:12px;color:var(--soft);font-weight:600;margin-left:auto}.bk-group{grid-column:1/-1;border:1px solid var(--border);border-radius:16px;padding:10px;background:var(--surface)}.bk-head{font-size:13px;color:var(--ink,#10211F);margin:2px 4px 10px}.bk-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}.bk-row .hm-tile{margin:0}.hm-tile.bk-over{border-color:#E5484D!important;background:#FFF1F1!important}.hm-tile.bk-over span{color:#C02B30!important;font-weight:700}.bk-chip{display:inline-block;margin-top:3px;padding:1px 7px;border-radius:999px;background:rgba(16,70,74,.07);color:#10464A;font-size:10.5px;font-weight:600;white-space:nowrap}.bk-chip.over{background:#FFF1F1;color:#C02B30}@media(min-width:1024px){#adminScreen .tab-btn{white-space:normal;line-height:1.3;position:relative;padding-left:44px!important}#adminScreen .tab-btn .tb-ic{position:absolute;left:14px;top:50%;margin-top:-9.5px;vertical-align:0!important}}#adminScreen .tab-btn .tb-ic{width:19px;height:19px;vertical-align:-4.5px;margin-right:10px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;opacity:.82}#adminScreen .tab-btn.active .tb-ic{opacity:1}#adminScreen .tab-btn .tb-n{float:right;margin-left:8px;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#E5484D;color:#fff;font-size:11px;font-weight:700;line-height:20px;text-align:center}#adminScreen .tab-btn.active .tb-n{background:#fff;color:var(--ag-primary,#10464A)}@media(max-width:1023px){#adminScreen .tab-btn .tb-ic{margin-right:7px}#adminScreen .tab-btn .tb-n{float:none;display:inline-block}#adminScreen .tab-btn .tb-n[hidden]{display:none}}.tbl-sticky{overflow:auto;max-height:72vh;overscroll-behavior:contain;border-radius:12px}.tbl-sticky .tbl{overflow:visible}.tbl-sticky .tbl th{position:sticky;top:0;z-index:3;background:#e3efee}.pc-thumb{width:44px;height:44px;object-fit:cover;border-radius:10px;vertical-align:middle;margin-right:8px;border:1px solid var(--border)}.pc-set{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:8px;font-size:13px}.pc-set select{height:34px;margin-left:6px;border:1px solid var(--border);border-radius:10px;padding:0 8px}.pc-sum{color:var(--soft);font-weight:600}.saf-two{display:flex;flex-direction:column;gap:6px}.sal-cat{display:inline-block;margin-top:3px;padding:1px 7px;border-radius:999px;background:rgba(16,70,74,.07);color:var(--ag-ink,#10464A);font-size:10.5px;font-weight:600}.sal-why{list-style:none;margin:8px 0 0;padding:0;max-height:52vh;overflow:auto}.sal-why li{padding:5px 0;border-top:1px solid var(--border)}
+.sal-flt{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}.sal-flt input,.sal-flt select{height:36px;padding:0 10px;border:1px solid var(--border);border-radius:10px;background:var(--surface);font-size:13px;min-width:0}.sal-flt input{flex:1 1 200px}.sal-flt select{flex:0 1 auto}.sal-flt-n{font-size:12px;color:var(--soft);font-weight:600;margin-left:auto}.bk-group{grid-column:1/-1;border:1px solid var(--border);border-radius:16px;padding:10px;background:var(--surface)}.bk-head{font-size:13px;color:var(--ink,#10211F);margin:2px 4px 10px}.bk-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}.bk-row .hm-tile{margin:0}.hm-tile.bk-over{border-color:#E5484D!important;background:#FFF1F1!important}.hm-tile.bk-over span{color:#C02B30!important;font-weight:700}.bk-chip{display:inline-block;margin-top:3px;padding:1px 7px;border-radius:999px;background:rgba(16,70,74,.07);color:#10464A;font-size:10.5px;font-weight:600;white-space:nowrap}.bk-chip.over{background:#FFF1F1;color:#C02B30}@media(min-width:1024px){#adminScreen .tab-btn{white-space:normal;line-height:1.3;position:relative;padding-left:44px!important}#adminScreen .tab-btn .tb-ic{position:absolute;left:14px;top:50%;margin-top:-9.5px;vertical-align:0!important}}#adminScreen .tab-btn .tb-ic{width:19px;height:19px;vertical-align:-4.5px;margin-right:10px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;opacity:.82}#adminScreen .tab-btn.active .tb-ic{opacity:1}#adminScreen .tab-btn .tb-n{float:right;margin-left:8px;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#E5484D;color:#fff;font-size:11px;font-weight:700;line-height:20px;text-align:center}#adminScreen .tab-btn.active .tb-n{background:#fff;color:var(--ag-primary,#10464A)}@media(max-width:1023px){#adminScreen .tab-btn .tb-ic{margin-right:7px}#adminScreen .tab-btn .tb-n{float:none;display:inline-block}#adminScreen .tab-btn .tb-n[hidden]{display:none}}.cal-ov{position:fixed;inset:0;z-index:9990;background:rgba(10,30,28,.45);display:flex;align-items:flex-end;justify-content:center}@media(min-width:700px){.cal-ov{align-items:center}}.cal-card{background:var(--surface,#fff);width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom,0px))}@media(min-width:700px){.cal-card{border-radius:20px}}.cal-top{display:flex;justify-content:space-between;align-items:center;font-size:16px;margin-bottom:10px}.cal-x{border:0;background:#EEF3F2;border-radius:10px;width:36px;height:36px;font-size:16px;cursor:pointer}.cal-nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.cal-nav button{border:1px solid var(--border);background:#fff;border-radius:10px;width:40px;height:36px;font-size:20px;cursor:pointer}.cal-nav b{font-size:15px}.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.cal-h{text-align:center;font-size:11px;font-weight:700;color:var(--soft);padding:2px 0}.cal-d{min-height:46px;border-radius:10px;background:#F6F9F8;padding:4px;font-size:12px;display:flex;flex-direction:column;gap:2px;overflow:hidden}.cal-d span{font-weight:700}.cal-d i{font-style:normal;font-size:9.5px;line-height:1.2;color:inherit;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.cal-e{background:transparent}.cal-sun{background:#ECEFF1;color:#66737A}.cal-hol{background:#FFF3DC;color:#8A5300}.cal-lv{background:#EEE7FB;color:#5B3BA6}.cal-lvp{background:#fff;color:#5B3BA6;border:1.5px dashed #A98BE0}.cal-today{box-shadow:inset 0 0 0 2px var(--accent,#1B7F6B)}.cal-key{display:flex;flex-wrap:wrap;gap:12px;font-size:11.5px;color:var(--soft);margin:10px 2px}.cal-key i.k{display:inline-block;width:12px;height:12px;border-radius:4px;vertical-align:-2px;margin-right:5px}.k.hol{background:#FFE0A8}.k.sun{background:#DDE3E6}.k.lv{background:#D9CBF5}.k.lvp{border:1.5px dashed #A98BE0}.cal-sum{font-size:12.5px;font-weight:600;margin:0 2px 6px}.cal-sh{font-size:14px;margin:14px 2px 6px}.cal-list{list-style:none;margin:0;padding:0}.cal-list li{display:flex;justify-content:space-between;gap:10px;padding:8px 4px;border-bottom:1px solid var(--border);font-size:13px}.cal-list li span{color:var(--soft);text-align:right}.cal-list li.past{opacity:.55}.tbl-sticky{overflow:auto;max-height:72vh;overscroll-behavior:contain;border-radius:12px}.tbl-sticky .tbl{overflow:visible}.tbl-sticky .tbl th{position:sticky;top:0;z-index:3;background:#e3efee}.pc-thumb{width:44px;height:44px;object-fit:cover;border-radius:10px;vertical-align:middle;margin-right:8px;border:1px solid var(--border)}.pc-set{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:8px;font-size:13px}.pc-set select{height:34px;margin-left:6px;border:1px solid var(--border);border-radius:10px;padding:0 8px}.pc-sum{color:var(--soft);font-weight:600}.saf-two{display:flex;flex-direction:column;gap:6px}.sal-cat{display:inline-block;margin-top:3px;padding:1px 7px;border-radius:999px;background:rgba(16,70,74,.07);color:var(--ag-ink,#10464A);font-size:10.5px;font-weight:600}.sal-why{list-style:none;margin:8px 0 0;padding:0;max-height:52vh;overflow:auto}.sal-why li{padding:5px 0;border-top:1px solid var(--border)}
 .sal-late{color:#B45309;font-weight:700;font-size:11px}.sal-sum{font-variant-numeric:tabular-nums;background:var(--surface2);border-radius:10px;padding:8px 10px;margin-bottom:8px}
 .otp{display:flex;gap:8px;justify-content:center;margin:6px 0 12px}
 .otp-d{width:44px;height:54px;padding:0;margin:0;text-align:center;font-size:22px;font-weight:700;border-radius:14px;border:1.5px solid var(--border);background:rgba(255,255,255,.72);caret-color:#1F7A5A;transition:border-color .15s,transform .15s,box-shadow .15s}
