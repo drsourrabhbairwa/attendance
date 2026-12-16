@@ -1028,7 +1028,7 @@ label{color:var(--ag-ink)}
 .lv-q{width:100%;margin:0 0 10px;padding:10px 14px;border-radius:14px;border:1.5px solid var(--border);background:var(--surface);color:var(--text);font:inherit}
 .lv-tag{display:inline-block;margin:0 4px 0 0;padding:1px 8px;border-radius:999px;font-size:11.5px;font-weight:800;background:#FFF1D6;color:#8A4D04}.lv-tag.bad{background:#FDE2E0;color:#B42318}.lv-c.sos{outline:2px solid #C62828}
 .lv-sos{margin:8px 0;padding:8px 12px;border-radius:12px;background:#FDE2E0;color:#B42318;font-weight:800;font-size:13px}
-.lv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.lv-c{padding:14px 16px!important;border-radius:16px!important;border-left-width:6px!important;box-shadow:0 2px 10px rgba(4,26,30,.06);transition:box-shadow .15s,transform .15s}.lv-c:hover{box-shadow:0 6px 18px rgba(4,26,30,.12);transform:translateY(-1px)}.lv-c .h{justify-content:flex-start!important;gap:10px!important;margin-bottom:6px}.lv-c .h b{font-size:16px!important;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lv-av{flex:none;width:36px;height:36px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;background:#E8ECEB;color:#41504D}.lv-c .s{font-size:12.5px!important;color:#43524F!important;margin-top:5px!important;line-height:1.4}.lv-c .s .lv-tag{font-size:12px;padding:2px 9px;margin:0 5px 3px 0}.lv-b{font-size:11.5px!important;padding:4px 10px!important}.lv-c.st-active,.lv-c.st-meeting{background:#F6FCF9}.st-active .lv-av,.st-meeting .lv-av{background:#D6F1E3;color:#0D6B47}.lv-c.st-idle,.lv-c.st-paused{background:#FFFCF4}.st-idle .lv-av,.st-paused .lv-av{background:#FDEBC4;color:#8A5A00}.lv-c.st-travelling{background:#F6F9FF}.st-travelling .lv-av{background:#D9E6FC;color:#1B4FA0}.lv-c.st-notin{background:#FFF9F8}.st-notin .lv-av{background:#F9DCD8;color:#9A2A24}.st-leave .lv-av{background:#E7DDF6;color:#5A3A96}.lv-c.sos{border-color:#D92D20!important;box-shadow:0 0 0 2px rgba(217,45,32,.35)}.lv-band .lv-row-h b{font-size:15px}.lv-grid.lv-rows{display:block}.lv-band{margin:0 0 18px}.lv-row-h{display:flex;align-items:center;gap:8px;margin:0 2px 8px}.lv-row-h b{font-size:14px}.lv-row-n{min-width:24px;height:22px;padding:0 7px;border-radius:999px;background:#EEF3F2;font-size:12px;font-weight:700;line-height:22px;text-align:center}.lv-row-sp{flex:1}.r-attn .lv-row-n{background:#FDE3E1;color:#A3271C}.r-active .lv-row-n,.r-meeting .lv-row-n,.r-travelling .lv-row-n{background:#DFF1E6;color:#1F6B45}.r-idle .lv-row-n,.r-paused .lv-row-n{background:#FCEFD0;color:#8A5A00}.lv-arr{width:34px;height:34px;border-radius:50%;border:1px solid var(--border);background:#fff;font-size:18px;line-height:1;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.08)}.lv-arr:disabled{opacity:.35;cursor:default}.lv-track{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;padding:2px 2px 10px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}.lv-track>.lv-c{flex:0 0 300px;width:300px;scroll-snap-align:start}@media(max-width:700px){.lv-track>.lv-c{flex-basis:82%;width:82%}.lv-arr{display:none}}@media(prefers-reduced-motion:reduce){.lv-track{scroll-behavior:auto}}.lv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
 .lv-c{display:block;text-align:left;width:100%;background:var(--surface);border:1px solid var(--border);border-left:5px solid var(--border);border-radius:14px;padding:12px 14px;cursor:pointer;font-family:inherit;color:var(--text)}
 .lv-c:focus-visible{outline:3px solid rgba(20,145,127,.4)}
 .lv-c .h{display:flex;align-items:center;justify-content:space-between;gap:8px}.lv-c b{font-size:14.5px}.lv-c .s{display:block;font-size:12px;color:var(--soft);margin-top:3px;overflow-wrap:anywhere}
@@ -9076,10 +9076,10 @@ document.addEventListener('keydown',e=>{
 init();
 </script>
 <script src="firebase-config.js"></script>
-<script>window.AMK_PAGE_VERSION='2026-12-16.2';</script>
-<script src="notify.js?v=2026-12-16.2"></script>
-<script src="appstore.js?v=2026-12-16.2"></script>
-<script src="policy-lib.js?v=2026-12-16.2"></script>
+<script>window.AMK_PAGE_VERSION='2026-12-16.3';</script>
+<script src="notify.js?v=2026-12-16.3"></script>
+<script src="appstore.js?v=2026-12-16.3"></script>
+<script src="policy-lib.js?v=2026-12-16.3"></script>
 <script>
 /* ══════════════════════════════════════════════════════════════
    POLICIES — legal pages and HR rules.
@@ -10695,6 +10695,9 @@ function lvSiteSum(x){
   let gap=0; if(run.length&&today){ const st=Math.max.apply(null,run.map(s=>parseTimeMins(s.startTime))); gap=Math.round(nowMins()-Math.max(last,st)); }
   return {run:run.length>0,auto,checks,out,gap,never:run.length>0&&!today};
 }
+/* Live board carousel: slide a row by about one screen of cards; arrows grey out at the ends */
+function lvSlide(btn,dir){ const t=btn.closest('.lv-band').querySelector('.lv-track'); t.scrollBy({left:dir*Math.max(260,t.clientWidth*0.85),behavior:'smooth'}); }
+function lvArrows(t){ const r=t.closest('.lv-band'); if(!r) return; const a=r.querySelectorAll('.lv-arr'); if(a.length<2) return; const fits=t.scrollWidth<=t.clientWidth+4; a.forEach(b=>b.hidden=fits); a[0].disabled=t.scrollLeft<4; a[1].disabled=t.scrollLeft+t.clientWidth>=t.scrollWidth-4; }
 function liveDraw(){
   const d=_lv.data; if(!d) return;
   const st=d.staff||[], cnt={}; st.forEach(x=>{ cnt[x.state]=(cnt[x.state]||0)+1; });
@@ -10709,9 +10712,9 @@ function liveDraw(){
   const q=String(_lv.q||'').trim().toLowerCase(), idleBad=x=>x.state==='idle'&&x.idleMin!=null&&x.idleMin>=IDLE_FLAG;
   const list=st.filter(x=>(_lv.filter==='all'||(_lv.filter==='noapp'?noApp(x):x.state===_lv.filter))&&(!_lv.dept||x.department===_lv.dept)&&(!q||[x.name,x.empId,x.department].join(' ').toLowerCase().indexOf(q)>=0))
     .sort((a,b)=>(b.sos?1:0)-(a.sos?1:0)||(idleBad(b)?1:0)-(idleBad(a)?1:0)||LV_ORDER.indexOf(a.state)-LV_ORDER.indexOf(b.state)||String(a.name).localeCompare(b.name));
-  document.getElementById('lvGrid').innerHTML=list.length?list.map(x=>{
+  const card=x=>{
     const gps=gpsOffCfg(), what=liveWhat(x), seen=x.lastSeen, ss=lvSiteSum(x), noLoc=gps.on&&lvIsToday()&&ss&&ss.run&&ss.auto&&x.punchIn&&!x.punchOut&&x.state!=='out'&&x.state!=='meeting'&&x.mode!=='field'&&seen&&seen.ageMin!=null&&seen.ageMin>=gps.warn, stale=x.state!=='out'&&x.state!=='notin'&&x.state!=='leave'&&seen&&seen.ageMin!=null&&seen.ageMin>=30;
-    return `<button type="button" class="lv-c st-${hx(x.state)}${x.sos?' sos':''}${swKey(_lv.sel)===swKey(x.empId)?' sel':''}" onclick="lvPick('${esc(x.empId)}')"><div class="h"><b>${hx(x.name)}</b><span class="lv-b">${hx(lvLbl(x))}</span></div>
+    return `<button type="button" class="lv-c st-${hx(x.state)}${x.sos?' sos':''}${swKey(_lv.sel)===swKey(x.empId)?' sel':''}" onclick="lvPick('${esc(x.empId)}')"><div class="h"><span class="lv-av" aria-hidden="true">${hx(initials(x.name))}</span><b>${hx(x.name)}</b><span class="lv-b">${hx(lvLbl(x))}</span></div>
       ${x.sos||x.late||idleBad(x)||noLoc?`<span class="s">${x.sos?'<span class="lv-tag bad">🚨 SOS</span>':''}${x.late?'<span class="lv-tag">Late</span>':''}${idleBad(x)?'<span class="lv-tag bad">Idle '+hx(liveDur(x.idleMin))+'</span>':''}${noLoc?'<span class="lv-tag bad">📵 No location '+hx(liveDur(Math.round(seen.ageMin)))+'</span>':''}</span>`:''}
       <span class="s">${hx(x.empId)}${x.department?' · '+hx(x.department):''}</span>
       ${what?`<span class="s">${hx(what)}${x.clientName?' · '+hx(x.clientName):''}${x.placeTag?' · '+hx(x.placeTag):''}</span>`:''}
@@ -10719,7 +10722,21 @@ function liveDraw(){
       ${ss?`<span class="s">${ss.never?'<span class="lv-tag bad">⚠️ Site work never stopped</span>':ss.run?(ss.auto?'🟢 Tracking':'🟡 On site'):'✅ Site work done'} · ${ss.checks} check${ss.checks===1?'':'s'}${ss.out?' <span class="lv-tag bad">⚠ '+ss.out+' outside</span>':''}${ss.gap>GAP_MINS?' <span class="lv-tag bad">No check for '+hx(fmtMins(ss.gap))+'</span>':''}</span>`:''}
       ${seen?`<span class="s${stale?' lv-stale':''}">📍 ${hx(seen.area||'Location known')} · ${hx(liveAge(seen.ageMin)||seen.time)}${stale?' (no recent update)':''}</span>`:''}
       ${x.appSeen?`<span class="s">📱 App opened ${hx(x.appSeen.ageMin!=null?liveAge(x.appSeen.ageMin):'at '+x.appSeen.time)}</span>`:noApp(x)?'<span class="s lv-stale">📱 App not opened today</span>':''}</button>`;
-  }).join(''):'<div class="empty">Nobody here.</div>';
+  };
+  const g=document.getElementById('lvGrid');
+  /* Everyone, no search: one sliding row (carousel) per state, the ones needing attention first. A chosen chip or a search shows a plain grid. */
+  const rowsMode=_lv.filter==='all'&&!q&&list.length>6;
+  g.classList.toggle('lv-rows',rowsMode);
+  if(!list.length){ g.innerHTML='<div class="empty">Nobody here.</div>'; }
+  else if(!rowsMode){ g.innerHTML=list.map(card).join(''); }
+  else{
+    const groups=[], attn=list.filter(x=>x.sos||idleBad(x));
+    if(attn.length) groups.push(['attn','⚠️ Needs attention',attn]);
+    [['active','🟢 Working now',['active','meeting','travelling']],['idle','🟡 Idle or paused',['idle','paused']],['notin','⚪ Not in yet',['notin']],['leave','🟣 On leave',['leave']],['out','✅ Punched out',['out']]].forEach(([k,t,S])=>{
+      const L=list.filter(x=>S.indexOf(x.state)>=0&&!(x.sos||idleBad(x))).sort((a,b)=>S.indexOf(a.state)-S.indexOf(b.state)||String(a.name).localeCompare(b.name)); if(L.length) groups.push([k,t,L]); });
+    g.innerHTML=groups.map(([k,t,L])=>`<section class="lv-band r-${hx(k)}" aria-label="${hx(t)}"><div class="lv-row-h"><b>${hx(t)}</b><span class="lv-row-n">${L.length}</span><span class="lv-row-sp"></span>${L.length>1?`<button type="button" class="lv-arr" aria-label="Back" onclick="lvSlide(this,-1)">‹</button><button type="button" class="lv-arr" aria-label="More" onclick="lvSlide(this,1)">›</button>`:''}</div><div class="lv-track" onscroll="lvArrows(this)">${L.map(card).join('')}</div></section>`).join('');
+    g.querySelectorAll('.lv-track').forEach(lvArrows);
+  }
   document.getElementById('lvNote').textContent=(lvIsToday()?'Updates every minute. ':'')+'"Idle" means punched in with no work item running. Location is the latest check or punch. Tap a person for the whole day.';
 }
 
