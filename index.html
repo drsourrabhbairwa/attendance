@@ -1923,6 +1923,8 @@ body.rec-on{padding-top:calc(40px + env(safe-area-inset-top,0px))}
   <!-- Holiday state -->
   <div id="stHoliday" style="display:none">
     <div class="state-box box-holiday"><div class="icon" id="holIcon">🎉</div><h3 id="holTitle">Holiday</h3><p id="holNameTxt"></p><p>No attendance needed today. Enjoy your day!</p></div>
+    <button class="btn btn-primary" onclick="workOnDayOff()">💼 I am working today — mark my attendance</button>
+    <p style="font-size:11.5px;color:var(--soft);text-align:center;margin:4px 0 10px">Tap this only if you are working today (office, field or work from home). It is kept as a record. Your salary does not change.</p>
     <button class="btn btn-outline" onclick="logout()">Sign out</button>
     <button class="btn btn-outline" onclick="showLeavePanel()" style="font-size:13px;color:var(--purple);border-color:var(--purple)">📋 Apply for Leave</button>
   </div>
@@ -2694,6 +2696,8 @@ function endStaffSession(msg){
 
 /* Data accessors — read from _D, write to API+_D */
 async function getEmployees(){ return _D.employees||[]; }
+/* Is this person still on the roll from `from` (YYYY-MM-DD) onwards? Someone who resigned before that day is not shown in day-to-day lists and reports. */
+function onRoll(e,from){ const lw=String(e&&e.lastWorkingDay||'').slice(0,10); return !(String(e&&e.status||'')==='resigned'&&(!/^\d{4}-\d{2}-\d{2}$/.test(lw)||lw<(from||todayStr()))); }
 async function addEmpStore(emp){
   if(USE_SHEETS) await api('addEmployee',{emp});
   else{ const l=JSON.parse(localStorage.getItem('att_emp')||'[]'); l.push(emp); localStorage.setItem('att_emp',JSON.stringify(l)); }
@@ -2936,9 +2940,16 @@ const NAT_HOLS={
 function natHols(){ const n=_D.nationalHolidays; return n&&Object.keys(n).length?n:NAT_HOLS; }   // the list the backend sends, else the built-in copy
 function allHols(){ const cx=_D.cancelledHolidays||{}, N=natHols(), o={}; Object.keys(N).forEach(d=>{ if(!cx[d]) o[d]=N[d]; }); return Object.assign(o,_D.customHolidays||{}); }   // cancelled national holidays are working days
 /* The signed-in person's own day off: Field staff have no fixed off day (a Sunday or holiday they work earns a comp-off), so for them nothing blocks punching in */
-function myDayOff(ds){ const me=(typeof curRec==='function'&&curRec())||currentEmp||{}; if(String(me.category||(currentEmp&&currentEmp.category)||'')==='field') return null; return checkDayOff(ds); }
+/* Sunday is off for everyone (from 22 Dec 2026). The old Field rule (Sundays are working days, weekly offs planned instead) is switched off.
+   Anyone who works on a Sunday or holiday taps "I am working today" and punches in as usual. That day is kept as a record only: pay does not change. */
+const FIELD_SUNDAYS=false;
+function sunWorkKey(ds){ return 'sunWork:'+(currentEmp&&currentEmp.id)+':'+ds; }
+function sunWorkOn(ds){ try{ return localStorage.getItem(sunWorkKey(ds))==='1'; }catch(e){ return false; } }
+function sunWorkSet(ds){ try{ localStorage.setItem(sunWorkKey(ds),'1'); }catch(e){} }
+function myDayOff(ds){ if(sunWorkOn(ds)) return null; const me=(typeof curRec==='function'&&curRec())||currentEmp||{}; if(FIELD_SUNDAYS&&String(me.category||(currentEmp&&currentEmp.category)||'')==='field') return null; return checkDayOff(ds); }
+function workOnDayOff(){ sunWorkSet(todayStr()); loadCameraScreen(); }
 /* Field staff have no fixed Sunday: their Sundays are working days and they plan their own weekly off (WO) instead; holidays stay off */
-function dayOffFor(empId,ds){ if(empCat(empId)!=='field') return checkDayOff(ds); const h=allHols()[ds]; return h?{type:'Holiday',name:h,icon:'🎉'}:null; }
+function dayOffFor(empId,ds){ if(!FIELD_SUNDAYS||empCat(empId)!=='field') return checkDayOff(ds); const h=allHols()[ds]; return h?{type:'Holiday',name:h,icon:'🎉'}:null; }
 function checkDayOff(ds){
   const d=new Date(ds+'T12:00:00');
   if(d.getDay()===0) return{type:'Sunday',name:'Sunday – Office Closed',icon:'😴'};
@@ -3178,7 +3189,7 @@ function sundaysIn(ym){ let n=0; for(let d=ym+'-01';d.slice(0,7)===ym;d=isoAdd(d
 function woUsed(empId,ym,statuses){ statuses=statuses||['approved','pending']; const e=String(empId).toUpperCase(); let n=0;
   (_D.leaves||[]).forEach(l=>{ if(l.type!=='WO'||String(l.empId).toUpperCase()!==e||!statuses.includes(l.status)||!l.fromDate) return; leaveDates(l.fromDate,l.toDate).forEach(d=>{ if(d.slice(0,7)===ym) n++; }); });
   return n; }
-function woReady(){ const me=(typeof curRec==='function'&&curRec())||currentEmp||{}; return !!(me.woPlan||(currentEmp&&currentEmp.woPlan)); }   // only a server that checks weekly offs says so
+function woReady(){ if(!FIELD_SUNDAYS) return false; const me=(typeof curRec==='function'&&curRec())||currentEmp||{}; return !!(me.woPlan||(currentEmp&&currentEmp.woPlan)); }   // only a server that checks weekly offs says so
 function woProblem(empId,from,to){
   if(empCat(empId)!=='field') return 'Weekly off is only for Field staff. Ask for CL, VL or ML instead.';
   if(from<todayStr()) return 'That day has passed. Plan a weekly off for today or a day to come.';
@@ -3220,7 +3231,7 @@ function lvRuleText(type){
 }
 function policyText(){
   const P=leavePolicy();
-  if(currentEmp&&empCat(currentEmp.id)==='field') return 'Field staff · CL: '+P.cl+' a month, take them any day — unused days carry forward within the year · Weekly off: one day for each Sunday of the month, on the days you choose. Your Sundays are working days unless you plan one as your weekly off.';
+  if(currentEmp&&empCat(currentEmp.id)==='field') return 'Field staff · CL: '+P.cl+' a month, take them any day — unused days carry forward within the year · Sunday is off. If you work on a Sunday, you can still mark your attendance.';
   return 'CL: '+P.cl+' a month — unused days carry forward within the year · VL: '+P.vl+' a year · ML: '+P.ml+' a year · Everything starts fresh on 1 '+MONTH_NAMES[P.sm-1]+'.';
 }
 function empCat(empId){ const e=(_D.employees||[]).find(x=>String(x.id).toUpperCase()===String(empId).toUpperCase())||(currentEmp&&String(currentEmp.id).toUpperCase()===String(empId).toUpperCase()?currentEmp:{}); return String(e.category||''); }
@@ -3238,7 +3249,7 @@ function balHtml(empId){
 function leaveProblem(empId,type,from,to){
   if(type==='WO') return woReady()?woProblem(empId,from,to):'Weekly off is not switched on yet. Please update the app and try again.';
   if(type==='CO') return 'Comp-off is no longer used. Field staff plan their weekly off days instead.';
-  if(empCat(empId)==='field'&&type!=='CL') return 'Field staff take CL or plan their weekly off. VL and ML are for office staff.';
+  if(empCat(empId)==='field'&&type!=='CL') return 'Field staff take CL. VL and ML are for office staff.';
   const P=leavePolicy(), adj=leaveAdj(empId), emp=(_D.employees||[]).find(x=>String(x.id).toUpperCase()===String(empId).toUpperCase())||{}, seen={};
   for(const label of [leaveYear(from,P.sm),leaveYear(to,P.sm)]){
     if(seen[label]) continue; seen[label]=1;
@@ -3291,7 +3302,7 @@ async function renderLeaveCal(){
   const box=document.getElementById('lvCal'); if(!box) return;
   const inp=document.getElementById('lvCalMonth'); if(!inp.value) inp.value=todayStr().slice(0,7);
   const[y,m]=inp.value.split('-').map(Number), dim=new Date(y,m,0).getDate(), p2=n=>String(n).padStart(2,'0'), today=todayStr();
-  const emps=await getEmployees(); if(!emps.length){ box.innerHTML='<div class="empty" style="padding:14px">No employees yet.</div>'; return; }
+  const emps=(await getEmployees()).filter(e=>onRoll(e,y+'-'+p2(m)+'-01')); if(!emps.length){ box.innerHTML='<div class="empty" style="padding:14px">No employees yet.</div>'; return; }
   const days=[]; for(let d=1;d<=dim;d++){ const ds=y+'-'+p2(m)+'-'+p2(d); days.push({d,ds,dow:new Date(ds+'T12:00:00').getDay(),off:!!checkDayOff(ds),hol:allHols()[ds]||''}); }
   const count=days.map(()=>0);
   let html='<table class="lc"><thead><tr><th class="nm">Employee</th>'+days.map(x=>`<th class="${x.off?'off':''}${x.ds===today?' tdy':''}"${x.hol?` title="${hx(x.hol)}"`:''}>${x.d}<br><span style="font-weight:400">${'SMTWTFS'[x.dow]}</span></th>`).join('')+'</tr></thead><tbody>';
@@ -3684,7 +3695,7 @@ async function loadSafety(role){
   renderSafety(el.id,role);
 }
 function safEmps(role){
-  let l=(_D.employees||[]).slice();
+  let l=(_D.employees||[]).filter(e=>onRoll(e));
   if(role==='sup'&&currentSupervisor){ const as=(currentSupervisor.assignedEmp||'').split(',').map(s=>s.trim().toUpperCase()).filter(Boolean); if(as.length) l=l.filter(e=>as.includes(String(e.id).toUpperCase())); }
   return l.sort((a,b)=>String(a.name).localeCompare(String(b.name)));
 }
@@ -4025,7 +4036,7 @@ async function payrollBuild(){
   const d=await api('monthReport',{start,end:endFull})||{}, R=payRules(), key=id=>String(id).toUpperCase(); R.complete=(end===endFull);
   const byEmp={}; (d.attendance||[]).forEach(r=>{ if(r.punchIn) (byEmp[key(r.empId)]=byEmp[key(r.empId)]||{})[r.date]=r; });
   await syncLeaves(true);
-  const emps=await getEmployees(); let pendDays=0;
+  const emps=(await getEmployees()).filter(e=>onRoll(e,start)); let pendDays=0;
   const ptBy={}; (d.petrol||[]).forEach(t=>{ const k=key(t.empId), o=ptBy[k]=ptBy[k]||{km:0,amt:0,pend:0,list:[]}; if(t.status==='approved'){ o.km+=+t.km||0; o.amt+=+t.amount||0; o.list.push(t); } else if(t.status==='pending') o.pend+=+t.km||0; });
   const otBy={}, otList={}; (d.overtime||[]).forEach(o=>{ if(o.status==='approved'){ otBy[key(o.empId)]=(otBy[key(o.empId)]||0)+(o.approvedMins||0); (otList[key(o.empId)]=otList[key(o.empId)]||[]).push({d:o.date||String(o.startedAt||'').slice(0,10),m:o.approvedMins||0,why:o.reason||''}); } });
   const list=emps.map(e=>{
@@ -5279,7 +5290,9 @@ async function loadCameraScreen(opts){
     document.getElementById('holIcon').textContent=dayOff.icon;
     document.getElementById('holTitle').textContent=dayOff.type==='Sunday'?'Today is Sunday':'Public Holiday';
     document.getElementById('holNameTxt').textContent=dayOff.name;
-    document.getElementById('stHoliday').style.display='block'; return;
+    document.getElementById('stHoliday').style.display='block';
+    getRecordToday(currentEmp.id).then(r=>{ if(r&&r.punchIn&&document.getElementById('stHoliday').style.display==='block'){ sunWorkSet(todayStr()); loadCameraScreen(); } }).catch(()=>{});   // already working today (another phone): go straight in
+    return;
   }
 
   loading(true,"Checking today's record…");
@@ -6822,7 +6835,7 @@ function calMove(n){ let m=_cal.m+n, y=_cal.y; if(m<0){m=11;y--;} if(m>11){m=0;y
 function calDraw(){
   const box=document.getElementById('calBody'); if(!box) return;
   const {y,m}=_cal, pad=n=>String(n).padStart(2,'0'), today=todayStr(), dim=new Date(y,m+1,0).getDate(), first=new Date(y,m,1).getDay();
-  const H=allHols(), field=empCat(currentEmp.id)==='field';
+  const H=allHols(), field=FIELD_SUNDAYS&&empCat(currentEmp.id)==='field';
   let cells='', nOff=0, nLv=0;
   for(let i=0;i<first;i++) cells+='<div class="cal-d cal-e"></div>';
   for(let d=1;d<=dim;d++){
@@ -7064,7 +7077,7 @@ function acDraw(){
   const own=isSuper(), mail=`<div class="ld-glass" style="margin-bottom:10px"><b>Email (sign-in name)</b><div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap"><input type="email" id="acMail" value="${hx(AC.email)}" placeholder="name@company.com" style="flex:1;min-width:180px"><button class="btn btn-primary" style="width:auto;margin:0;padding:0 16px" onclick="acSaveMail()">Save email</button></div><div style="font-size:12px;color:var(--soft);margin-top:4px">One email belongs to one person. It is needed before someone can be given a manage role.</div></div>`;
   let roles='';
   if(own){
-    const others=(_D.employees||[]).filter(x=>String(x.id)!==String(AC.id)).map(x=>({id:String(x.id).toUpperCase(),label:x.name+' · '+x.id}));
+    const others=(_D.employees||[]).filter(x=>String(x.id)!==String(AC.id)&&onRoll(x)).map(x=>({id:String(x.id).toUpperCase(),label:x.name+' · '+x.id}));
     const depts=acDepts().map(d=>({id:d,label:d}));
     roles=`<div class="ld-glass" style="margin-bottom:10px"><b>Manage access</b>
       <div class="fm-chips" style="margin:8px 0"><button class="fm-chip${AC.sup?' on':''}" onclick="acTog('sup')">Supervisor</button><button class="fm-chip${AC.dep?' on':''}" onclick="acTog('dep')">Department Admin</button>${_me&&_me.via!=='emp'||AC.own?`<button class="fm-chip${AC.own?' on':''}" onclick="acTog('own')">👑 Owner (Super Admin)</button>`:''}</div>
@@ -7184,7 +7197,7 @@ function edDraw(d,e){
     <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
       ${empDeptSel(e)}
       <select class="dept-sel" title="What this person does: decides the buttons on their home screen" onchange="setEmpWT('${esc(e.id)}',this.value)">${[['office','Office'],['sales','Sales'],['site','Site tech'],['','Everything']].map(o=>`<option value="${o[0]}"${String(e.workType||'')===o[0]?' selected':''}>${o[1]}</option>`).join('')}</select>
-      <select class="dept-sel" title="Category for leave rules: Field staff work Sundays and earn a comp-off for each" onchange="setEmpCat('${esc(e.id)}',this.value)">${[['','Office / Factory'],['field','Field'],['wfh','Work From Home']].map(o=>`<option value="${o[0]}"${String(e.category||'')===o[0]?' selected':''}>${o[1]}</option>`).join('')}</select>
+      <select class="dept-sel" title="Category for leave rules: Field staff take CL only. Sunday is off for everyone." onchange="setEmpCat('${esc(e.id)}',this.value)">${[['','Office / Factory'],['field','Field'],['wfh','Work From Home']].map(o=>`<option value="${o[0]}"${String(e.category||'')===o[0]?' selected':''}>${o[1]}</option>`).join('')}</select>
       <select class="dept-sel" title="Petrol allowance: choose Bike or Car to switch it on for this person" onchange="setEmpPetrol('${esc(e.id)}',this.value)">${[['','⛽ No petrol allowance'],['bike','⛽ Petrol: Bike'],['car','⛽ Petrol: Car']].map(o=>`<option value="${o[0]}"${String(e.petrolVehicle||'')===o[0]?' selected':''}>${o[1]}</option>`).join('')}</select>
       <button class="key-btn" title="Ask this person to record a meeting" onclick="recAsk('${esc(e.id)}')">🎙 Ask to record</button>
       <button class="key-btn" title="Listen to this person's meeting recordings" onclick="recListOpen('${esc(e.id)}')">🎧 Recordings</button>
@@ -7561,7 +7574,7 @@ function openPlaceStaff(pid){
 }
 function plsDraw(){
   if(!_pls) return; const q=_pls.q||'';
-  const list=(_D.employees||[]).filter(e=>!q||(e.name+' '+e.id).toLowerCase().includes(q)).sort((a,b)=>a.name<b.name?-1:1);
+  const list=(_D.employees||[]).filter(e=>onRoll(e)&&(!q||(e.name+' '+e.id).toLowerCase().includes(q))).sort((a,b)=>a.name<b.name?-1:1);
   document.getElementById('plsList').innerHTML=list.map(e=>`<label class="pl-chk"><input type="checkbox" ${_pls.sel.has(String(e.id))?'checked':''} onchange="plsTick('${esc(e.id)}',this.checked)"><span><b>${hx(e.name)}</b> <span style="color:var(--soft);font-size:11px">${hx(e.id)}${e.department?' · '+hx(e.department):''}</span></span></label>`).join('')||'<div class="empty" style="padding:14px">Nobody found.</div>';
   const c=document.getElementById('plsCnt'); if(c) c.textContent='('+_pls.sel.size+' selected)';
 }
@@ -8315,6 +8328,7 @@ function lbmCsv(mode){
 const _wo={};
 async function woLoad(mode){
   const box=document.getElementById('woBox_'+mode), card=mode==='sup'?document.getElementById('supWoCard'):box; if(!box) return;
+  if(!FIELD_SUNDAYS){ card.style.display='none'; return; }   // weekly offs are no longer used
   try{
     const [leaves,emps]=await Promise.all([api('getLeaves',{}),mode==='sup'?api('getEmployees',{}):getEmployees()]);
     const team=mode==='sup'&&currentSupervisor?String(currentSupervisor.assignedEmp||'').split(',').map(x=>x.trim().toUpperCase()).filter(Boolean):null;   // a supervisor sees only their own team
@@ -8611,7 +8625,7 @@ async function loadReports(){
     await syncLeaves();
     const d=await api('monthReport',{start,end})||{};
     const set=settingsNow(), startM=parseTimeMins(set.start)+set.grace;
-    const emps=await getEmployees(), key=id=>String(id).toUpperCase();
+    const emps=(await getEmployees()).filter(e=>onRoll(e,start)), key=id=>String(id).toUpperCase();
     const by={};
     emps.forEach(e=>by[key(e.id)]={id:e.id,name:e.name,days:0,full:0,late:0,noOut:0,mins:0,visits:0,km:0,siteMins:0,checks:0,inside:0,outside:0,noGps:0,fake:0,open:0,silent:0,outPunch:0,awayEp:0,otMins:0,otNoGps:0,otOut:0,otOpen:0,otBad:0});
     const get=(id,name)=>by[key(id)]||(by[key(id)]={id,name:name||id,days:0,full:0,late:0,noOut:0,mins:0,visits:0,km:0,siteMins:0,checks:0,inside:0,outside:0,noGps:0,fake:0,open:0,silent:0,outPunch:0,awayEp:0,otMins:0,otNoGps:0,otOut:0,otOpen:0,otBad:0});
@@ -9008,7 +9022,7 @@ function renderOrg(){
 function orgForm(m){
   const f=document.getElementById('orgForm'); if(!f) return;
   if(!m){   // new admins and supervisors are staff members with a role now (one person, one sign-in) — no separate login is created here
-    const st=(_D.employees||[]).filter(e=>e.active!=='0').sort((a,b)=>String(a.name).localeCompare(String(b.name)));
+    const st=(_D.employees||[]).filter(e=>e.active!=='0'&&onRoll(e)).sort((a,b)=>String(a.name).localeCompare(String(b.name)));
     f.innerHTML=`<h3>➕ Make someone a Department Admin or Supervisor</h3>
      <p style="font-size:11px;color:var(--soft);margin-top:2px">Pick the staff member and tick their role in Access. They keep their own sign-in (staff ID or e-mail) and get a Manage button.</p>
      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:9px"><select id="orgPick" style="flex:1;min-width:200px;margin:0">${st.map(e=>`<option value="${hx(e.id)}">${hx(e.name)} (${hx(e.id)})${e.department?' · '+hx(e.department):''}</option>`).join('')}</select>
@@ -9088,10 +9102,10 @@ document.addEventListener('keydown',e=>{
 init();
 </script>
 <script src="firebase-config.js"></script>
-<script>window.AMK_PAGE_VERSION='2026-12-21.1';</script>
-<script src="notify.js?v=2026-12-21.1"></script>
-<script src="appstore.js?v=2026-12-21.1"></script>
-<script src="policy-lib.js?v=2026-12-21.1"></script>
+<script>window.AMK_PAGE_VERSION='2026-12-22.1';</script>
+<script src="notify.js?v=2026-12-22.1"></script>
+<script src="appstore.js?v=2026-12-22.1"></script>
+<script src="policy-lib.js?v=2026-12-22.1"></script>
 <script>
 /* ══════════════════════════════════════════════════════════════
    POLICIES — legal pages and HR rules.
@@ -9755,7 +9769,7 @@ async function ldOpen(id){
   document.getElementById('modalTitle').textContent='🤝 Customer';
   body.innerHTML='<div class="empty">⏳ Loading…</div>'; m.classList.add('open');
   try{
-    const r=await api('customerDetail',{id:id}), c=r.customer, emps=await getEmployees();
+    const r=await api('customerDetail',{id:id}), c=r.customer, emps=(await getEmployees()).filter(e=>onRoll(e));
     const hist=r.meetings.length?r.meetings.map(x=>`<div><b>${hx(x.date)}</b> · ${hx(x.empName)}<br>${hx(x.reason||'Meeting')}${x.startTime?' · '+fmt12(x.startTime)+(x.endTime?' → '+fmt12(x.endTime):''):''}<br>${x.result?'<b>'+hx(x.result)+'</b>':'<small>No result recorded</small>'}${x.vertical?' · '+hx(x.vertical):''}${x.expectedValue?' · '+ldRs(x.expectedValue):''}${x.followUpDate?'<br><small>Follow-up '+hx(x.followUpDate)+'</small>':''}${x.note?'<br><small>'+hx(x.note)+'</small>':''}</div>`).join(''):'<div class="empty" style="padding:10px">No meetings logged yet.</div>';
     body.innerHTML=`<div class="ld-glass"><div style="font-weight:700;font-size:15px">${hx(c.name)} <span class="ld-pill">${hx(c.stage||'New')}</span></div>
       <div style="font-size:13px;margin-top:6px">${c.phone?'📞 <a href="tel:'+hx(c.phone)+'">'+hx(c.phone)+'</a>':''}${c.address?'<br>📍 '+hx(c.address)+(c.lat?' <a class="map-link" href="'+mapsUrl(c.lat,c.lng)+'" target="_blank">Map</a>':''):''}</div>
