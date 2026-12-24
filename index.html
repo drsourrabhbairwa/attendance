@@ -1706,6 +1706,63 @@ body.rec-on{padding-top:calc(40px + env(safe-area-inset-top,0px))}
 .rc-pt{display:flex;justify-content:space-between;font-size:11.5px;color:#475569;margin-top:6px;font-variant-numeric:tabular-nums}
 .rc-empty{text-align:center;padding:26px 8px 12px;color:#64748B;font-size:13.5px}
 
+
+/* ═══ Supervisor panel: header, summary tiles, tabs, team-today board ═══ */
+#supervisorScreen.active{max-width:1180px}
+#supervisorScreen .sv-pane{display:none}#supervisorScreen .sv-pane.on{display:block}
+#supervisorScreen .sv-pane>.card{padding:22px 24px;margin-bottom:14px}
+#supPerCard>.add-form{border:none!important;box-shadow:none!important;padding:0!important;margin:0!important;background:transparent!important}
+.sv-head{display:flex!important;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:18px 22px!important;margin-bottom:12px}
+.sv-me{display:flex;align-items:center;gap:14px;min-width:0}
+.sv-av{width:52px;height:52px;border-radius:14px;background:var(--accentBg);color:var(--accent2);display:grid;place-items:center;font-weight:800;font-size:18px;flex:none}
+.sv-hi{font-size:12px;font-weight:700;color:var(--soft);display:flex;align-items:center;gap:8px;text-transform:uppercase;letter-spacing:.04em}
+.sv-chip{font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:20px;background:#FEF3C7;color:#92400E;letter-spacing:.04em}
+.sv-name{font-size:22px;font-weight:800;color:var(--ink);line-height:1.2;margin-top:2px}
+.sv-date{font-size:12.5px;color:var(--soft);margin-top:2px}
+.sv-acts{display:flex;gap:8px;flex-wrap:wrap}
+.sv-act{min-height:38px;padding:7px 14px;border-radius:9px;border:1px solid var(--border2);background:#fff;color:var(--ink2);font:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+.sv-act:hover{background:var(--surface2)}.sv-act:focus-visible,.sv-tab:focus-visible,.sv-kpi:focus-visible{outline:3px solid #0B6E99;outline-offset:2px}
+#supervisorScreen .sv-out{color:#A23B35!important;border-color:rgba(162,59,53,.35)!important;background:#fff!important}
+.sv-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.sv-kpi{text-align:left;background:#fff;border:1px solid var(--border);border-radius:12px;padding:13px 15px 12px;cursor:pointer;font:inherit;display:flex;flex-direction:column;gap:2px;border-left:4px solid var(--border2);box-shadow:0 1px 2px rgba(16,24,40,.05);transition:box-shadow .15s,transform .1s}
+.sv-kpi:hover{box-shadow:0 4px 14px rgba(16,24,40,.08)}.sv-kpi:active{transform:scale(.98)}
+.sv-kpi b{font-size:26px;line-height:1.1;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
+.sv-kpi span{font-size:13px;font-weight:700;color:var(--ink2)}.sv-kpi small{font-size:11.5px;color:var(--soft)}
+.sv-kpi.k-green{border-left-color:#16A34A}.sv-kpi.k-amber{border-left-color:#D97706}.sv-kpi.k-red{border-left-color:#DC2626}.sv-kpi.k-violet{border-left-color:#7C3AED}.sv-kpi.k-teal{border-left-color:var(--accent)}
+.sv-kpi.k-alarm{border-color:#FCA5A5;border-left-color:#DC2626;background:#FEF2F2}.sv-kpi.k-alarm b{color:#B91C1C}
+.sv-kpi.on{background:var(--accentBg);border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.sv-tabs{display:flex;gap:4px;background:#fff;border:1px solid var(--border);border-radius:14px;padding:5px;margin-bottom:12px;overflow-x:auto;scrollbar-width:none;position:sticky;top:calc(6px + var(--sosH,0px));z-index:5;box-shadow:0 1px 2px rgba(16,24,40,.05)}
+.sv-tabs::-webkit-scrollbar{display:none}
+.sv-tab{flex:1 0 auto;display:flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:8px 14px;border:none;border-radius:10px;background:transparent;color:var(--ink2);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;white-space:nowrap}
+.sv-tab:hover{background:var(--surface2)}
+.sv-tab.on{background:var(--accentBg);color:var(--accent2)}
+.sv-tab .tb-ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.sv-n{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#D97706;color:#fff;font-size:11px;font-weight:800;display:inline-grid;place-items:center}
+.sv-n[hidden]{display:none}.sv-n-red{background:#DC2626}
+.sv-sec{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.sv-sec h3{font-size:17px;font-weight:800;margin:0;color:var(--ink)}.sv-sec p{font-size:12.5px;color:var(--soft);margin:3px 0 0;max-width:640px}
+.sv-filter{font-size:12.5px;color:var(--accent2);background:var(--accentBg);border-radius:8px;padding:7px 11px;margin:-4px 0 12px;display:inline-block}
+.sv-grp{margin-bottom:16px}.sv-grp:last-child{margin-bottom:0}
+.sv-gh{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:8px}.sv-gh b{font-size:14px}.sv-gh small{font-size:11.5px;color:var(--soft)}
+.sv-gc{font-size:11.5px;font-weight:800;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:0 7px;color:var(--ink2)}
+.sv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.sv-p{display:flex;gap:11px;align-items:flex-start;padding:11px 12px;border:1px solid var(--border);border-left:4px solid var(--border2);border-radius:11px;background:#fff}
+.sv-p.g-I{border-left-color:#16A34A}.sv-p.g-W{border-left-color:#94A3B8}.sv-p.g-A{border-left-color:#DC2626;background:#FFFBFA}.sv-p.g-L{border-left-color:#7C3AED}.sv-p.g-P{border-left-color:var(--accent)}.sv-p.g-N{border-left-color:#D97706}.sv-p.g-off{border-left-color:#CBD5E1;opacity:.8}
+.sv-pav{width:36px;height:36px;border-radius:50%;background:var(--surface2);border:1px solid var(--border);display:grid;place-items:center;font-size:12.5px;font-weight:800;color:var(--ink2);flex:none}
+.sv-p.g-I .sv-pav{background:#DCFCE7;border-color:#BBF7D0;color:#166534}.sv-p.g-A .sv-pav{background:#FEE2E2;border-color:#FECACA;color:#991B1B}.sv-p.g-L .sv-pav{background:#EDE9FE;border-color:#DDD6FE;color:#5B21B6}
+.sv-pb{min-width:0;flex:1}.sv-pn{font-weight:700;font-size:14px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sv-pm{font-size:11.5px;color:var(--soft)}.sv-pl{font-size:12.5px;color:var(--ink2);margin-top:3px;font-variant-numeric:tabular-nums}
+.sv-tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:5px}
+.sv-tag{font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:10px;background:var(--surface2);border:1px solid var(--border);color:var(--ink2)}
+.sv-tag.t-amber{background:#FEF3C7;border-color:#FDE68A;color:#92400E}.sv-tag.t-red{background:#FEE2E2;border-color:#FECACA;color:#991B1B}
+@media(max-width:760px){
+  .sv-head{padding:14px!important}.sv-name{font-size:19px}.sv-av{width:44px;height:44px}
+  .sv-acts{width:100%}.sv-acts .sv-act{flex:1}
+  .sv-kpis{grid-template-columns:repeat(2,1fr);gap:8px}.sv-kpi b{font-size:22px}
+  .sv-tab{flex:none;padding:8px 12px}
+  #supervisorScreen .sv-pane>.card{padding:16px 14px}
+  .sv-grid{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body>
@@ -2549,25 +2606,40 @@ body.rec-on{padding-top:calc(40px + env(safe-area-inset-top,0px))}
 
 <!-- ══ SUPERVISOR DASHBOARD ══ -->
 <div id="supervisorScreen" class="screen admin-wrap">
-<div class="card" id="supSafetyCard"><div id="supSafety"></div></div>
-<div class="card" id="supOtCard" style="display:none"><div id="supOt"></div></div>
-<div class="card" id="supWoCard" style="display:none"><div id="woBox_sup"></div></div>
-<div class="card" id="supLabCard" style="display:none"><div id="lbMgr_sup"></div></div>
-<div class="card">
-  <div class="topbar" style="border:none;padding:0;margin-bottom:16px;background:transparent">
-    <div><h2>🗺️ Site Monitor</h2><div style="font-size:12px;color:var(--soft);margin-top:2px" id="supDateLbl"></div>
-      <span style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px;background:var(--amberBg);color:var(--amber);margin-top:4px;display:inline-block">SUPERVISOR</span>
-      <span style="font-size:13px;font-weight:700;margin-left:6px" id="supLabel"></span>
-    </div>
-    <div style="display:flex;gap:7px">
-      <button onclick="refreshSiteMonitor('sup')" style="padding:6px 12px;background:var(--accent);color:#fff;border:none;border-radius:var(--rs);cursor:pointer;font-size:13px;font-weight:700;font-family:inherit">🔄 Refresh</button>
-      <button id="supSwitch" onclick="openSwitch()" style="display:none;padding:6px 12px;background:var(--accent);color:#fff;border:none;border-radius:var(--rs);cursor:pointer;font-size:13px;font-weight:700;font-family:inherit;margin-right:6px">🔀 Switch</button><button id="supMyWork" onclick="leaveManage()" style="display:none;padding:6px 12px;background:var(--accent);color:#fff;border:none;border-radius:var(--rs);cursor:pointer;font-size:13px;font-weight:700;font-family:inherit">🏠 My work</button>
-      <button onclick="supLogout()" style="padding:6px 12px;background:var(--red);color:#fff;border:none;border-radius:var(--rs);cursor:pointer;font-size:13px;font-weight:700;font-family:inherit">Logout</button>
+<div class="card sv-head">
+  <div class="sv-me">
+    <div class="sv-av" id="svAv" aria-hidden="true">S</div>
+    <div class="sv-who">
+      <div class="sv-hi">My team <span class="sv-chip">SUPERVISOR</span></div>
+      <div class="sv-name" id="supLabel"></div>
+      <div class="sv-date" id="supDateLbl"></div>
     </div>
   </div>
-  <div id="supContent"><div class="empty"><div class="eicon">⏳</div>Loading…</div></div>
+  <div class="sv-acts">
+    <button type="button" class="sv-act" onclick="svRefresh()" title="Load the latest">🔄 Refresh</button>
+    <button type="button" class="sv-act" id="supSwitch" onclick="openSwitch()" style="display:none">🔀 Switch</button>
+    <button type="button" class="sv-act" id="supMyWork" onclick="leaveManage()" style="display:none">🏠 My work</button>
+    <button type="button" class="sv-act sv-out" onclick="supLogout()">Logout</button>
+  </div>
 </div>
-<div class="card" id="supPerCard"><div class="add-form" id="perBox_sup"></div></div>
+<div class="sv-kpis" id="svKpis" aria-live="polite"></div>
+<div class="sv-tabs" role="tablist" aria-label="Supervisor sections">
+  <button type="button" class="sv-tab on" data-sv="today" onclick="svTab('today')"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3.5"/><path d="M2.8 20a6.2 6.2 0 0 1 12.4 0"/><path d="M16 5.2a3.4 3.4 0 0 1 0 6.6M18 14.3A6 6 0 0 1 21.2 20"/></svg><span>Today</span></button>
+  <button type="button" class="sv-tab" data-sv="sheet" onclick="svTab('sheet')"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/><path d="m8.5 15 2.3 2.3 4.7-4.6"/></svg><span>Attendance sheet</span></button>
+  <button type="button" class="sv-tab" data-sv="site" onclick="svTab('site')"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.5s-7-6.1-7-11.7a7 7 0 0 1 14 0c0 5.6-7 11.7-7 11.7z"/><circle cx="12" cy="9.8" r="2.6"/></svg><span>Site work</span><span class="sv-n" id="svN_site" hidden></span></button>
+  <button type="button" class="sv-tab" data-sv="ot" onclick="svTab('ot')"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4.2l2.8 1.8M9.5 2.5h5"/></svg><span>Overtime</span><span class="sv-n" id="svN_ot" hidden></span></button>
+  <button type="button" class="sv-tab" data-sv="labour" id="svTabLabour" onclick="svTab('labour')" style="display:none"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15a8 8 0 0 1 16 0z"/><path d="M2.5 15h19v2.5h-19zM12 7v-2"/></svg><span>Labour</span><span class="sv-n" id="svN_labour" hidden></span></button>
+  <button type="button" class="sv-tab" data-sv="safety" onclick="svTab('safety')"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8 4.5 5.8v5.7c0 4.6 3.2 8.4 7.5 9.7 4.3-1.3 7.5-5.1 7.5-9.7V5.8z"/><path d="M12 8.5v4.5M12 16h.01"/></svg><span>Safety</span><span class="sv-n sv-n-red" id="svN_safety" hidden></span></button>
+</div>
+<div class="sv-pane on" id="svP_today"><div class="card"><div id="svToday"><div class="empty"><div class="eicon">⏳</div>Loading…</div></div></div></div>
+<div class="sv-pane" id="svP_sheet"><div class="card" id="supPerCard"><div class="add-form" id="perBox_sup"></div></div></div>
+<div class="sv-pane" id="svP_site"><div class="card">
+  <div class="sv-sec"><div><h3>🗺️ Site work today</h3><p>Who started work at a site, their last location check and how far they were from the site. Tap a row for photos and every check.</p></div></div>
+  <div id="supContent"><div class="empty"><div class="eicon">⏳</div>Loading…</div></div>
+</div></div>
+<div class="sv-pane" id="svP_ot"><div class="card" id="supOtCard"><div id="supOt"></div></div></div>
+<div class="sv-pane" id="svP_labour"><div class="card" id="supLabCard"><div id="lbMgr_sup"></div></div><div class="card" id="supWoCard" style="display:none"><div id="woBox_sup"></div></div></div>
+<div class="sv-pane" id="svP_safety"><div class="card" id="supSafetyCard"><div id="supSafety"></div></div></div>
 </div>
 
 <div id="sosBar"></div>
@@ -3724,6 +3796,7 @@ function renderSafety(elId,role){
   const el=document.getElementById(elId); if(!el) return;
   const flt=(document.getElementById('safFilter_'+role)||{}).value||'';
   const alerts=_saf.alerts||[], live=alerts.filter(a=>a.status!=='resolved'), done=alerts.filter(a=>a.status==='resolved').slice(0,5), t=_saf.now;
+  if(role==='sup'&&typeof svBadge==='function') svBadge('safety',live.length);
   const chip={open:['var(--redBg)','var(--red)','WAITING FOR HELP'],ack:['var(--amberBg)','var(--amber)','SOMEONE IS ON IT'],aid:['var(--greenBg)','var(--green)','AID SENT'],resolved:['var(--greenBg)','var(--green)','RESOLVED']};
   const card=a=>{
     const c=chip[a.status]||chip.open, id=hx(a.id), isLive=a.status!=='resolved';
@@ -6353,7 +6426,90 @@ async function openSupPanel(m){   // a person with the supervisor role opens the
   currentSupervisor={id:m.id,name:m.name,assignedEmp:m.assignedEmp||'',email:m.email||''}; _actor='Supervisor '+m.name; loading(false);
   document.getElementById('supLabel').textContent=m.name; document.getElementById('supMyWork').style.display='inline-block';
   document.getElementById('supDateLbl').textContent=new Date().toLocaleDateString('en-IN',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
-  showScreen('supervisorScreen'); refreshSiteMonitor('sup'); startSafetyWatch('sup'); loadSafety('sup'); periodInit('sup');
+  showScreen('supervisorScreen'); svOpen(); refreshSiteMonitor('sup'); startSafetyWatch('sup'); loadSafety('sup');
+}
+/* ══════════════════════════════════════════════════════════════
+   SUPERVISOR PANEL — header, today's summary tiles, and tabs
+══════════════════════════════════════════════════════════════ */
+const _sv={tab:'today',day:null,pick:'',n:{ot:0,site:0,safety:0}};
+function svTab(k){
+  _sv.tab=k;
+  document.querySelectorAll('#supervisorScreen .sv-tab').forEach(b=>{ const on=b.dataset.sv===k; b.classList.toggle('on',on); b.setAttribute('aria-selected',on?'true':'false'); });
+  document.querySelectorAll('#supervisorScreen .sv-pane').forEach(p=>p.classList.toggle('on',p.id==='svP_'+k));
+  if(k==='sheet') periodInit('sup');
+  try{ const b=document.querySelector('#supervisorScreen .sv-tab.on'); if(b&&innerWidth<760) b.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'}); }catch(e){}
+}
+function svLabour(on){ const b=document.getElementById('svTabLabour'); if(b) b.style.display=on?'':'none'; if(!on&&_sv.tab==='labour') svTab('today'); }
+function svBadge(k,n){ _sv.n[k]=n||0; const b=document.getElementById('svN_'+k); if(b){ b.textContent=n>99?'99+':String(n||''); b.hidden=!n; } svKpis(); }
+function svRefresh(){ refreshSiteMonitor('sup'); loadSafety('sup'); svTodayLoad(); if(_per.sup) perRun('sup'); }
+function svOpen(){   // called when the panel opens
+  const nm=(currentSupervisor&&currentSupervisor.name)||'';
+  const a=document.getElementById('svAv'); if(a) a.textContent=initials(nm);
+  _sv.pick=''; svTab('today'); svTodayLoad();
+}
+const SV_GROUPS=[
+  ['I','🟢 Working now','At work and not punched out yet.'],
+  ['W','⏳ Not in yet','The day is not over, so they are not marked absent yet.'],
+  ['A','🔴 Absent','No punch-in and no approved leave.'],
+  ['L','🟣 On leave','Approved leave today.'],
+  ['P','✅ Punched out','Finished for the day.'],
+  ['N','⚠️ Did not punch out','Punched in but never punched out.'],
+  ['off','🌙 Day off','Sunday or holiday.']
+];
+async function svTodayLoad(){
+  const box=document.getElementById('svToday'); if(!box) return;
+  try{
+    await syncLeaves();
+    const t=todayStr(), d=await api('periodReport',{start:t,end:t});
+    const rows=(d.rows||[]).filter(r=>perOnRoll(r,t,t)).map(r=>{ const c=(r.cells||[])[0]||{}; return Object.assign({},r,{c,g:(c.st==='S'||c.st==='H'||c.st==='O')?'off':(c.st||'W')}); });
+    _sv.day={rows,at:new Date()};
+  }catch(e){ box.innerHTML='<div class="msg msg-error show">⚠️ '+hx(e.message)+'<br><button class="sv-act" style="margin-top:8px" onclick="svTodayLoad()">Try again</button></div>'; return; }
+  svTodayDraw(); svKpis();
+}
+function svCount(g){ const r=(_sv.day&&_sv.day.rows)||[]; return g==='late'?r.filter(x=>x.c.late).length:g==='in'?r.filter(x=>x.c.i).length:r.filter(x=>x.g===g).length; }
+function svKpis(){
+  const el=document.getElementById('svKpis'); if(!el) return;
+  const all=(_sv.day&&_sv.day.rows)||[], n=_sv.n, has=!!_sv.day;
+  const tile=(k,num,lbl,sub,cls,act)=>`<button type="button" class="sv-kpi ${cls||''}${_sv.pick===k?' on':''}" onclick="${act}" aria-pressed="${_sv.pick===k}"><b>${num}</b><span>${lbl}</span>${sub?`<small>${sub}</small>`:''}</button>`;
+  const v=x=>has?x:'–';
+  el.innerHTML=
+    tile('in',v(svCount('in')),'In today',has?'of '+all.length+' in your team':'','k-green',"svPick('in')")+
+    tile('late',v(svCount('late')),'Came late','','k-amber',"svPick('late')")+
+    tile('W',v(svCount('W')+svCount('A')),'Not in','','k-red',"svPick('W')")+
+    tile('L',v(svCount('L')),'On leave','','k-violet',"svPick('L')")+
+    tile('site',n.site,'On site now','','k-teal',"svTab('site')")+
+    tile('ot',n.ot,'Overtime to decide','',n.ot?'k-amber':'',"svTab('ot')")+
+    (n.safety?tile('saf',n.safety,'Emergency open','Tap to help','k-alarm',"svTab('safety')"):'');
+}
+function svPick(k){ _sv.pick=_sv.pick===k?'':k; svTab('today'); svTodayDraw(); svKpis(); }
+function svPerson(r){
+  const c=r.c, nm=r.name||r.id;
+  let line='';
+  if(c.i) line=hx(c.i)+(c.o?' – '+hx(c.o):' · still in')+(c.o&&c.m?' · '+fmtMins(c.m):'');
+  else if(r.g==='L') line='On approved leave';
+  else if(r.g==='W') line='Not punched in yet';
+  else if(r.g==='A') line='No punch-in';
+  else if(r.g==='off') line='Day off';
+  const tags=(c.late?'<span class="sv-tag t-amber">Late</span>':'')+(c.out?'<span class="sv-tag t-red">Outside the place</span>':'')+(c.meet?'<span class="sv-tag">'+c.meet+' meeting'+(c.meet>1?'s':'')+'</span>':'')+(c.away?'<span class="sv-tag t-amber">Away '+fmtMins(c.away)+'</span>':'');
+  return `<div class="sv-p g-${hx(r.g)}"><div class="sv-pav">${hx(initials(nm))}</div><div class="sv-pb"><div class="sv-pn">${hx(nm)}</div><div class="sv-pm">${hx([r.id,r.dept].filter(Boolean).join(' · '))}</div><div class="sv-pl">${line}</div>${tags?`<div class="sv-tags">${tags}</div>`:''}</div></div>`;
+}
+function svTodayDraw(){
+  const box=document.getElementById('svToday'); if(!box||!_sv.day) return;
+  const rows=_sv.day.rows.slice().sort((a,b)=>String(a.name).localeCompare(String(b.name))), pk=_sv.pick;
+  const keep=r=>!pk||(pk==='in'?!!r.c.i:pk==='late'?!!r.c.late:pk==='W'?(r.g==='W'||r.g==='A'):r.g===pk);
+  const at=_sv.day.at.toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'});
+  const pickName={in:'People who came in today',late:'People who came late',W:'People not in yet or absent',L:'People on leave'}[pk];
+  let html=`<div class="sv-sec"><div><h3>👥 Your team today</h3><p>${rows.length} people · updated at ${hx(at)}. Tap a number at the top to see only those people.</p></div>
+    ${pk?`<button type="button" class="sv-act" onclick="svPick('${esc(pk)}')">✕ Show everyone</button>`:''}</div>`;
+  if(pickName) html+=`<div class="sv-filter">Showing: <b>${hx(pickName)}</b></div>`;
+  if(!rows.length) html+='<div class="empty"><div class="eicon">👥</div>No one is in your team yet. Ask the admin to add people to your team.</div>';
+  let shown=0;
+  SV_GROUPS.forEach(([g,title,help])=>{
+    const l=rows.filter(r=>r.g===g&&keep(r)); if(!l.length) return; shown+=l.length;
+    html+=`<div class="sv-grp"><div class="sv-gh"><b>${title}</b><span class="sv-gc">${l.length}</span><small>${help}</small></div><div class="sv-grid">${l.map(svPerson).join('')}</div></div>`;
+  });
+  if(rows.length&&!shown) html+='<div class="empty" style="padding:16px 0">No one in this group right now.</div>';
+  box.innerHTML=html;
 }
 async function enterManage(role){
   if(!_mgr||!currentEmp) return mgrAsk();
@@ -6461,7 +6617,7 @@ async function handleSupLogin(){
     err.classList.remove('show'); currentSupervisor=sup; _actor='Supervisor '+sup.name; loading(false);
     document.getElementById('supLabel').textContent=sup.name;
     document.getElementById('supDateLbl').textContent=new Date().toLocaleDateString('en-IN',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
-    showScreen('supervisorScreen'); refreshSiteMonitor('sup'); startSafetyWatch('sup'); loadSafety('sup'); periodInit('sup');
+    showScreen('supervisorScreen'); svOpen(); refreshSiteMonitor('sup'); startSafetyWatch('sup'); loadSafety('sup');
   }catch(e){loading(false);err.textContent='Error: '+e.message;err.classList.add('show');}
 }
 function supLogout(){ stopSafetyWatch(); currentSupervisor=null; if(_tok){ viaEmpEnd(); endManagerSession(false); return; } _actor=''; showScreen('loginScreen'); }
@@ -8282,12 +8438,12 @@ async function lbMgrLoad(mode){
   try{
     const R=lbmRange(mode);
     const [rep,data,emps]=await Promise.all([api('labReport',R),api('labData',{}),mode==='sup'?api('getEmployees',{}):getEmployees()]);
-    if(!rep.sites.length){ card.style.display='none'; return; }
+    if(!rep.sites.length){ card.style.display='none'; if(mode==='sup') svLabour(false); return; }
     const team=mode==='sup'&&currentSupervisor?String(currentSupervisor.assignedEmp||'').split(',').map(x=>x.trim().toUpperCase()).filter(Boolean):null;
     const field=(emps||[]).filter(e=>String(e.category||'')==='field'&&(!team||team.includes(String(e.id).toUpperCase())));
     _lbm[mode]={rep,data,field,R,open:(_lbm[mode]&&_lbm[mode].open)||''};
-    lbmDraw(mode); card.style.display='block';
-  }catch(e){ card.style.display='none'; }
+    lbmDraw(mode); card.style.display='block'; if(mode==='sup') svLabour(true);
+  }catch(e){ card.style.display='none'; if(mode==='sup') svLabour(false); }
 }
 function lbmDraw(mode){
   const st=_lbm[mode], box=document.getElementById('lbMgr_'+mode); if(!st||!box) return;
@@ -8380,9 +8536,10 @@ async function loadOtSup(){
   const card=document.getElementById('supOtCard'), box=document.getElementById('supOt'); if(!card) return;
   try{
     const rows=(await api('listOvertime',{photos:true,status:'pending'}))||[]; window._otAdm=rows;
-    if(!rows.length){ card.style.display='none'; return; }
-    card.style.display='block'; box.innerHTML='<h3 style="font-size:15px;margin:0 0 10px">⏱ Overtime waiting for your decision ('+rows.length+')</h3>'+rows.map(r=>otCard(r,'sup')).join('');
-  }catch(e){ card.style.display='none'; }
+    svBadge('ot',rows.length); card.style.display='block';
+    if(!rows.length){ box.innerHTML='<div class="sv-sec"><div><h3>⏱ Overtime</h3><p>When someone in your team asks for overtime, it comes here for your decision.</p></div></div><div class="empty"><div class="eicon">✅</div>Nothing is waiting for your decision.</div>'; return; }
+    box.innerHTML='<div class="sv-sec"><div><h3>⏱ Overtime waiting for your decision ('+rows.length+')</h3><p>Check the hours and the photos, then approve or reject.</p></div></div>'+rows.map(r=>otCard(r,'sup')).join('');
+  }catch(e){ box.innerHTML='<div class="msg msg-error show">⚠️ '+hx(e.message)+'</div>'; }
 }
 async function otDecide(id,status,kind,mode){
   const h=document.getElementById('otH_'+id), n=document.getElementById('otN_'+id), body={id,status,note:n?n.value.trim():''};
@@ -8839,6 +8996,7 @@ async function refreshSiteMonitor(role){
     const onSite=data.filter(r=>r.status==='working'&&today).length;
     const done=data.filter(r=>r.status==='done').length;
     const viols=data.reduce((s,r)=>s+(parseInt(r.violations)||0),0);
+    if(role==='sup') svBadge('site',onSite);
     let html=`<div class="stats-grid"><div class="stat"><div class="n c-orange">${onSite}</div><div class="l">On Site</div></div><div class="stat"><div class="n c-green">${done}</div><div class="l">Finished</div></div><div class="stat"><div class="n c-purple">${data.length}</div><div class="l">Total</div></div><div class="stat"><div class="n c-red">${viols}</div><div class="l">⚠️ Violations</div></div></div>`;
     if(!data.length){html+='<div class="empty"><img class="eimg" src="img/empty-clipboard.webp" alt="" loading="lazy">No site work records for '+date+'.</div>';}
     else{
@@ -9102,10 +9260,10 @@ document.addEventListener('keydown',e=>{
 init();
 </script>
 <script src="firebase-config.js"></script>
-<script>window.AMK_PAGE_VERSION='2026-12-22.1';</script>
-<script src="notify.js?v=2026-12-22.1"></script>
-<script src="appstore.js?v=2026-12-22.1"></script>
-<script src="policy-lib.js?v=2026-12-22.1"></script>
+<script>window.AMK_PAGE_VERSION='2026-12-24.1';</script>
+<script src="notify.js?v=2026-12-24.1"></script>
+<script src="appstore.js?v=2026-12-24.1"></script>
+<script src="policy-lib.js?v=2026-12-24.1"></script>
 <script>
 /* ══════════════════════════════════════════════════════════════
    POLICIES — legal pages and HR rules.
