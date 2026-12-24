@@ -1711,6 +1711,40 @@ body.rec-on{padding-top:calc(40px + env(safe-area-inset-top,0px))}
 #supervisorScreen.active{max-width:1180px}
 #supervisorScreen .sv-pane{display:none}#supervisorScreen .sv-pane.on{display:block}
 #supervisorScreen .sv-pane>.card{padding:22px 24px;margin-bottom:14px}
+.tab-grp{display:none}
+@media(min-width:1024px){#adminScreen .tab-grp{display:block;font-size:10.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--soft);padding:12px 12px 4px}#adminScreen .tab-grp:first-child{padding-top:4px}}
+@media(max-width:1023px){#adminScreen .tab-grp{display:block;flex:none;width:1px;align-self:stretch;margin:6px 4px;background:var(--border2);font-size:0;overflow:hidden}#adminScreen .tab-grp:first-child{display:none}}
+.att-who{background:none;border:0;padding:4px 0;margin:0;font:inherit;font-weight:700;color:var(--accent2);cursor:pointer;text-align:left;min-height:32px}.att-who:hover{text-decoration:underline}.att-who span{color:var(--soft);font-weight:600}
+/* Managers & Hierarchy */
+.og-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:12px}
+.og-kpis>div{border:1px solid var(--border);border-radius:11px;padding:11px 13px;background:#fff}.og-kpis b{display:block;font-size:22px;font-weight:800}.og-kpis span{font-size:12px;color:var(--soft);font-weight:600}
+.og-kpis>.warn{border-color:#FDE68A;background:#FFFBEB}.og-kpis>.warn b{color:#B45309}
+.og-sec{border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:12px;background:#fff}
+.og-h{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px}.og-h b{font-size:14.5px;display:block}.og-h small{display:block;font-size:12px;color:var(--soft);margin-top:2px}
+.og-lvl{width:26px;height:26px;border-radius:8px;background:var(--accentBg);color:var(--accent2);display:grid;place-items:center;font-weight:800;font-size:13px;flex:none}
+.og-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:8px}
+.og-p{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--border);border-radius:10px;padding:10px 11px;flex-wrap:wrap}
+.og-av{width:34px;height:34px;border-radius:9px;background:var(--surface2);display:grid;place-items:center;font-size:17px;flex:none}
+.og-b{flex:1;min-width:150px}.og-b>b{font-size:14px}.og-s{font-size:11.5px;color:var(--soft);margin-top:2px}
+.og-a{display:flex;gap:5px;flex-wrap:wrap}
+.og-chips{display:flex;gap:4px;flex-wrap:wrap;margin-top:5px}
+.og-chip{display:inline-block;font-size:11px;font-weight:700;padding:1px 8px;border-radius:10px;background:var(--surface2);border:1px solid var(--border);color:var(--ink2);margin:1px 3px 1px 0}
+.og-none{font-size:12px;color:var(--soft)}.og-warn{font-size:11.5px;font-weight:700;color:#B45309}
+.og-tbl{border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.og-tr{display:grid;grid-template-columns:1.2fr .5fr 1.6fr 1.6fr;gap:10px;padding:9px 12px;border-top:1px solid var(--border);font-size:13px;align-items:center}
+.og-tr:first-child{border-top:none}.og-th{background:var(--surface2);font-size:11.5px;font-weight:700;color:var(--soft);text-transform:uppercase;letter-spacing:.04em}
+@media(max-width:640px){.og-tr{grid-template-columns:1fr .4fr}.og-tr>div:nth-child(3),.og-tr>div:nth-child(4){grid-column:1/-1}.og-th>div:nth-child(3),.og-th>div:nth-child(4){display:none}}
+/* staff detail sheet: labelled sections */
+.ed-info{font-size:12.5px;color:var(--soft);margin-bottom:10px;line-height:1.45}
+.ed-sec{border:1px solid var(--border);border-radius:12px;padding:4px 14px;margin-top:12px;background:#fff}
+.ed-st{font-size:13px;font-weight:800;color:var(--ink);padding:10px 0 4px;letter-spacing:.01em}
+.ed-row{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--border)}
+.ed-st+.ed-row{border-top:none}
+.ed-l b{display:block;font-size:13.5px;color:var(--ink)}.ed-l small{display:block;font-size:11.5px;color:var(--soft);margin-top:2px;line-height:1.4}
+.ed-c{display:flex;justify-content:flex-end}.ed-c select,.ed-c .dept-sel{width:100%!important;max-width:260px!important;margin:0!important}
+.ed-c .key-btn{margin:0}.ed-btns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.ed-red{color:var(--red)!important;border-color:rgba(163,39,28,.4)!important}
+@media(max-width:560px){.ed-row{grid-template-columns:1fr;gap:6px}.ed-c{justify-content:flex-start}.ed-c select,.ed-c .dept-sel{max-width:none!important}.ed-btns{justify-content:flex-start}}
 #supPerCard>.add-form{border:none!important;box-shadow:none!important;padding:0!important;margin:0!important;background:transparent!important}
 .sv-head{display:flex!important;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:18px 22px!important;margin-bottom:12px}
 .sv-me{display:flex;align-items:center;gap:14px;min-width:0}
@@ -2130,24 +2164,30 @@ body.rec-on{padding-top:calc(40px + env(safe-area-inset-top,0px))}
     <div style="display:flex;gap:6px"><button class="org-act" id="adminSwitch" style="display:none" onclick="openSwitch()">🔀 Switch</button><button class="org-act" id="adminMyWork" style="display:none" onclick="leaveManage()">🏠 My work</button><button class="org-act" id="myPwBtn" style="display:none" onclick="openMyPassword()">🔑 My password</button><button class="btn-sm btn-danger" style="border:none;cursor:pointer;color:#fff;font-weight:700;padding:7px 13px;border-radius:var(--rs)" onclick="adminLogout()">Logout</button></div>
   </div>
   <div class="tab-row">
+    <div class="tab-grp" aria-hidden="true">Every day</div>
     <button class="tab-btn active" onclick="switchTab('attendance')"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/><path d="m8.5 15 2.3 2.3 4.7-4.6"/></svg><span class="tb-l">Attendance</span><span class="tb-n" hidden></span></button>
     <button class="tab-btn" onclick="switchTab('live')"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2.4"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 16.2a6 6 0 0 0 0-8.4M5 5a10 10 0 0 0 0 14M19 19a10 10 0 0 0 0-14"/></svg><span class="tb-l">Live</span><span class="tb-n" hidden></span></button>
-    <button class="tab-btn" onclick="switchTab('monthly')"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16"/><rect x="5.5" y="11" width="3" height="6.5" rx="1"/><rect x="10.5" y="6.5" width="3" height="11" rx="1"/><rect x="15.5" y="13.5" width="3" height="4" rx="1"/></svg><span class="tb-l">Monthly</span><span class="tb-n" hidden></span></button>
+    <button class="tab-btn" onclick="switchTab('corrections')"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.6 3.6a2.1 2.1 0 0 1 3 3L8.4 17.8 4 19l1.2-4.4z"/><path d="m14.5 5.7 3 3"/></svg><span class="tb-l">Punch fixes</span><span class="tb-n" hidden></span></button>
     <button class="tab-btn" onclick="switchTab('leaves')"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 2.8h6v2.6H9z"/><path d="M8.5 11h7M8.5 14.5h7M8.5 18h4"/></svg><span class="tb-l">Leaves</span><span class="tb-n" hidden></span></button>
     <button class="tab-btn" onclick="switchTab('overtime')"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4.2l2.8 1.8M9.5 2.5h5"/></svg><span class="tb-l">Overtime</span><span class="tb-n" hidden></span></button>
     <button class="tab-btn" onclick="switchTab('petrol')"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16M3 21h13M4 10h11"/><path d="M15 8.5h1.6a1.9 1.9 0 0 1 1.9 1.9V17a1.5 1.5 0 0 0 3 0V8.2L18.5 5.5"/></svg><span class="tb-l">Petrol</span><span class="tb-n" hidden></span></button>
-    <button class="tab-btn" onclick="switchTab('employees')"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3.5"/><path d="M2.8 20a6.2 6.2 0 0 1 12.4 0"/><path d="M16 5.2a3.4 3.4 0 0 1 0 6.6M18 14.3A6 6 0 0 1 21.2 20"/></svg><span class="tb-l">Staff</span><span class="tb-n" hidden></span></button>
+    <button class="tab-btn" onclick="switchTab('safety')"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8 4.5 5.8v5.7c0 4.6 3.2 8.4 7.5 9.7 4.3-1.3 7.5-5.1 7.5-9.7V5.8z"/><path d="M12 8.3v4.5M12 16.2v.2"/></svg><span class="tb-l">Safety</span><span class="tb-n" hidden></span></button>
+    <div class="tab-grp" aria-hidden="true">Reports and salary</div>
+    <button class="tab-btn" onclick="switchTab('monthly')"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16"/><rect x="5.5" y="11" width="3" height="6.5" rx="1"/><rect x="10.5" y="6.5" width="3" height="11" rx="1"/><rect x="15.5" y="13.5" width="3" height="4" rx="1"/></svg><span class="tb-l">Monthly attendance</span><span class="tb-n" hidden></span></button>
+    <button class="tab-btn" onclick="switchTab('reports')"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 20.5h17"/><path d="m4.5 15.5 5-5 3.8 3.8L20 7.5"/><path d="M15 7.5h5v5"/></svg><span class="tb-l">Reports</span><span class="tb-n" hidden></span></button>
+    <button class="tab-btn" onclick="switchTab('salary')"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.8" y="6" width="18.4" height="12" rx="2.2"/><circle cx="12" cy="12" r="2.8"/><path d="M6 9.5v5M18 9.5v5"/></svg><span class="tb-l">Salary</span><span class="tb-n" hidden></span></button>
+    <button class="tab-btn" onclick="switchTab('travel')"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17h14M4.5 17v-4.6l1.9-5a2 2 0 0 1 1.9-1.4h7.4a2 2 0 0 1 1.9 1.4l1.9 5V17"/><path d="M4.5 12.4h15"/><circle cx="7.8" cy="17.5" r="1.8"/><circle cx="16.2" cy="17.5" r="1.8"/></svg><span class="tb-l">Travel km</span><span class="tb-n" hidden></span></button>
+    <div class="tab-grp" aria-hidden="true">Sales and tasks</div>
+    <button class="tab-btn" onclick="switchTab('leads')"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.8"/><circle cx="12" cy="12" r="1.3"/></svg><span class="tb-l">Leads</span><span class="tb-n" hidden></span></button>
+    <button class="tab-btn" onclick="switchTab('tasks')"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="m8 12.3 2.8 2.8L16.3 9.5"/></svg><span class="tb-l">Tasks</span><span class="tb-n" hidden></span></button>
+    <div class="tab-grp" aria-hidden="true">Staff and company setup</div>
+    <button class="tab-btn" onclick="switchTab('employees')"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3.5"/><path d="M2.8 20a6.2 6.2 0 0 1 12.4 0"/><path d="M16 5.2a3.4 3.4 0 0 1 0 6.6M18 14.3A6 6 0 0 1 21.2 20"/></svg><span class="tb-l">Staff list</span><span class="tb-n" hidden></span></button>
+    <button class="tab-btn" id="tabBtnOrg" onclick="switchTab('org')"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.8" width="6" height="5" rx="1.3"/><rect x="2.8" y="16.2" width="6" height="5" rx="1.3"/><rect x="15.2" y="16.2" width="6" height="5" rx="1.3"/><path d="M12 7.8v4.2M5.8 16.2V12h12.4v4.2"/></svg><span class="tb-l">Who manages whom</span><span class="tb-n" hidden></span></button>
     <button class="tab-btn" onclick="switchTab('places')"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.5s-7-6.1-7-11.7a7 7 0 0 1 14 0c0 5.6-7 11.7-7 11.7z"/><circle cx="12" cy="9.8" r="2.6"/></svg><span class="tb-l">Places</span><span class="tb-n" hidden></span></button>
     <button class="tab-btn sa-only" onclick="switchTab('holidays')"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/><path d="m12 12.2.9 1.9 2 .3-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.3z"/></svg><span class="tb-l">Holidays</span><span class="tb-n" hidden></span></button>
     <button class="tab-btn sa-only" onclick="switchTab('policies')"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2.8H7a2 2 0 0 0-2 2v14.4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7.8z"/><path d="M14 2.8v5h5M8.8 12.5h6.4M8.8 16h6.4"/></svg><span class="tb-l">Policies</span><span class="tb-n" hidden></span></button>
-    <button class="tab-btn" onclick="switchTab('leads')"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.8"/><circle cx="12" cy="12" r="1.3"/></svg><span class="tb-l">Leads</span><span class="tb-n" hidden></span></button>
-    <button class="tab-btn" onclick="switchTab('tasks')"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="m8 12.3 2.8 2.8L16.3 9.5"/></svg><span class="tb-l">Tasks</span><span class="tb-n" hidden></span></button>
-    <button class="tab-btn" onclick="switchTab('travel')"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17h14M4.5 17v-4.6l1.9-5a2 2 0 0 1 1.9-1.4h7.4a2 2 0 0 1 1.9 1.4l1.9 5V17"/><path d="M4.5 12.4h15"/><circle cx="7.8" cy="17.5" r="1.8"/><circle cx="16.2" cy="17.5" r="1.8"/></svg><span class="tb-l">Travel km</span><span class="tb-n" hidden></span></button>
-    <button class="tab-btn" onclick="switchTab('reports')"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 20.5h17"/><path d="m4.5 15.5 5-5 3.8 3.8L20 7.5"/><path d="M15 7.5h5v5"/></svg><span class="tb-l">Reports</span><span class="tb-n" hidden></span></button>
-    <button class="tab-btn" onclick="switchTab('corrections')"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.6 3.6a2.1 2.1 0 0 1 3 3L8.4 17.8 4 19l1.2-4.4z"/><path d="m14.5 5.7 3 3"/></svg><span class="tb-l">Corrections</span><span class="tb-n" hidden></span></button>
-    <button class="tab-btn sa-only" onclick="switchTab('log')"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4.2" cy="6" r="1"/><circle cx="4.2" cy="12" r="1"/><circle cx="4.2" cy="18" r="1"/></svg><span class="tb-l">Log</span><span class="tb-n" hidden></span></button>
-    <button class="tab-btn" onclick="switchTab('safety')"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8 4.5 5.8v5.7c0 4.6 3.2 8.4 7.5 9.7 4.3-1.3 7.5-5.1 7.5-9.7V5.8z"/><path d="M12 8.3v4.5M12 16.2v.2"/></svg><span class="tb-l">Safety</span><span class="tb-n" hidden></span></button>
-    <button class="tab-btn" id="tabBtnOrg" onclick="switchTab('org')"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.8" width="6" height="5" rx="1.3"/><rect x="2.8" y="16.2" width="6" height="5" rx="1.3"/><rect x="15.2" y="16.2" width="6" height="5" rx="1.3"/><path d="M12 7.8v4.2M5.8 16.2V12h12.4v4.2"/></svg><span class="tb-l">Managers &amp; Hierarchy</span><span class="tb-n" hidden></span></button>
+    <button class="tab-btn" onclick="switchTab('settings')"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg><span class="tb-l">Settings</span><span class="tb-n" hidden></span></button>
+    <button class="tab-btn sa-only" onclick="switchTab('log')"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4.2" cy="6" r="1"/><circle cx="4.2" cy="12" r="1"/><circle cx="4.2" cy="18" r="1"/></svg><span class="tb-l">Activity log</span><span class="tb-n" hidden></span></button>
   </div>
 
   <!-- ATTENDANCE TAB -->
@@ -2171,6 +2211,7 @@ body.rec-on{padding-top:calc(40px + env(safe-area-inset-top,0px))}
         <tbody id="attBody"></tbody>
       </table>
     </div>
+    <div style="font-size:12px;color:var(--soft);margin:8px 2px 0">👆 Tap a name to open that person's full day in Live: timeline, location checks and site work.</div>
     <div class="empty" id="attEmpty" style="display:none"><img class="eimg" src="img/empty-clipboard.webp" alt="" loading="lazy">No records.</div>
   </div>
 
@@ -2398,7 +2439,7 @@ body.rec-on{padding-top:calc(40px + env(safe-area-inset-top,0px))}
   <div id="tabPetrol" class="tab-pane">
     <div class="add-form">
       <div class="pl-row"><label class="pl-lab">Show <select id="ptFilter" onchange="loadPetrolTab()"><option value="pending">Waiting for a decision</option><option value="approved">Approved</option><option value="rejected">Not approved</option><option value="">Everything (last 45 days)</option></select></label><button class="pl-btn ghost" onclick="loadPetrolTab()">🔄 Refresh</button></div>
-      <div class="pl-tip">Staff photograph the meter when they start and stop a trip and type the reading. The kilometres are the difference between the two readings, and the amount is kilometres × the Bike or Car rate. <b>Only approved trips go into the Salary sheet.</b> Switch petrol on for a person in the Staff tab; set the rates in Reports → Report settings.</div>
+      <div class="pl-tip">Staff photograph the meter when they start and stop a trip and type the reading. The kilometres are the difference between the two readings, and the amount is kilometres × the Bike or Car rate. <b>Only approved trips go into the Salary sheet.</b> Switch petrol on for a person in the Staff tab; set the rates in Settings → Report settings.</div>
     </div>
     <div id="petrolList"></div>
   </div>
@@ -2418,7 +2459,25 @@ body.rec-on{padding-top:calc(40px + env(safe-area-inset-top,0px))}
       </div>
     </div>
     <div id="repContent"><div class="empty"><div class="eicon">📈</div>Pick a month and tap Show.</div></div>
-    <div class="add-form sa-only" style="margin-top:18px">
+  </div>
+
+  <div id="tabSalary" class="tab-pane">
+    <div class="add-form" >
+      <h3>💰 Salary-ready sheet</h3>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px"><label style="margin:0;font-weight:700">Month</label><input type="month" id="salMonth" style="padding:7px 10px;border:1px solid var(--border2);border-radius:var(--rs);font-size:13px;font-family:inherit;width:auto;margin:0" onchange="var r=document.getElementById('rptMonth');if(r)r.value=this.value"></div>
+      <p style="font-size:11px;color:var(--soft);margin-top:2px">For the month you pick here. It counts working days (Sundays and holidays are paid), approved leave as paid, absences as unpaid, half days as 0.5, and the late-mark rule from Settings. Only days up to yesterday are counted for the current month.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+        <button onclick="payrollShow()" style="padding:9px 13px;background:var(--accent);color:#fff;border:none;border-radius:var(--rs);cursor:pointer;font-weight:700;font-family:inherit;font-size:13px">Show salary sheet</button>
+        <button onclick="payrollCSV()" style="padding:9px 13px;background:var(--green);color:#fff;border:none;border-radius:var(--rs);cursor:pointer;font-weight:700;font-family:inherit;font-size:13px">⬇ Salary CSV</button>
+        <button onclick="payrollPrint()" style="padding:9px 13px;background:#B45309;color:#fff;border:none;border-radius:var(--rs);cursor:pointer;font-weight:700;font-family:inherit;font-size:13px">🖨 Salary PDF</button>
+      </div>
+      <div id="salContent"></div>
+    </div>
+  </div>
+
+  <div id="tabSettings" class="tab-pane">
+    <div class="sv-sec"><div><h3>⚙️ Settings</h3><p>Office timings, departments, attendance rules, report settings and alerts. A change here applies to the whole company.</p></div></div>
+    <div class="add-form sa-only" >
       <h3>⚙️ Report settings</h3>
       <div class="set-row" style="margin-top:9px">
         <div><label style="margin:0 0 4px">Office start</label><input type="text" id="setStart" placeholder="09:30 AM"></div>
@@ -2473,16 +2532,6 @@ body.rec-on{padding-top:calc(40px + env(safe-area-inset-top,0px))}
       <label class="al-chk"><input type="checkbox" id="ruTrack"> Track <b>every</b> employee from punch-in to punch-out (office hours only, after they accept the notice)</label>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button onclick="saveRules()" style="padding:9px 13px;background:var(--accent);color:#fff;border:none;border-radius:var(--rs);cursor:pointer;font-weight:700;font-family:inherit;font-size:13px">Save rules</button></div>
       <div class="msg msg-error" id="ruErr"></div><div class="msg msg-success" id="ruOk"></div>
-    </div>
-    <div class="add-form" style="margin-top:14px">
-      <h3>💰 Salary-ready sheet</h3>
-      <p style="font-size:11px;color:var(--soft);margin-top:2px">For the month picked at the top. Counts working days (Sundays and holidays are paid), approved leave as paid, absences as unpaid, half days as 0.5, and the late-mark rule above. Only days up to yesterday are counted for the current month.</p>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
-        <button onclick="payrollShow()" style="padding:9px 13px;background:var(--accent);color:#fff;border:none;border-radius:var(--rs);cursor:pointer;font-weight:700;font-family:inherit;font-size:13px">Show salary sheet</button>
-        <button onclick="payrollCSV()" style="padding:9px 13px;background:var(--green);color:#fff;border:none;border-radius:var(--rs);cursor:pointer;font-weight:700;font-family:inherit;font-size:13px">⬇ Salary CSV</button>
-        <button onclick="payrollPrint()" style="padding:9px 13px;background:#B45309;color:#fff;border:none;border-radius:var(--rs);cursor:pointer;font-weight:700;font-family:inherit;font-size:13px">🖨 Salary PDF</button>
-      </div>
-      <div id="salContent"></div>
     </div>
     <div class="add-form sa-only" style="margin-top:14px">
       <h3>🔔 Alerts, reminders &amp; photos</h3>
@@ -3756,7 +3805,7 @@ function renderSosBar(open){
 }
 function syncSosH(){ const b=document.getElementById('sosBar'); if(b&&b.classList.contains('on')) document.documentElement.style.setProperty('--sosH',b.offsetHeight+'px'); }
 window.addEventListener('resize',syncSosH);
-function openSafety(){ if(_safRole==='admin') switchTab('safety'); else { const e=document.getElementById('supSafety'); if(e) e.scrollIntoView({behavior:'smooth'}); } }
+function openSafety(){ if(_safRole==='admin') switchTab('safety'); else { if(typeof svTab==='function') svTab('safety'); const e=document.getElementById('supSafety'); if(e) e.scrollIntoView({behavior:'smooth'}); } }
 function renderSafetyViews(){
   if(_safRole==='admin'&&document.getElementById('tabSafety').classList.contains('active')) renderSafety('safetyContent','admin');
   if(_safRole==='sup') renderSafety('supSafety','sup');
@@ -4101,8 +4150,8 @@ function monthStory(e,by,start,end,R){
   return {id:e.id,name:e.name,dept:e.department||'',cat:String(e.category||''),cal,work,full,half,late,ded,leave,absent,unpaid,offCut,short,need,here,payable:cal-unpaid,office:st.office.length,field:st.field.length,wfh:st.wfh.length,factory:st.factory.length,nomode:st.nomode.length,ot:0,ots:[],notes:notes.join(' · '),st,from,lateAt:set.start+' + '+set.grace+' min',days,pend};
 }
 async function payrollBuild(){
-  const mv=(document.getElementById('rptMonth').value||todayStr().slice(0,7)).trim(), mm=mv.match(/^(\d{4})-(\d{1,2})$/);
-  if(!mm) throw new Error('Pick a month at the top of this tab first.');
+  const mv=((document.getElementById('salMonth')||{}).value||document.getElementById('rptMonth').value||todayStr().slice(0,7)).trim(), mm=mv.match(/^(\d{4})-(\d{1,2})$/);
+  if(!mm) throw new Error('Pick the month first.');
   const y=+mm[1], mo=+mm[2], p2=n=>String(n).padStart(2,'0'), last=new Date(y,mo,0).getDate();
   const start=y+'-'+p2(mo)+'-01', endFull=y+'-'+p2(mo)+'-'+p2(last), yest=isoAdd(todayStr(),-1), end=endFull<yest?endFull:yest;
   if(end<start) throw new Error('Nothing to count yet for that month.');
@@ -6626,8 +6675,7 @@ function supLogout(){ stopSafetyWatch(); currentSupervisor=null; if(_tok){ viaEm
    ADMIN TABS
 ══════════════════════════════════════════════════════════════ */
 function switchTab(tab){
-  const tabs=['attendance','live','monthly','leaves','overtime','petrol','employees','places','holidays','policies','leads','tasks','travel','reports','corrections','log','safety','org'];
-  document.querySelectorAll('.tab-btn').forEach((b,i)=>b.classList.toggle('active',tabs[i]===tab));
+  document.querySelectorAll('#adminScreen .tab-btn').forEach(b=>b.classList.toggle('active',b.getAttribute('onclick')==="switchTab('"+tab+"')"));
   try{ const ab=document.querySelector('.tab-btn.active'); if(ab&&ab.scrollIntoView&&innerWidth<1024) ab.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'}); }catch(e){}
   try{ const ab=document.querySelector('#adminScreen .tab-btn.active'), row=ab&&ab.parentNode; if(ab&&innerWidth>=1024&&row.scrollHeight>row.clientHeight){ const top=ab.offsetTop, bot=top+ab.offsetHeight; if(top<row.scrollTop||bot>row.scrollTop+row.clientHeight) row.scrollTop=Math.max(0,top-(row.clientHeight-ab.offsetHeight)/2); } }catch(e){}
   document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
@@ -6644,6 +6692,8 @@ function switchTab(tab){
   if(tab==='holidays')   renderHolList();
   if(tab==='policies')   renderPolicies();
   if(tab==='reports'){ initReports(); lbMgrLoad('adm'); }
+  if(tab==='settings') initReports();
+  if(tab==='salary'){ const rm=document.getElementById('rptMonth'), sm=document.getElementById('salMonth'), m=(rm&&rm.value)||todayStr().slice(0,7); if(sm&&!sm.value) sm.value=m; if(rm&&sm) rm.value=sm.value; }
   if(tab==='corrections') loadCorrectionsTab();
   if(tab==='leads') ldLoad();
   if(tab==='tasks') tkLoad();
@@ -6701,7 +6751,7 @@ async function loadAttTab(){
       const meet=mCnt>0?`<button class="badge b-meeting" onclick="showAttDetail('${esc(r.name)}','${esc(r.date)}')" style="border:none;cursor:pointer">${(()=>{const p=(r.meetings||[]).filter(x=>x.kind==='personal').length;return (mCnt-p?'🚗 '+(mCnt-p):'')+(p?(mCnt-p?' ':'')+'🏃 '+p:'');})()}</button>`:'<span class="nil">—</span>';
       const route=hasPi?`<button class="map-link" style="border:none;cursor:pointer" onclick="openRoute('${esc(String(r.empId))}','${esc(r.name)}','${esc(r.date)}')">🗺️ Route</button>`:'<span class="nil">—</span>';
       const cat=hasPi&&hasPo?'present':hasPi?'progress':(!dayOff&&!leaveOn(r.empId,fd)&&!leaveOn(r.empId,fd,['pending']))?'absent':'other';
-      return`<tr data-cat="${cat}"><td>${photo}</td><td style="font-weight:600">${hx(r.name)}</td><td style="color:var(--soft)">${hx(r.empId)}</td><td>${status}</td><td>${hasPi?fmt12(r.punchIn.time)+geoFlag(r.punchIn)+faceFlag(r.punchIn):'—'}</td><td>${hasPo?fmt12(r.punchOut.time)+autoPill(r)+geoFlag(r.punchOut)+faceFlag(r.punchOut):'—'}</td><td>${meet}</td><td>${hrs}${r.breaks?'<div>'+bkAdminLine(r.breaks)+'</div>':''}</td><td>${loc}</td><td>${route}</td>${isSuper()?`<td><button class="map-link" style="border:none;cursor:pointer" onclick="spOpen('${esc(String(r.empId))}','${esc(r.name)}','${esc(r.date)}')">✏️ Set</button></td>`:''}</tr>`;
+      return`<tr data-cat="${cat}"><td>${photo}</td><td style="font-weight:600"><button type="button" class="att-who" onclick="attLive('${esc(String(r.empId))}','${esc(r.date||fd)}')" title="Open ${hx(r.name)}'s day in Live">${hx(r.name)} <span aria-hidden="true">›</span></button></td><td style="color:var(--soft)">${hx(r.empId)}</td><td>${status}</td><td>${hasPi?fmt12(r.punchIn.time)+geoFlag(r.punchIn)+faceFlag(r.punchIn):'—'}</td><td>${hasPo?fmt12(r.punchOut.time)+autoPill(r)+geoFlag(r.punchOut)+faceFlag(r.punchOut):'—'}</td><td>${meet}</td><td>${hrs}${r.breaks?'<div>'+bkAdminLine(r.breaks)+'</div>':''}</td><td>${loc}</td><td>${route}</td>${isSuper()?`<td><button class="map-link" style="border:none;cursor:pointer" onclick="spOpen('${esc(String(r.empId))}','${esc(r.name)}','${esc(r.date)}')">✏️ Set</button></td>`:''}</tr>`;
     }).join('');
     document.querySelectorAll('.sa-only').forEach(x=>x.style.display=isSuper()?'':'none');
     window._lastAtt=rows;
@@ -6709,6 +6759,12 @@ async function loadAttTab(){
   }catch(e){loading(false);alert('Error loading attendance: '+e.message);}
 }
 
+/* Attendance → Live: tapping a name opens that person's day (timeline, location checks, site work) in the Live tab */
+function attLive(id,date){
+  switchTab('live');
+  if(date&&date!==todayStr()) lvSetDate(date);
+  lvPick(id,true);
+}
 async function showAttDetail(name,date){
   const recs=await getAttRange(date,date);
   const rec=recs.find(r=>r.name===name||r.empId===name)||null;
@@ -7349,34 +7405,37 @@ function edDraw(d,e){
   const sup=(d.supervises||[]).length?`<div class="ld-glass" style="margin-top:10px"><b>Supervises ${d.supervises.length} ${d.supervises.length===1?'person':'people'}</b><div style="font-size:12px;color:var(--soft);margin-top:4px">${d.supervises.map(s=>hx(s.name)+' ('+hx(s.id)+')').join(', ')}</div></div>`:'';
   const sites=(d.labSites||[]).length?`<div class="ld-glass" style="margin-top:10px"><b>👷 Site Labour — in-charge of</b><div style="font-size:12px;color:var(--soft);margin-top:4px">${d.labSites.map(s=>hx(s.name)+' ('+(s.status==='open'?'open':s.status)+')').join(', ')}</div></div>`:'';
   const att=d.attendance30||{};
-  const settings=`<div class="ld-glass" style="margin-top:10px"><b>⚙ Settings</b>
-    <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
-      ${empDeptSel(e)}
-      <select class="dept-sel" title="What this person does: decides the buttons on their home screen" onchange="setEmpWT('${esc(e.id)}',this.value)">${[['office','Office'],['sales','Sales'],['site','Site tech'],['','Everything']].map(o=>`<option value="${o[0]}"${String(e.workType||'')===o[0]?' selected':''}>${o[1]}</option>`).join('')}</select>
-      <select class="dept-sel" title="Category for leave rules: Field staff take CL only. Sunday is off for everyone." onchange="setEmpCat('${esc(e.id)}',this.value)">${[['','Office / Factory'],['field','Field'],['wfh','Work From Home']].map(o=>`<option value="${o[0]}"${String(e.category||'')===o[0]?' selected':''}>${o[1]}</option>`).join('')}</select>
-      <select class="dept-sel" title="Petrol allowance: choose Bike or Car to switch it on for this person" onchange="setEmpPetrol('${esc(e.id)}',this.value)">${[['','⛽ No petrol allowance'],['bike','⛽ Petrol: Bike'],['car','⛽ Petrol: Car']].map(o=>`<option value="${o[0]}"${String(e.petrolVehicle||'')===o[0]?' selected':''}>${o[1]}</option>`).join('')}</select>
-      <button class="key-btn" title="Ask this person to record a meeting" onclick="recAsk('${esc(e.id)}')">🎙 Ask to record</button>
-      <button class="key-btn" title="Listen to this person's meeting recordings" onclick="recListOpen('${esc(e.id)}')">🎧 Recordings</button>
-      ${placesNow().length?`<button class="key-btn" title="Offices / factories this person punches at" onclick="openEmpPlaces('${esc(e.id)}')">📍 Places${placesFor(e).length?' ('+placesFor(e).length+')':''}</button>`:''}
-      ${e.photo?`<button class="key-btn" title="Remove profile photo" onclick="adminClearPhoto('${esc(e.id)}')">🖼 Remove photo</button>`:''}
-    </div></div>`;
+  const row=(lbl,help,ctl)=>`<div class="ed-row"><div class="ed-l"><b>${lbl}</b><small>${help}</small></div><div class="ed-c">${ctl}</div></div>`;
+  const sel=(fn,opts,cur,title)=>`<select class="dept-sel" aria-label="${hx(title)}" onchange="${fn}('${esc(e.id)}',this.value)">${opts.map(o=>`<option value="${o[0]}"${String(cur||'')===o[0]?' selected':''}>${o[1]}</option>`).join('')}</select>`;
+  const nPl=placesFor(e).length, lastIn=d.lastSignIn?new Date(d.lastSignIn):null;
+  const lastTxt=lastIn&&!isNaN(lastIn)?lastIn.toLocaleString('en-IN',{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'}):'never';
+  const sec=(t,body)=>`<div class="ed-sec"><div class="ed-st">${t}</div>${body}</div>`;
+  const work=sec('🧭 Work details',
+      row('Department','Decides the office timings and which admin sees this person.',empDeptSel(e))
+     +row('Home screen buttons','What this person does. It decides which buttons they see on their home screen.',sel('setEmpWT',[['office','Office work'],['sales','Sales'],['site','Site technician'],['','Everything']],e.workType,'Home screen buttons'))
+     +row('Staff type','Used for leave rules. Field staff take only CL. Sunday is off for everyone.',sel('setEmpCat',[['','Office / Factory'],['field','Field'],['wfh','Work from home']],e.category,'Staff type'))
+     +(placesNow().length?row('Punch-in places','The offices or factories where this person may punch in.',`<button class="key-btn" onclick="openEmpPlaces('${esc(e.id)}')">📍 ${nPl?nPl+' place'+(nPl>1?'s':'')+' · Change':'Choose places'}</button>`):''));
+  const money=sec('⛽ Allowance',
+      row('Petrol allowance','Choose Bike or Car to switch it on. Trips are paid only after approval.',sel('setEmpPetrol',[['','No petrol allowance'],['bike','Bike'],['car','Car']],e.petrolVehicle,'Petrol allowance')));
+  const rec=sec('🎙 Meeting recordings',
+      row('Recordings','Ask this person to record a meeting, or listen to the recordings they sent.',`<div class="ed-btns"><button class="key-btn" onclick="recAsk('${esc(e.id)}')">🎙 Ask to record</button><button class="key-btn" onclick="recListOpen('${esc(e.id)}')">🎧 Listen</button></div>`));
+  const acct=sec('🔐 Sign-in and access',
+      row('Manage role','Make this person a Supervisor or Department Admin, or remove the role.',`<button class="key-btn" onclick="fmClose();empAccess('${esc(d.id)}')">🔐 Change role</button>`)
+     +row('Password','Give this person a new password if they forgot it.',`<button class="key-btn" onclick="resetEmpPass('${esc(e.id)}')">🔑 Reset password</button>`)
+     +(USE_SHEETS?row('Phones','Signs this person out on every phone. Use it if a phone is lost or changed.',`<button class="key-btn" onclick="signOutPhones('${esc(e.id)}')">📵 Sign out all phones</button>`):'')
+     +(e.photo?row('Profile photo','Remove a wrong or unclear photo.',`<button class="key-btn" onclick="adminClearPhoto('${esc(e.id)}')">🖼 Remove photo</button>`):''));
+  const leave=sec('🚪 Leaving the company',
+      row(resigned?'Rehire':'Resign',resigned?'Bring this person back to work.':'Use this when the person leaves. Their history is kept.',resigned?`<button class="btn btn-primary" style="width:auto;margin:0;padding:0 16px" onclick="fmClose();rehireOpen('${esc(d.id)}')">↩ Rehire</button>`:`<button class="key-btn ed-red" onclick="fmClose();resignOpen('${esc(d.id)}')">🚪 Mark as resigned</button>`)
+     +`<div style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--border2);font-size:12px;color:var(--soft)">Entered by mistake? <button type="button" style="background:none;border:0;padding:6px 2px;font:inherit;font-weight:700;color:var(--red);text-decoration:underline;cursor:pointer" title="Delete this record outright — only for a wrong entry, not for someone who left. Use Resign for that." onclick="fmClose();removeEmployee('${esc(e.id)}')">Delete this record</button> · for someone who left, use Resign.</div>`);
   acBox({title:'👤 '+hx(d.name)+' · '+hx(d.id),body:`
     ${status}
-    <div style="font-size:12px;color:var(--soft);margin-bottom:10px">${[d.designation,d.department,d.phone,d.email].filter(Boolean).map(hx).join(' · ')||'No profile details yet'}${d.joined?' · Joined '+hx(d.joined):''}</div>
-    <div style="margin-bottom:10px">${roles}</div>
+    <div class="ed-info">${[d.designation,d.department,d.phone,d.email].filter(Boolean).map(hx).join(' · ')||'No profile details yet'}${d.joined?' · Joined '+hx(d.joined):''}</div>
+    <div style="margin-bottom:12px">${roles}</div>
+    <div class="ed-st" style="margin-bottom:6px">🗓 Leave balance</div>
     <div class="stats-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:6px">${edBal('CL',bal.CL)}${edBal('VL',bal.VL)}${edBal('ML',bal.ML)}</div>
-    ${bal.WO?`<div style="font-size:12px;color:var(--soft);margin-bottom:10px">Weekly off this month: ${bal.WO.used} used / ${bal.WO.entitled}</div>`:''}
-    <div style="font-size:12px;color:var(--soft);margin-bottom:10px">Last 30 days: present ${att.present||0} of ${att.days||0} recorded day(s)${att.missedPunchOut?', '+att.missedPunchOut+' missed punch-out':''}. Last signed in: ${d.lastSignIn?hx(d.lastSignIn):'never'}.</div>
+    <div class="ed-info">Last 30 days: present on ${att.present||0} of ${att.days||0} recorded day(s)${att.missedPunchOut?', '+att.missedPunchOut+' missed punch-out':''}. Last signed in: ${hx(lastTxt)}.</div>
     ${sup}${sites}
-    ${settings}
-    <div style="display:flex;gap:6px;margin-top:14px;flex-wrap:wrap">
-      <button class="btn btn-outline" style="width:auto;margin:0;padding:0 16px" onclick="fmClose();empAccess('${esc(d.id)}')">🔐 Access</button>
-      ${USE_SHEETS?`<button class="btn btn-outline" style="width:auto;margin:0;padding:0 16px" onclick="signOutPhones('${esc(e.id)}')">Sign out phones</button>`:''}
-      <button class="btn btn-outline" style="width:auto;margin:0;padding:0 16px" onclick="resetEmpPass('${esc(e.id)}')">🔑 Reset password</button>
-      ${resigned?`<button class="btn btn-primary" style="width:auto;margin:0;padding:0 16px" onclick="fmClose();rehireOpen('${esc(d.id)}')">↩ Rehire</button>`
-                :`<button class="btn btn-outline" style="width:auto;margin:0;padding:0 16px;color:var(--red);border-color:var(--red)" onclick="fmClose();resignOpen('${esc(d.id)}')">🚪 Resign</button>`}
-    </div>
-    <div style="margin-top:22px;padding-top:12px;border-top:1px dashed var(--border2);font-size:12px;color:var(--soft)">Entered by mistake? <button type="button" style="background:none;border:0;padding:6px 2px;font:inherit;font-weight:700;color:var(--red);text-decoration:underline;cursor:pointer" title="Delete this record outright — only for a wrong entry, not for someone who left. Use Resign for that." onclick="fmClose();removeEmployee('${esc(e.id)}')">Delete this record</button> · for someone who left, use Resign.</div>`},true);
+    ${work}${money}${rec}${acct}${leave}`},true);
 }
 
 /* ── Resignation / offboarding ── */
@@ -9151,29 +9210,40 @@ async function loadOrg(){
 }
 function renderOrg(){
   const o=_org, box=document.getElementById('orgContent');
-  const empBy=d=>o.employees.filter(e=>String(e.department||'').toLowerCase()===d.toLowerCase());
-  const supBy=d=>o.supervisors.filter(s=>String(s.department||'').toLowerCase()===d.toLowerCase());
-  const dm=o.managers.filter(m=>m.role!=='super'), sup=o.managers.find(m=>m.role==='super');
-  const covered={}; dm.forEach(m=>(m.departments||[]).forEach(d=>covered[d.toLowerCase()]=1));
-  const noDept=o.departments.filter(d=>!covered[d.toLowerCase()]);
-  const deptBlock=d=>{ const es=empBy(d), ss=supBy(d);
-    return `<div class="org-node" style="margin-bottom:6px"><div class="org-row"><b>🏷️ ${hx(d)}</b><span style="font-size:12px;color:var(--soft)">${es.length} staff</span></div>`
-      +(()=>{ const rl=(o.employees||[]).filter(e=>String(e.department||'')===d&&/supervisor|dept_admin/.test(String(e.roles||''))).map(e=>`<span class="org-tag">${/dept_admin/.test(String(e.roles))?'🏢':'👷'} ${hx(e.name)}</span>`);
-        const all=rl.concat(ss.map(x=>`<span class="org-tag">👷 ${hx(x.name)}</span>`));
-        return all.length?`<div style="margin-top:6px;font-size:12px">${all.join('')}</div>`:'<div style="margin-top:6px;font-size:12px;color:var(--soft)">No supervisor yet · give someone the role from Staff → 🔐 Access</div>'; })()+'</div>'; };
-  const unassignedEmp=o.employees.filter(e=>!String(e.department||'').trim()).length;
-  box.innerHTML=
-   `<div class="org-tree">
-      <div class="org-node org-top"><div class="org-row"><div><b>👑 ${hx(sup?sup.name:'Super Admin')}</b> <span class="org-tag">Super Admin · sees and controls everything</span>${sup?`<div style="font-size:11px;color:var(--soft);margin-top:3px">You · ID: ${hx(sup.username)}${sup.email?' · '+hx(sup.email):''}</div>`:''}</div></div>
-        <div class="org-kids">
-          ${o.legacyAdmin?`<div class="org-node"><div class="org-row"><div><b>📋 ${hx(o.legacyAdmin)}</b> <span class="org-tag">Admin · whole company</span></div><span style="font-size:11px;color:var(--soft)">existing admin login</span></div></div>`:''}
-          ${dm.length?dm.map(m=>`<div class="org-node ${m.active==='0'?'org-off':''}">
-              <div class="org-row"><div><b>🏢 ${hx(m.name)}</b> <span class="org-tag">Department Admin</span>${m.active==='0'?'<span class="org-tag" style="color:#c0392b">switched off</span>':''}<div style="font-size:11px;color:var(--soft);margin-top:3px">ID: ${hx(m.username)}${m.email?' · '+hx(m.email):''}${m.phone?' · '+hx(m.phone):''}${m.lastLogin?' · last sign-in '+hx(String(m.lastLogin).replace('T',' ').slice(0,16)):' · never signed in'}</div></div>
-                <div style="display:flex;gap:5px;flex-wrap:wrap"><button class="org-act" onclick="orgEdit('${esc(m.id)}')">✏️ Edit</button><button class="org-act" onclick="orgReset('${esc(m.id)}')">🔑 New password</button><button class="org-act" onclick="orgToggle('${esc(m.id)}',${m.active==='0'?'true':'false'})">${m.active==='0'?'▶ Switch on':'⏸ Switch off'}</button><button class="org-act red" onclick="orgRemove('${esc(m.id)}')">🗑</button></div></div>
-              <div class="org-kids">${(m.departments||[]).map(deptBlock).join('')||'<div style="font-size:12px;color:var(--soft)">No department</div>'}</div></div>`).join(''):'<div style="font-size:12px;color:var(--soft);margin:4px 0 8px">No department admins yet. Create one below.</div>'}
-          ${noDept.length?`<div class="org-node"><div class="org-row"><b>📂 Departments with no admin yet</b><span style="font-size:11px;color:var(--soft)">you and the existing admin handle these</span></div><div class="org-kids">${noDept.map(deptBlock).join('')}</div></div>`:''}
-          ${unassignedEmp?`<div style="font-size:12px;color:var(--soft)">${unassignedEmp} staff not placed in any department (company hours).</div>`:''}
-        </div></div></div>
+  const staff=(_D.employees||[]).filter(e=>onRoll(e)), byId={}; staff.forEach(e=>byId[String(e.id).toUpperCase()]=e);
+  const rolesOf=e=>String(e.roles||'').split(',').map(x=>x.trim()).filter(Boolean);
+  const list=v=>String(v||'').split(',').map(x=>x.trim()).filter(Boolean);
+  const nm=id=>{ const e=byId[String(id).toUpperCase()]; return e?e.name:id; };
+  const owner=o.managers.find(m=>m.role==='super'), owners=staff.filter(e=>rolesOf(e).includes('super'));
+  const dAdmins=staff.filter(e=>rolesOf(e).includes('dept_admin')), oldAdmins=o.managers.filter(m=>m.role!=='super');
+  const low0=x=>String(x||'').toLowerCase();
+  const sups=staff.filter(e=>rolesOf(e).includes('supervisor')).concat((o.supervisors||[]).filter(v=>!v.linkedEmp&&!staff.some(e=>low0(e.name)===low0(v.name))).map(v=>({id:v.id,name:v.name,department:v.department,assignedEmp:v.assignedEmp,_old:1})));
+  const depts=[...new Set(o.departments.concat(staff.map(e=>String(e.department||'').trim()).filter(Boolean)))].sort((a,b)=>a.localeCompare(b));
+  const low=x=>String(x||'').toLowerCase();
+  const adminsFor=d=>dAdmins.filter(e=>list(e.mgrDepts).some(x=>low(x)===low(d))).map(e=>e.name).concat(oldAdmins.filter(m=>(m.departments||[]).some(x=>low(x)===low(d))).map(m=>m.name));
+  const supsFor=d=>sups.filter(e=>low(e.department)===low(d)).map(e=>e.name);
+  const who=(ic,name,sub,acts)=>`<div class="og-p"><div class="og-av">${ic}</div><div class="og-b"><b>${hx(name)}</b>${sub?`<div class="og-s">${sub}</div>`:''}</div>${acts?`<div class="og-a">${acts}</div>`:''}</div>`;
+  const access=id=>`<button class="org-act" onclick="empAccess('${esc(id)}')">🔐 Change</button>`;
+  const chips=l=>l.length?l.map(x=>`<span class="og-chip">${hx(x)}</span>`).join(''):'<span class="og-none">None yet</span>';
+  const noAdmin=depts.filter(d=>!adminsFor(d).length), noDeptStaff=staff.filter(e=>!String(e.department||'').trim()).length;
+  const sec=(lvl,title,help,body)=>`<div class="og-sec"><div class="og-h"><span class="og-lvl">${lvl}</span><div><b>${title}</b><small>${help}</small></div></div>${body}</div>`;
+  box.innerHTML=`<div class="sv-sec"><div><h3>🏛 Who manages whom</h3><p>Three levels: the Owner sees everything, a Department Admin sees only their departments, and a Supervisor sees only their own team. To give or remove a role, use <b>🔐 Change</b>.</p></div></div>
+    <div class="og-kpis"><div><b>${dAdmins.length+oldAdmins.length}</b><span>Department Admins</span></div><div><b>${sups.length}</b><span>Supervisors</span></div><div><b>${depts.length}</b><span>Departments</span></div><div class="${noAdmin.length?'warn':''}"><b>${noAdmin.length}</b><span>Departments without an admin</span></div></div>
+    ${sec('1','👑 Owner (Super Admin)','Sees and controls everything in the company.',
+      `<div class="og-grid">${owner&&owners.some(e=>low(e.name)===low(owner.name))?'':who('👑',owner?owner.name:'Super Admin',owner?'You · login ID '+hx(owner.username):'')}${owners.map(e=>who('👑',e.name,hx(e.id)+(e.department?' · '+hx(e.department):''),access(e.id))).join('')}${o.legacyAdmin?who('📋',o.legacyAdmin,'Older admin login · whole company'):''}</div>`)}
+    ${sec('2','🏢 Department Admins','Each one sees and manages only the departments shown under their name.',
+      (dAdmins.length||oldAdmins.length)?`<div class="og-grid">${dAdmins.map(e=>who('🏢',e.name,hx(e.id)+'<div class="og-chips">'+chips(list(e.mgrDepts))+'</div>',access(e.id))).join('')}
+        ${oldAdmins.map(m=>who('🏢',m.name,'Separate login ID '+hx(m.username)+(m.active==='0'?' · <b style="color:var(--red)">switched off</b>':'')+'<div class="og-chips">'+chips(m.departments||[])+'</div>',
+          `<button class="org-act" onclick="orgEdit('${esc(m.id)}')">✏️ Edit</button><button class="org-act" onclick="orgReset('${esc(m.id)}')">🔑 Password</button><button class="org-act" onclick="orgToggle('${esc(m.id)}',${m.active==='0'?'true':'false'})">${m.active==='0'?'▶ On':'⏸ Off'}</button><button class="org-act red" onclick="orgRemove('${esc(m.id)}')" aria-label="Remove">🗑</button>`)).join('')}</div>`
+      :'<div class="og-none" style="padding:6px 0">No Department Admin yet.</div>')}
+    ${sec('3','👷 Supervisors','Each one sees only the people in their team (attendance, overtime, safety).',
+      sups.length?`<div class="og-grid">${sups.map(e=>{ const t=list(e.assignedEmp); return who('👷',e.name,hx(e.id)+(e.department?' · '+hx(e.department):'')+`<div class="og-s">Team: ${t.length?t.length+' '+(t.length===1?'person':'people'):'<b style="color:var(--amber)">no one yet</b>'}</div>`+(t.length?'<div class="og-chips">'+chips(t.map(nm))+'</div>':'')+(e._old?'<div class="og-s">Older separate supervisor login</div>':''),e._old?'':access(e.id)); }).join('')}</div>`
+      :'<div class="og-none" style="padding:6px 0">No Supervisor yet.</div>')}
+    <div class="og-sec"><div class="og-h"><span class="og-lvl">📂</span><div><b>Departments</b><small>Who looks after each department. A department without an admin is handled by the Owner.</small></div></div>
+      <div class="og-tbl"><div class="og-tr og-th"><div>Department</div><div>Staff</div><div>Department Admin</div><div>Supervisors</div></div>
+      ${depts.map(d=>{ const a=adminsFor(d), sp=supsFor(d), n=staff.filter(e=>low(e.department)===low(d)).length;
+        return `<div class="og-tr"><div><b>${hx(d)}</b></div><div>${n}</div><div>${a.length?chips(a):'<span class="og-warn">No admin · Owner handles it</span>'}</div><div>${chips(sp)}</div></div>`; }).join('')}
+      </div>${noDeptStaff?`<div class="og-none" style="margin-top:8px">${noDeptStaff} staff are not in any department. They follow the company office hours.</div>`:''}</div>
     <div class="add-form" style="margin-top:14px" id="orgForm"></div>`;
   orgForm(null);
 }
@@ -9260,10 +9330,10 @@ document.addEventListener('keydown',e=>{
 init();
 </script>
 <script src="firebase-config.js"></script>
-<script>window.AMK_PAGE_VERSION='2026-12-24.1';</script>
-<script src="notify.js?v=2026-12-24.1"></script>
-<script src="appstore.js?v=2026-12-24.1"></script>
-<script src="policy-lib.js?v=2026-12-24.1"></script>
+<script>window.AMK_PAGE_VERSION='2026-12-24.2';</script>
+<script src="notify.js?v=2026-12-24.2"></script>
+<script src="appstore.js?v=2026-12-24.2"></script>
+<script src="policy-lib.js?v=2026-12-24.2"></script>
 <script>
 /* ══════════════════════════════════════════════════════════════
    POLICIES — legal pages and HR rules.
