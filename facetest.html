@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Face check test · Amitek</title>
+<style>
+:root{--ink:#101828;--ink2:#344054;--soft:#667085;--line:#E4E7EC;--bg:#F4F6F8;--acc:#0F766E;--accBg:#E6F4F1;--ok:#15803D;--okBg:#DCFCE7;--bad:#B91C1C;--badBg:#FEE2E2;--warn:#B45309;--warnBg:#FEF3C7}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 'Inter','Segoe UI',system-ui,-apple-system,sans-serif}
+main{max-width:720px;margin:0 auto;padding:16px 14px 40px}
+h1{font-size:21px;margin:4px 0 2px}
+.lead{color:var(--soft);font-size:13.5px;margin:0 0 14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+.card h2{font-size:15.5px;margin:0 0 4px}.card p{margin:0 0 10px;color:var(--soft);font-size:13px}
+.cam{position:relative;border-radius:12px;overflow:hidden;background:#111;aspect-ratio:1/1;max-width:420px;margin:0 auto}
+.cam video,.cam img{width:100%;height:100%;object-fit:cover;display:block;transform:scaleX(-1)}
+.cam img{transform:none}
+.cam .ring{position:absolute;inset:12%;border:3px dashed rgba(255,255,255,.55);border-radius:50%;pointer-events:none}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+button{font:inherit;font-weight:700;font-size:14px;min-height:44px;padding:9px 16px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink2);cursor:pointer}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+button:disabled{opacity:.5}
+.status{font-size:13px;color:var(--soft);margin-top:8px;min-height:18px}
+.ref{display:flex;gap:12px;align-items:center}
+.ref img{width:72px;height:72px;border-radius:12px;object-fit:cover;border:1px solid var(--line);background:#eee}
+.verdict{border-radius:12px;padding:13px 14px;font-weight:800;font-size:16px;margin-bottom:10px}
+.verdict small{display:block;font-weight:500;font-size:13px;margin-top:3px}
+.v-ok{background:var(--okBg);color:var(--ok)}.v-bad{background:var(--badBg);color:var(--bad)}.v-warn{background:var(--warnBg);color:var(--warn)}
+.checks{display:grid;gap:6px}
+.ck{display:grid;grid-template-columns:24px 1fr auto;gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13.5px}
+.ck b{font-weight:700}.ck small{display:block;color:var(--soft);font-size:11.5px}
+.ck .n{font-variant-numeric:tabular-nums;font-weight:700;color:var(--ink2);font-size:13px;text-align:right}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left}
+th{color:var(--soft);font-weight:700}
+.note{font-size:12px;color:var(--soft)}
+</style>
+</head>
+<body>
+<main>
+  <h1>Face check test</h1>
+  <p class="lead">This page is only for testing. Nothing is saved on the server and staff do not see it. Your reference photo stays on this phone only.</p>
+
+  <div class="card">
+    <h2>1. Your reference photo</h2>
+    <p>Take one clear photo first: no helmet, no mask, eyes open, good light. The other photos are compared with this one.</p>
+    <div class="ref"><img id="refImg" alt="Reference photo"><div id="refInfo" class="note">No reference photo yet.</div></div>
+  </div>
+
+  <div class="card">
+    <h2>2. Camera</h2>
+    <div class="cam"><video id="vid" playsinline muted autoplay></video><div class="ring"></div></div>
+    <div class="row">
+      <button class="pri" id="bRef" onclick="takeRef()" disabled>📸 Save as reference</button>
+      <button class="pri" id="bTest" onclick="takeTest()" disabled>🔍 Test this photo</button>
+      <button onclick="flip()">🔄 Switch camera</button>
+    </div>
+    <div class="status" id="status">Loading the face models… The first time can take up to a minute on mobile data.</div>
+  </div>
+
+  <div class="card" id="resCard" style="display:none">
+    <h2>3. Result</h2>
+    <div id="res"></div>
+  </div>
+
+  <div class="card">
+    <h2>Test log</h2>
+    <p>Try these one by one and see if the result is right: normal face, helmet on, mask or muffler on, eyes closed, a photo of a photo on another phone, and a different person.</p>
+    <table><thead><tr><th>#</th><th>Result</th><th>Eyes</th><th>Match</th><th>Covered</th><th>Real</th></tr></thead><tbody id="log"></tbody></table>
+  </div>
+  <p class="note">Version 1 · face models: MediaPipe Face Landmarker and Human (face description, anti-spoofing).</p>
+</main>
+
+<script type="module">
+const MP='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+const HU='https://cdn.jsdelivr.net/npm/@vladmandic/human@3.3.6';
+/* Pass marks. They are kept here so they can be tuned after testing on real phones. */
+const T={eyeClosed:0.45, minFace:0.28, match:0.55, matchMaybe:0.45, cover:0.42, real:0.5};
+let lm=null, human=null, stream=null, facing='user', n=0;
+const $=id=>document.getElementById(id);
+const say=t=>{$('status').textContent=t;};
+
+async function camOn(){
+  try{ if(stream) stream.getTracks().forEach(t=>t.stop());
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:960},height:{ideal:960}},audio:false});
+    $('vid').srcObject=stream; $('vid').style.transform=facing==='user'?'scaleX(-1)':'none';
+  }catch(e){ say('📷 The camera did not open: '+e.message); }
+}
+window.flip=()=>{ facing=facing==='user'?'environment':'user'; camOn(); };
+
+async function load(){
+  await camOn();
+  try{
+    const mod=await import(MP+'/vision_bundle.mjs');
+    const fs=await mod.FilesetResolver.forVisionTasks(MP+'/wasm');
+    lm=await mod.FaceLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task'},runningMode:'IMAGE',numFaces:2,outputFaceBlendshapes:true});
+    say('Eye check ready. Loading face matching…');
+    const H=(await import(HU+'/dist/human.esm.js')).default;
+    human=new H({modelBasePath:HU+'/models/',backend:'webgl',debug:false,cacheSensitivity:0,
+      face:{enabled:true,detector:{rotation:true,maxDetected:2,return:false},mesh:{enabled:true},iris:{enabled:false},description:{enabled:true},emotion:{enabled:false},antispoof:{enabled:true},liveness:{enabled:true}},
+      body:{enabled:false},hand:{enabled:false},object:{enabled:false},gesture:{enabled:false},segmentation:{enabled:false}});
+    await human.load(); await human.warmup();
+    say('✅ Ready. Take the reference photo first.');
+    $('bRef').disabled=false; $('bTest').disabled=false;
+  }catch(e){ say('⚠️ Could not load the face models: '+e.message+'. Check the internet and reload the page.'); console.error(e); }
+  showRef();
+}
+
+function snap(){
+  const v=$('vid'), s=Math.min(v.videoWidth,v.videoHeight); if(!s) return null;
+  const c=document.createElement('canvas'); c.width=c.height=640;
+  const x=c.getContext('2d'); if(facing==='user'){ x.translate(640,0); x.scale(-1,1); }
+  x.drawImage(v,(v.videoWidth-s)/2,(v.videoHeight-s)/2,s,s,0,0,640,640); return c;
+}
+/* How much of the lower face (nose, mouth, chin) looks like the skin just under the eyes. A mask or a muffler makes them very different. */
+function coverScore(c,L){
+  const g=c.getContext('2d'), W=c.width, H=c.height, fw=Math.abs(L[454].x-L[234].x)*W, r=Math.max(3,Math.round(fw*0.045));
+  const at=i=>{ const x=Math.min(W-r-1,Math.max(r,Math.round(L[i].x*W))), y=Math.min(H-r-1,Math.max(r,Math.round(L[i].y*H)));
+    const d=g.getImageData(x-r,y-r,2*r,2*r).data; let R=0,G=0,B=0,k=0; for(let j=0;j<d.length;j+=4){R+=d[j];G+=d[j+1];B+=d[j+2];k++;}
+    R/=k;G/=k;B/=k; const Y=.299*R+.587*G+.114*B; return {Y,cb:128-.1687*R-.3313*G+.5*B,cr:128+.5*R-.4187*G-.0813*B}; };
+  const ref=[at(230),at(450),at(6)], m={Y:0,cb:0,cr:0}; ref.forEach(p=>{m.Y+=p.Y/3;m.cb+=p.cb/3;m.cr+=p.cr/3;});
+  const low=[at(1),at(4),at(164),at(18),at(200)];
+  const diffs=low.map(p=>{ const dc=Math.hypot(p.cb-m.cb,p.cr-m.cr)/40, dy=Math.abs(p.Y-m.Y)/Math.max(40,m.Y); return Math.min(1,0.6*dc+0.4*dy*1.6); });
+  diffs.sort((a,b)=>a-b); return diffs[Math.floor(diffs.length/2)+1]||diffs[diffs.length-1];   // most of the lower face, not one dark beard spot
+}
+async function analyse(c){
+  const out={faces:0};
+  const r=lm.detect(c); out.faces=(r.faceLandmarks||[]).length;
+  if(out.faces){
+    const L=r.faceLandmarks[0], bs={}; ((r.faceBlendshapes||[])[0]?.categories||[]).forEach(k=>bs[k.categoryName]=k.score);
+    out.eyeL=bs.eyeBlinkLeft||0; out.eyeR=bs.eyeBlinkRight||0;
+    const xs=L.map(p=>p.x), ys=L.map(p=>p.y); out.size=Math.max(Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys));
+    out.cover=coverScore(c,L);
+  }
+  const h=await human.detect(c); const f=(h.face||[])[0];
+  if(f){ out.emb=f.embedding; out.real=f.real; out.live=f.live; }
+  return out;
+}
+function loadRef(){ try{ return JSON.parse(localStorage.getItem('facetest_ref')||'null'); }catch(e){ return null; } }
+function showRef(){ const R=loadRef(); if(R){ $('refImg').src=R.img; $('refInfo').innerHTML='Reference saved on this phone.<br><button style="margin-top:6px;min-height:36px;padding:5px 12px" onclick="localStorage.removeItem(\'facetest_ref\');location.reload()">Remove</button>'; } }
+window.takeRef=async()=>{
+  const c=snap(); if(!c) return say('The camera is not ready yet.');
+  say('Checking the reference photo…'); const a=await analyse(c);
+  if(a.faces!==1||!a.emb) return say('⚠️ We need exactly one clear face for the reference. Try again.');
+  if(Math.max(a.eyeL,a.eyeR)>T.eyeClosed||a.cover>T.cover) return say('⚠️ This photo is not clear enough for a reference (eyes closed or face covered). Try again without helmet or mask.');
+  localStorage.setItem('facetest_ref',JSON.stringify({img:c.toDataURL('image/jpeg',.8),emb:Array.from(a.emb)}));
+  showRef(); say('✅ Reference saved. Now test other photos.');
+};
+window.takeTest=async()=>{
+  const R=loadRef(); const c=snap(); if(!c) return say('The camera is not ready yet.');
+  say('Checking…'); const t0=performance.now(); const a=await analyse(c); const ms=Math.round(performance.now()-t0);
+  const sim=R&&a.emb?human.match.similarity(R.emb,a.emb):null;
+  const eye=Math.max(a.eyeL||0,a.eyeR||0);
+  const checks=[
+    ['Face found', a.faces===1, a.faces===0?'No face found':a.faces>1?'More than one face':'One face', a.faces],
+    ['Close enough', (a.size||0)>=T.minFace, 'Face should fill the circle', a.size?Math.round(a.size*100)+'%':'–'],
+    ['Eyes open', a.faces?eye<T.eyeClosed:false, 'Closed-eye score must stay below '+T.eyeClosed, a.faces?eye.toFixed(2):'–'],
+    ['Face not covered', a.faces?a.cover<T.cover:false, 'Nose, mouth and chin must be visible (no mask, muffler or helmet guard)', a.faces?a.cover.toFixed(2):'–'],
+    ['Real face, not a photo', a.real==null?null:a.real>=T.real, 'A photo shown on another phone should fail', a.real==null?'–':a.real.toFixed(2)],
+    ['Same person as reference', sim==null?null:sim>=T.match, R?'Must be at least '+Math.round(T.match*100)+'%':'Save a reference photo first', sim==null?'–':Math.round(sim*100)+'%']
+  ];
+  const fail=checks.filter(x=>x[1]===false), maybe=sim!=null&&sim>=T.matchMaybe&&sim<T.match&&fail.length===1&&fail[0][0].startsWith('Same');
+  const v=fail.length?(maybe?['v-warn','⚠️ Not sure','The face is clear but the match is weak. A human should look at this photo.']:['v-bad','❌ This photo would be refused',fail.map(x=>x[0]).join(' · ')+' failed.']):['v-ok','✅ This photo would be accepted','All checks passed.'];
+  $('resCard').style.display='block';
+  $('res').innerHTML=`<div class="verdict ${v[0]}">${v[1]}<small>${v[2]} (${ms} ms)</small></div><div style="display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap"><img src="${c.toDataURL('image/jpeg',.7)}" style="width:110px;height:110px;border-radius:12px;object-fit:cover" alt="Test photo"><div class="checks" style="flex:1;min-width:230px">${checks.map(x=>`<div class="ck"><span>${x[1]===null?'➖':x[1]?'✅':'❌'}</span><div><b>${x[0]}</b><small>${x[2]}</small></div><span class="n">${x[3]}</span></div>`).join('')}</div></div>`;
+  n++; $('log').insertAdjacentHTML('afterbegin',`<tr><td>${n}</td><td>${v[1].replace(/This photo would be /,'')}</td><td>${a.faces?eye.toFixed(2):'–'}</td><td>${sim==null?'–':Math.round(sim*100)+'%'}</td><td>${a.faces?a.cover.toFixed(2):'–'}</td><td>${a.real==null?'–':a.real.toFixed(2)}</td></tr>`);
+  say('Done. Try the next case.');
+  window._last={a,sim,ms};
+};
+window._ana=analyse; window._T=T; window._ready=()=>!!(lm&&human);
+load();
+</script>
+</body>
+</html>
