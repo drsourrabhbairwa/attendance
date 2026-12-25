@@ -1717,8 +1717,11 @@ body.rec-on{padding-top:calc(40px + env(safe-area-inset-top,0px))}
 .att-who{background:none;border:0;padding:4px 0;margin:0;font:inherit;font-weight:700;color:var(--accent2);cursor:pointer;text-align:left;min-height:32px}.att-who:hover{text-decoration:underline}.att-who span{color:var(--soft);font-weight:600}
 /* Managers & Hierarchy */
 .og-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:12px}
-.og-kpis>div{border:1px solid var(--border);border-radius:11px;padding:11px 13px;background:#fff}.og-kpis b{display:block;font-size:22px;font-weight:800}.og-kpis span{font-size:12px;color:var(--soft);font-weight:600}
-.og-kpis>.warn{border-color:#FDE68A;background:#FFFBEB}.og-kpis>.warn b{color:#B45309}
+.og-kpis>button{border:1px solid var(--border);border-radius:11px;padding:11px 13px;background:#fff;text-align:left;font:inherit;cursor:pointer;display:flex;flex-direction:column;gap:1px;min-height:44px}.og-kpis>button:hover{box-shadow:0 4px 14px rgba(16,24,40,.08)}.og-kpis>button:focus-visible{outline:3px solid #0B6E99;outline-offset:2px}
+.og-kpis b{display:block;font-size:22px;font-weight:800;color:var(--ink)}.og-kpis span{font-size:12px;color:var(--ink2);font-weight:600}.og-kpis small{font-size:11px;color:var(--soft)}
+.og-kpis>.warn{border-color:#FDE68A;background:#FFFBEB}.og-kpis>.warn b{color:#B45309}.og-kpis>.old{border-color:#FECACA;background:#FEF2F2}.og-kpis>.old b{color:#B91C1C}
+.og-sec{scroll-margin-top:16px}.og-flash{animation:ogFlash 1.4s ease}@keyframes ogFlash{0%,30%{box-shadow:0 0 0 3px var(--accent)}100%{box-shadow:0 0 0 0 transparent}}@media (prefers-reduced-motion: reduce){.og-flash{animation:none}}
+.og-tr.og-dim{opacity:.35}.og-oldsec{border-color:#FECACA;background:#FFFBFA}
 .og-sec{border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:12px;background:#fff}
 .og-h{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px}.og-h b{font-size:14.5px;display:block}.og-h small{display:block;font-size:12px;color:var(--soft);margin-top:2px}
 .og-lvl{width:26px;height:26px;border-radius:8px;background:var(--accentBg);color:var(--accent2);display:grid;place-items:center;font-weight:800;font-size:13px;flex:none}
@@ -9213,39 +9216,62 @@ function renderOrg(){
   const staff=(_D.employees||[]).filter(e=>onRoll(e)), byId={}; staff.forEach(e=>byId[String(e.id).toUpperCase()]=e);
   const rolesOf=e=>String(e.roles||'').split(',').map(x=>x.trim()).filter(Boolean);
   const list=v=>String(v||'').split(',').map(x=>x.trim()).filter(Boolean);
-  const nm=id=>{ const e=byId[String(id).toUpperCase()]; return e?e.name:id; };
+  const low=x=>String(x||'').toLowerCase(), up=x=>String(x||'').toUpperCase();
+  const nm=id=>{ const e=byId[up(id)]; return e?e.name:id; };
   const owner=o.managers.find(m=>m.role==='super'), owners=staff.filter(e=>rolesOf(e).includes('super'));
-  const dAdmins=staff.filter(e=>rolesOf(e).includes('dept_admin')), oldAdmins=o.managers.filter(m=>m.role!=='super');
-  const low0=x=>String(x||'').toLowerCase();
-  const sups=staff.filter(e=>rolesOf(e).includes('supervisor')).concat((o.supervisors||[]).filter(v=>!v.linkedEmp&&!staff.some(e=>low0(e.name)===low0(v.name))).map(v=>({id:v.id,name:v.name,department:v.department,assignedEmp:v.assignedEmp,_old:1})));
+  const dAdmins=staff.filter(e=>rolesOf(e).includes('dept_admin'));
+  const oldMgr=o.managers.filter(m=>m.role!=='super'), isOn=m=>m.active!=='0'&&m.active!==false, oldLive=oldMgr.filter(isOn);
+  const sups=staff.filter(e=>rolesOf(e).includes('supervisor'));
+  const oldSup=(o.supervisors||[]).filter(v=>!staff.some(e=>rolesOf(e).includes('supervisor')&&(up(e.id)===up(v.linkedEmp)||low(e.name)===low(v.name))));
   const depts=[...new Set(o.departments.concat(staff.map(e=>String(e.department||'').trim()).filter(Boolean)))].sort((a,b)=>a.localeCompare(b));
-  const low=x=>String(x||'').toLowerCase();
-  const adminsFor=d=>dAdmins.filter(e=>list(e.mgrDepts).some(x=>low(x)===low(d))).map(e=>e.name).concat(oldAdmins.filter(m=>(m.departments||[]).some(x=>low(x)===low(d))).map(m=>m.name));
+  const adminsFor=d=>dAdmins.filter(e=>list(e.mgrDepts).some(x=>low(x)===low(d))).map(e=>e.name).concat(oldLive.filter(m=>(m.departments||[]).some(x=>low(x)===low(d))).map(m=>m.name+' (old login)'));
   const supsFor=d=>sups.filter(e=>low(e.department)===low(d)).map(e=>e.name);
   const who=(ic,name,sub,acts)=>`<div class="og-p"><div class="og-av">${ic}</div><div class="og-b"><b>${hx(name)}</b>${sub?`<div class="og-s">${sub}</div>`:''}</div>${acts?`<div class="og-a">${acts}</div>`:''}</div>`;
   const access=id=>`<button class="org-act" onclick="empAccess('${esc(id)}')">🔐 Change</button>`;
   const chips=l=>l.length?l.map(x=>`<span class="og-chip">${hx(x)}</span>`).join(''):'<span class="og-none">None yet</span>';
   const noAdmin=depts.filter(d=>!adminsFor(d).length), noDeptStaff=staff.filter(e=>!String(e.department||'').trim()).length;
-  const sec=(lvl,title,help,body)=>`<div class="og-sec"><div class="og-h"><span class="og-lvl">${lvl}</span><div><b>${title}</b><small>${help}</small></div></div>${body}</div>`;
+  const nOld=oldMgr.length+oldSup.length+(o.legacyAdmin?1:0);
+  const sec=(id,lvl,title,help,body)=>`<div class="og-sec" id="${id}"><div class="og-h"><span class="og-lvl">${lvl}</span><div><b>${title}</b><small>${help}</small></div></div>${body}</div>`;
+  const kpi=(n,l,go,cls)=>`<button type="button" class="${cls||''}" onclick="${go}"><b>${n}</b><span>${l}</span><small>Tap to see ›</small></button>`;
+  const ownLinked=owner&&owners.find(e=>up(e.id)===up(owner.linkedEmp)||low(e.name)===low(owner.name));
+  const delBtn=(fn,label)=>`<button class="org-act red" onclick="${fn}">🗑 ${label||'Delete'}</button>`;
   box.innerHTML=`<div class="sv-sec"><div><h3>🏛 Who manages whom</h3><p>Three levels: the Owner sees everything, a Department Admin sees only their departments, and a Supervisor sees only their own team. To give or remove a role, use <b>🔐 Change</b>.</p></div></div>
-    <div class="og-kpis"><div><b>${dAdmins.length+oldAdmins.length}</b><span>Department Admins</span></div><div><b>${sups.length}</b><span>Supervisors</span></div><div><b>${depts.length}</b><span>Departments</span></div><div class="${noAdmin.length?'warn':''}"><b>${noAdmin.length}</b><span>Departments without an admin</span></div></div>
-    ${sec('1','👑 Owner (Super Admin)','Sees and controls everything in the company.',
-      `<div class="og-grid">${owner&&owners.some(e=>low(e.name)===low(owner.name))?'':who('👑',owner?owner.name:'Super Admin',owner?'You · login ID '+hx(owner.username):'')}${owners.map(e=>who('👑',e.name,hx(e.id)+(e.department?' · '+hx(e.department):''),access(e.id))).join('')}${o.legacyAdmin?who('📋',o.legacyAdmin,'Older admin login · whole company'):''}</div>`)}
-    ${sec('2','🏢 Department Admins','Each one sees and manages only the departments shown under their name.',
-      (dAdmins.length||oldAdmins.length)?`<div class="og-grid">${dAdmins.map(e=>who('🏢',e.name,hx(e.id)+'<div class="og-chips">'+chips(list(e.mgrDepts))+'</div>',access(e.id))).join('')}
-        ${oldAdmins.map(m=>who('🏢',m.name,'Separate login ID '+hx(m.username)+(m.active==='0'?' · <b style="color:var(--red)">switched off</b>':'')+'<div class="og-chips">'+chips(m.departments||[])+'</div>',
-          `<button class="org-act" onclick="orgEdit('${esc(m.id)}')">✏️ Edit</button><button class="org-act" onclick="orgReset('${esc(m.id)}')">🔑 Password</button><button class="org-act" onclick="orgToggle('${esc(m.id)}',${m.active==='0'?'true':'false'})">${m.active==='0'?'▶ On':'⏸ Off'}</button><button class="org-act red" onclick="orgRemove('${esc(m.id)}')" aria-label="Remove">🗑</button>`)).join('')}</div>`
-      :'<div class="og-none" style="padding:6px 0">No Department Admin yet.</div>')}
-    ${sec('3','👷 Supervisors','Each one sees only the people in their team (attendance, overtime, safety).',
-      sups.length?`<div class="og-grid">${sups.map(e=>{ const t=list(e.assignedEmp); return who('👷',e.name,hx(e.id)+(e.department?' · '+hx(e.department):'')+`<div class="og-s">Team: ${t.length?t.length+' '+(t.length===1?'person':'people'):'<b style="color:var(--amber)">no one yet</b>'}</div>`+(t.length?'<div class="og-chips">'+chips(t.map(nm))+'</div>':'')+(e._old?'<div class="og-s">Older separate supervisor login</div>':''),e._old?'':access(e.id)); }).join('')}</div>`
+    <div class="og-kpis">${kpi(dAdmins.length,'Department Admins',"ogGo('ogAdm')")}${kpi(sups.length,'Supervisors',"ogGo('ogSup')")}${kpi(depts.length,'Departments',"ogGo('ogDep')")}${kpi(noAdmin.length,'Departments without an admin',"ogGo('ogDep',true)",noAdmin.length?'warn':'')}${nOld?kpi(nOld,'Old logins to delete',"ogGo('ogOld')",'old'):''}</div>
+    ${sec('ogOwn','1','👑 Owner (Super Admin)','Sees and controls everything in the company.',
+      `<div class="og-grid">${ownLinked?'':who('👑',owner?owner.name:'Super Admin',owner?'Owner login ID '+hx(owner.username):'')}${owners.map(e=>who('👑',e.name,hx(e.id)+(e.department?' · '+hx(e.department):'')+(owner&&e===ownLinked?'<div class="og-s">Owner login ID: '+hx(owner.username)+'</div>':''),access(e.id))).join('')}</div>`)}
+    ${sec('ogAdm','2','🏢 Department Admins','Each one sees and manages only the departments shown under their name.',
+      dAdmins.length?`<div class="og-grid">${dAdmins.map(e=>who('🏢',e.name,hx(e.id)+'<div class="og-chips">'+chips(list(e.mgrDepts))+'</div>',access(e.id))).join('')}</div>`:'<div class="og-none" style="padding:6px 0">No Department Admin yet. Use 🔐 Change on a person to make them one.</div>')}
+    ${sec('ogSup','3','👷 Supervisors','Each one sees only the people in their team (attendance, overtime, safety).',
+      sups.length?`<div class="og-grid">${sups.map(e=>{ const t=list(e.assignedEmp); return who('👷',e.name,hx(e.id)+(e.department?' · '+hx(e.department):'')+`<div class="og-s">Team: ${t.length?t.length+' '+(t.length===1?'person':'people'):'<b style="color:var(--amber)">no one yet</b>'}</div>`+(t.length?'<div class="og-chips">'+chips(t.map(nm))+'</div>':''),access(e.id)); }).join('')}</div>`
       :'<div class="og-none" style="padding:6px 0">No Supervisor yet.</div>')}
-    <div class="og-sec"><div class="og-h"><span class="og-lvl">📂</span><div><b>Departments</b><small>Who looks after each department. A department without an admin is handled by the Owner.</small></div></div>
+    <div class="og-sec" id="ogDep"><div class="og-h"><span class="og-lvl">📂</span><div><b>Departments</b><small>Who looks after each department. A department without an admin is handled by the Owner.</small></div></div>
       <div class="og-tbl"><div class="og-tr og-th"><div>Department</div><div>Staff</div><div>Department Admin</div><div>Supervisors</div></div>
       ${depts.map(d=>{ const a=adminsFor(d), sp=supsFor(d), n=staff.filter(e=>low(e.department)===low(d)).length;
-        return `<div class="og-tr"><div><b>${hx(d)}</b></div><div>${n}</div><div>${a.length?chips(a):'<span class="og-warn">No admin · Owner handles it</span>'}</div><div>${chips(sp)}</div></div>`; }).join('')}
+        return `<div class="og-tr${a.length?'':' og-noadm'}"><div><b>${hx(d)}</b></div><div>${n}</div><div>${a.length?chips(a):'<span class="og-warn">No admin · Owner handles it</span>'}</div><div>${chips(sp)}</div></div>`; }).join('')}
       </div>${noDeptStaff?`<div class="og-none" style="margin-top:8px">${noDeptStaff} staff are not in any department. They follow the company office hours.</div>`:''}</div>
+    ${nOld?`<div class="og-sec og-oldsec" id="ogOld"><div class="og-h"><span class="og-lvl">🗑</span><div><b>Old logins to delete</b><small>These separate sign-ins are from before staff roles. Everyone now signs in with their own staff account, so these are not needed. Deleting one stops that sign-in for ever. The person, their attendance and their role are not touched.</small></div></div>
+      <div class="og-grid">
+        ${o.legacyAdmin?who('📋',o.legacyAdmin,'Old whole-company admin login · ID '+hx(o.legacyAdmin),delBtn("orgRemoveOldAdmin()")):''}
+        ${oldMgr.map(m=>who('🏢',m.name,'Old department admin login · ID '+hx(m.username)+(isOn(m)?' · <b style="color:var(--amber)">still on</b>':' · switched off')+(m.linkedEmp?'<div class="og-s">Now signs in as '+hx(nm(m.linkedEmp))+' ('+hx(m.linkedEmp)+')</div>':'')+'<div class="og-chips">'+chips(m.departments||[])+'</div>',delBtn("orgRemove('"+esc(m.id)+"')"))).join('')}
+        ${oldSup.map(v=>who('👷',v.name,'Old supervisor login'+(v.linkedEmp?'<div class="og-s">Now signs in as '+hx(nm(v.linkedEmp))+'</div>':''),delBtn("orgRemoveOldSup('"+esc(v.id)+"')"))).join('')}
+      </div></div>`:''}
     <div class="add-form" style="margin-top:14px" id="orgForm"></div>`;
   orgForm(null);
+}
+function ogGo(id,noAdmin){
+  const el=document.getElementById(id); if(!el) return;
+  el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+  el.classList.remove('og-flash'); void el.offsetWidth; el.classList.add('og-flash');
+  document.querySelectorAll('#ogDep .og-tr').forEach(r=>r.classList.toggle('og-dim',!!noAdmin&&!r.classList.contains('og-th')&&!r.classList.contains('og-noadm')));
+}
+async function orgRemoveOldAdmin(){
+  const u=_org.legacyAdmin; if(!u) return;
+  if(!confirm('Delete the old admin login "'+u+'"?\n\nThis sign-in will stop working for ever. Nothing else changes. Your own owner login keeps working.')) return;
+  loading(true,'Deleting…'); try{ await api('removeLegacyAdmin',{username:u}); loading(false); loadOrg(); }catch(e){ loading(false); alert(/^Unknown action/i.test(e.message)?'The server is older than this app. Ask for the backend update.':e.message); }
+}
+async function orgRemoveOldSup(id){
+  const v=(_org.supervisors||[]).find(x=>String(x.id)===String(id)); if(!v||!confirm('Delete the old supervisor login "'+v.name+'"?\n\nThis sign-in will stop working for ever. The person and their team are not touched.')) return;
+  loading(true,'Deleting…'); try{ await api('removeSupervisor',{id:id}); loading(false); loadOrg(); }catch(e){ loading(false); alert(e.message); }
 }
 function orgForm(m){
   const f=document.getElementById('orgForm'); if(!f) return;
@@ -9300,7 +9326,7 @@ async function orgReset(id){
 }
 async function orgToggle(id,on){ loading(true,'Saving…'); try{ await api('setManagerActive',{id,active:on}); loading(false); loadOrg(); }catch(e){ loading(false); alert(e.message); } }
 async function orgRemove(id){
-  const m=_org.managers.find(x=>x.id===id); if(!m||!confirm('Remove the department admin "'+m.name+'"?\nTheir login stops working at once. Staff and supervisors are not touched.')) return;
+  const m=_org.managers.find(x=>x.id===id); if(!m||!confirm('Delete the old login "'+m.name+'" (ID '+m.username+')?\n\nThis sign-in will stop working for ever. The person, their attendance and their role are not touched.')) return;
   loading(true,'Removing…'); try{ await api('removeManager',{id}); loading(false); loadOrg(); }catch(e){ loading(false); alert(e.message); }
 }
 async function openMyPassword(){
@@ -9330,10 +9356,10 @@ document.addEventListener('keydown',e=>{
 init();
 </script>
 <script src="firebase-config.js"></script>
-<script>window.AMK_PAGE_VERSION='2026-12-24.2';</script>
-<script src="notify.js?v=2026-12-24.2"></script>
-<script src="appstore.js?v=2026-12-24.2"></script>
-<script src="policy-lib.js?v=2026-12-24.2"></script>
+<script>window.AMK_PAGE_VERSION='2026-12-25.1';</script>
+<script src="notify.js?v=2026-12-25.1"></script>
+<script src="appstore.js?v=2026-12-25.1"></script>
+<script src="policy-lib.js?v=2026-12-25.1"></script>
 <script>
 /* ══════════════════════════════════════════════════════════════
    POLICIES — legal pages and HR rules.
