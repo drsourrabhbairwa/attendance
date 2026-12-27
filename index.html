@@ -4413,8 +4413,9 @@ async function loadHome(){
   fillAv('hmAv',curRec()||emp);
   try{ hmMeDraw(emp); hmTab(_hmTab,true); }catch(e){}
   document.getElementById('hmDate').textContent=now.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' · ID '+emp.id;
-  const dayOff=myDayOff(todayStr());
-  let rec=null; if(!dayOff){ try{ rec=await getRecordToday(emp.id); }catch(e){} }
+  let dayOff=myDayOff(todayStr());
+  let rec=null; try{ rec=await getRecordToday(emp.id); }catch(e){}
+  if(dayOff&&rec&&rec.punchIn){ sunWorkSet(todayStr()); dayOff=null; }   // already working today (Sunday or holiday): show the normal working day
   if(tok!==homeTok) return;
   checkSiteWork(!!(rec&&rec.punchOut));
   renderHomeToday(rec,dayOff);
@@ -4462,6 +4463,7 @@ async function freshRecordToday(empId){
     return rec;
   }catch(e){ return undefined; }
 }
+function hmWorkToday(){ sunWorkSet(todayStr()); openPunch('auto'); }
 function renderHomeToday(rec,dayOff,noLoad){
   window._fmSeen=false;
   const W=wmOn(); if(W) wmRestore();
@@ -4469,7 +4471,7 @@ function renderHomeToday(rec,dayOff,noLoad){
   const btn=(l,c,auto)=>`<button class="btn ${c}" style="margin-top:14px" onclick="openPunch(${auto?"'auto'":''})">${l}</button>`;
   let ico='⏰', title='', sub='', extra='', b='', offBtn='', head='';
   _hmChip='';
-  if(dayOff){ ico=dayOff.icon; title=dayOff.type==='Sunday'?'Today is Sunday':'Public holiday'; sub=dayOff.name+' · no attendance needed'; }
+  if(dayOff){ ico=dayOff.icon; title=dayOff.type==='Sunday'?'Today is Sunday':'Public holiday'; sub=dayOff.name+' · no attendance needed'; b=`<button class="btn btn-primary" style="margin-top:14px" onclick="hmWorkToday()">💼 I am working today — mark my attendance</button><div style="font-size:12px;color:var(--soft);text-align:center;margin-top:6px">Only if you are working today (office, field or work from home). It is kept as a record; your salary does not change.</div>`; }
   else if(!(rec&&rec.punchIn)&&leaveOn(curRec().id,todayStr())){ const lv=leaveOn(curRec().id,todayStr()); ico='🌴'; title='On approved leave'; sub=lv.type+' · '+leaveSpan(lv); b=btn('Open attendance','btn-outline'); }
   else if(rec&&rec.punchIn&&rec.punchOut){
     const th=calcTotalHrs(rec); ico='✅'; title='Day complete';
@@ -9370,10 +9372,10 @@ document.addEventListener('keydown',e=>{
 init();
 </script>
 <script src="firebase-config.js"></script>
-<script>window.AMK_PAGE_VERSION='2026-12-25.3';</script>
-<script src="notify.js?v=2026-12-25.3"></script>
-<script src="appstore.js?v=2026-12-25.3"></script>
-<script src="policy-lib.js?v=2026-12-25.3"></script>
+<script>window.AMK_PAGE_VERSION='2026-12-27.1';</script>
+<script src="notify.js?v=2026-12-27.1"></script>
+<script src="appstore.js?v=2026-12-27.1"></script>
+<script src="policy-lib.js?v=2026-12-27.1"></script>
 <script>
 /* ══════════════════════════════════════════════════════════════
    POLICIES — legal pages and HR rules.
