@@ -4147,7 +4147,7 @@ function monthStory(e,by,start,end,R){
   for(let ds=from;ds<=end;ds=isoAdd(ds,1)){
     cal++; const r=by[ds]||null;
     { let off=dayOffFor(e.id,ds); if(!off&&!r){ const lw=leaveOn(e.id,ds); if(lw&&lw.type==='WO') off={type:'Weekly off',name:'Weekly off'}; } if(off){ st.off.push({d:ds,w:off.name||off.type||'Off'}); days[ds]={cls:'off',w:off.name||off.type,r}; continue; } } work++;
-    if(r){ const m=parseTimeMins(r.punchIn.time), t=r.punchIn.time; st[MODE_KEYS.indexOf(r.workMode)>=0?r.workMode:'nomode'].push({d:ds,t}); if(R.halfAfter!==null&&m>R.halfAfter){ half++; notes.push(ds.slice(8)+' half'); st.half.push({d:ds,t}); days[ds]={cls:'half',r}; } else{ full++; st.present.push({d:ds,t,late:m>lateLim}); if(m>lateLim){ late++; st.late.push({d:ds,t}); } days[ds]={cls:m>lateLim?'late':'ok',r}; } }
+    if(r){ const m=parseTimeMins(r.punchIn.time), t=r.punchIn.time, o=r.punchOut&&r.punchOut.time||''; st[MODE_KEYS.indexOf(r.workMode)>=0?r.workMode:'nomode'].push({d:ds,t,o}); if(R.halfAfter!==null&&m>R.halfAfter){ half++; notes.push(ds.slice(8)+' half'); st.half.push({d:ds,t,o}); days[ds]={cls:'half',r}; } else{ full++; st.present.push({d:ds,t,o,late:m>lateLim}); if(m>lateLim){ late++; st.late.push({d:ds,t,o}); } days[ds]={cls:m>lateLim?'late':'ok',r}; } }
     else if(leaveOn(e.id,ds)){ leave++; const w=(leaveOn(e.id,ds)||{}).type||''; st.leave.push({d:ds,w}); days[ds]={cls:'leave',w}; }
     else if(leaveOn(e.id,ds,['pending'])){ absent++; pend++; notes.push(ds.slice(8)+' absent (leave pending)'); st.absent.push({d:ds,w:'leave asked, not approved yet'}); days[ds]={cls:'absent',w:'leave asked, not approved yet'}; }
     else{ absent++; notes.push(ds.slice(8)+' absent'); st.absent.push({d:ds,w:''}); days[ds]={cls:'absent'}; }
@@ -4190,11 +4190,11 @@ function salWhy(i,k,src){
   const e=Object.assign({bkl:[],pl:[],ots:[],bko:0,pkm:0,pamt:0,ppend:0,ot:0},e0);   // the staff's own month view has no break, petrol or overtime lists
   const S=e.st, day=d=>new Date(d+'T12:00:00').toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'});
   const li=(arr,f)=>arr.length?'<ul class="sal-why">'+arr.map(x=>'<li>'+f(x)+'</li>').join('')+'</ul>':'<div class="empty" style="padding:8px">None.</div>';
-  const R=r.R, late=x=>'<b>'+day(x.d)+'</b> · in at '+hx(fmt12(x.t)), late2=late;
+  const R=r.R, io=x=>'<b>'+day(x.d)+'</b> · in at '+hx(fmt12m(x.t))+(x.o?' · out at '+hx(fmt12m(x.o)):(x.d<todayStr()?' · <span style="color:var(--amber)">no punch-out</span>':'')), late=io, late2=late;
   const T={
     cal:['Days',`${e.cal} calendar day${e.cal===1?'':'s'} counted, ${day(e.from)} to ${day(r.end)}${e.from>r.month+'-01'?' (from the joining date)':''}. Every calendar day is paid unless it is unpaid below.`],
     work:['Work days',`${e.cal} days − ${S.off.length} Sunday / holiday = <b>${e.work}</b> working days.`+li(S.off,x=>'<b>'+day(x.d)+'</b> · '+hx(x.w))],
-    present:['Present (full days)',`${e.full} full day${e.full===1?'':'s'}. Late ones are marked.`+li(S.present,x=>'<b>'+day(x.d)+'</b> · in at '+hx(fmt12(x.t))+(x.late?' <span class="sal-late">late</span>':''))],
+    present:['Present (full days)',`${e.full} full day${e.full===1?'':'s'}. Late ones are marked.`+li(S.present,x=>io(x)+(x.late?' <span class="sal-late">late</span>':''))],
     half:['Half days',`Punch-in after ${hx((_D.settings||{}).halfDayAfter||'the half-day time')} counts as ½ day.`+li(S.half,late)],
     late:['Late marks',`Late = punch-in after ${hx(e.lateAt)}.`+li(S.late,late)],
     ded:['Late cut',`${e.late} late mark${e.late===1?'':'s'} ÷ every ${R.lateN} = ${Math.floor(e.late/(R.lateN||1))} × ½ day = <b>${fmtD(e.ded)}</b> day${e.ded===1?'':'s'} cut.`+li(S.late,late)],
@@ -9443,10 +9443,10 @@ document.addEventListener('keydown',e=>{
 init();
 </script>
 <script src="firebase-config.js"></script>
-<script>window.AMK_PAGE_VERSION='2026-12-28.2';</script>
-<script src="notify.js?v=2026-12-28.2"></script>
-<script src="appstore.js?v=2026-12-28.2"></script>
-<script src="policy-lib.js?v=2026-12-28.2"></script>
+<script>window.AMK_PAGE_VERSION='2026-12-28.3';</script>
+<script src="notify.js?v=2026-12-28.3"></script>
+<script src="appstore.js?v=2026-12-28.3"></script>
+<script src="policy-lib.js?v=2026-12-28.3"></script>
 <script>
 /* ══════════════════════════════════════════════════════════════
    POLICIES — legal pages and HR rules.
