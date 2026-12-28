@@ -417,7 +417,7 @@ body.rV .tab-btn[onclick="switchTab('places')"]{display:none}
 .lb-big span{font-size:14px;color:var(--ink2)}
 .lb-pad{width:100%;height:170px;border:2px dashed var(--border2);border-radius:14px;background:#fff;touch-action:none;display:block}
 .lb-chips{display:flex;flex-wrap:wrap;gap:6px}
-.lb-chips button{border:1px solid var(--border2);background:var(--surface);border-radius:999px;padding:7px 12px;font:600 12.5px inherit;font-family:inherit;cursor:pointer;color:var(--ink2)}
+.lb-chips button{border:1px solid var(--border2);background:var(--surface);border-radius:999px;padding:7px 12px;font-weight:600;font-size:12.5px;font-family:inherit;cursor:pointer;color:var(--ink2)}
 .lb-chips button.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .lb-dup{border:1px solid var(--amber);background:var(--amberBg);border-radius:12px;padding:10px;margin-top:10px;font-size:13px}
 .lb-dup .lb-row{border-color:rgba(168,112,32,.25)}
@@ -704,10 +704,11 @@ body[data-screen="loginScreen"],body[data-screen="setupScreen"]{background:linea
 .tl-row small{color:var(--soft);text-align:right}
 .per-bar select,.per-bar input{width:auto;padding:7px 9px;border:1px solid var(--border2);border-radius:var(--rs);font-size:13px;font-family:inherit;background:var(--surface)}
 .per-bar>button.sq{width:34px;padding:7px 0;background:var(--surface);border:1px solid var(--border2);border-radius:var(--rs);cursor:pointer;font-size:16px;line-height:1;color:var(--ink,#16302F)}
-.m-pickbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--accentBg);border:1px solid var(--border);border-radius:var(--rs);padding:8px 10px;margin:0 0 10px}.m-pickbar .btn-sm{padding:6px 11px;border:1px solid var(--border2);background:var(--surface);border-radius:var(--rs);font:600 12.5px/1.2 inherit;font-family:inherit;cursor:pointer;color:inherit}.m-pickbar .btn-sm:hover{border-color:var(--accent)}.m-pk-n{font-weight:700;font-size:13px;margin-right:4px}.m-pk-x{color:var(--soft)!important}tr.m-picked td{background:var(--accentBg)}#monthTable input[type=checkbox]{width:17px;height:17px;cursor:pointer;accent-color:var(--accent);margin:0}
+.m-pickbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--accentBg);border:1px solid var(--border);border-radius:var(--rs);padding:8px 10px;margin:0 0 10px}.m-pickbar .btn-sm{padding:6px 11px;border:1px solid var(--border2);background:var(--surface);border-radius:var(--rs);font-weight:600;font-size:12.5px;line-height:1.2;font-family:inherit;cursor:pointer;color:inherit}.m-pickbar .btn-sm:hover{border-color:var(--accent)}.m-pk-n{font-weight:700;font-size:13px;margin-right:4px}.m-pk-x{color:var(--soft)!important}tr.m-picked td{background:var(--accentBg)}#monthTable input[type=checkbox]{width:17px;height:17px;cursor:pointer;accent-color:var(--accent);margin:0}
 tr.per-on td{background:var(--accentBg)}.per-tk{width:17px;height:17px;cursor:pointer;accent-color:var(--accent);margin:0}.per-month th,.per-month td{padding:5px 3px;font-size:11px}.per-month td:first-child,.per-month th:first-child{padding-left:8px}
 .sal-why li.why-go{display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer;border-radius:6px;padding-left:6px;padding-right:6px;margin:0 -6px}.sal-why li.why-go:hover,.sal-why li.why-go:focus-visible{background:var(--accentBg);outline:none}.why-arr{color:var(--accent);font-weight:700;font-size:16px;flex:none}.why-sub{font-size:11.5px;color:var(--soft);margin-top:3px;line-height:1.5}
 .per-wm{display:inline-block;padding:1px 7px;border-radius:7px;background:var(--surface2,#eef3f1);font-size:11.5px;font-weight:600}
+.att-wm{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:-2px 0 12px}.att-wm-l{font-size:12px;font-weight:700;color:var(--soft);margin-right:2px}.att-wm-c{padding:6px 12px;border-radius:999px;border:1px solid var(--border2);background:var(--surface);font-weight:600;font-size:12.5px;font-family:inherit;cursor:pointer;color:inherit}.att-wm-c b{margin-left:3px}.att-wm-c.on{background:var(--accentBg);border-color:var(--accent);color:var(--accent)}.att-wm-x{color:var(--soft)}
 </style>
 <style id="wmCss">
 /* Work Mode: one clean block (Work ON → mode → purpose / task → run, pause, stop → Work OFF). Glass look comes from the app's own surface tokens. */
@@ -2182,6 +2183,7 @@ body.rec-on{padding-top:calc(40px + env(safe-area-inset-top,0px))}
     <button class="tab-btn" onclick="switchTab('safety')"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8 4.5 5.8v5.7c0 4.6 3.2 8.4 7.5 9.7 4.3-1.3 7.5-5.1 7.5-9.7V5.8z"/><path d="M12 8.3v4.5M12 16.2v.2"/></svg><span class="tb-l">Safety</span><span class="tb-n" hidden></span></button>
     <div class="tab-grp" aria-hidden="true">Reports and salary</div>
     <button class="tab-btn" onclick="switchTab('monthly')"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16"/><rect x="5.5" y="11" width="3" height="6.5" rx="1"/><rect x="10.5" y="6.5" width="3" height="11" rx="1"/><rect x="15.5" y="13.5" width="3" height="4" rx="1"/></svg><span class="tb-l">Monthly attendance</span><span class="tb-n" hidden></span></button>
+    <button class="tab-btn" onclick="switchTab('emprep')"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.4"/><path d="M3 19.5a6 6 0 0 1 12 0"/><path d="M15.5 13.5h5M15.5 16.5h5M15.5 10.5h5"/></svg><span class="tb-l">Employee report</span><span class="tb-n" hidden></span></button>
     <button class="tab-btn" onclick="switchTab('reports')"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 20.5h17"/><path d="m4.5 15.5 5-5 3.8 3.8L20 7.5"/><path d="M15 7.5h5v5"/></svg><span class="tb-l">Reports</span><span class="tb-n" hidden></span></button>
     <button class="tab-btn" onclick="switchTab('salary')"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.8" y="6" width="18.4" height="12" rx="2.2"/><circle cx="12" cy="12" r="2.8"/><path d="M6 9.5v5M18 9.5v5"/></svg><span class="tb-l">Salary</span><span class="tb-n" hidden></span></button>
     <button class="tab-btn" onclick="switchTab('travel')"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17h14M4.5 17v-4.6l1.9-5a2 2 0 0 1 1.9-1.4h7.4a2 2 0 0 1 1.9 1.4l1.9 5V17"/><path d="M4.5 12.4h15"/><circle cx="7.8" cy="17.5" r="1.8"/><circle cx="16.2" cy="17.5" r="1.8"/></svg><span class="tb-l">Travel km</span><span class="tb-n" hidden></span></button>
@@ -2213,9 +2215,10 @@ body.rec-on{padding-top:calc(40px + env(safe-area-inset-top,0px))}
       <button onclick="loadAttTab()">Search</button>
       <button onclick="exportCSV()" style="background:var(--green)">⬇ CSV</button>
     </div>
+    <div class="att-wm" id="attWm"></div>
     <div class="tbl-sticky">
       <table class="tbl">
-        <thead><tr><th>Photo</th><th>Name</th><th>ID</th><th>Status</th><th>Punch In</th><th>Punch Out</th><th>Meetings</th><th>Hours</th><th>Location</th><th>Day route</th><th class="sa-only" style="display:none">Set punch</th></tr></thead>
+        <thead><tr><th>Photo</th><th>Name</th><th>ID</th><th>Status</th><th>Work mode</th><th>Punch In</th><th>Punch Out</th><th>Meetings</th><th>Hours</th><th>Location</th><th>Day route</th><th class="sa-only" style="display:none">Set punch</th></tr></thead>
         <tbody id="attBody"></tbody>
       </table>
     </div>
@@ -2470,6 +2473,7 @@ body.rec-on{padding-top:calc(40px + env(safe-area-inset-top,0px))}
     <div id="repContent"><div class="empty"><div class="eicon">📈</div>Pick a month and tap Show.</div></div>
   </div>
 
+  <div id="tabEmprep" class="tab-pane"><div class="add-form" id="erBox_adm"></div></div>
   <div id="tabSalary" class="tab-pane">
     <div class="add-form" >
       <h3>💰 Salary-ready sheet</h3>
@@ -2687,6 +2691,7 @@ body.rec-on{padding-top:calc(40px + env(safe-area-inset-top,0px))}
   <button type="button" class="sv-tab" data-sv="sheet" onclick="svTab('sheet')"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/><path d="m8.5 15 2.3 2.3 4.7-4.6"/></svg><span>Attendance sheet</span></button>
   <button type="button" class="sv-tab" data-sv="site" onclick="svTab('site')"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.5s-7-6.1-7-11.7a7 7 0 0 1 14 0c0 5.6-7 11.7-7 11.7z"/><circle cx="12" cy="9.8" r="2.6"/></svg><span>Site work</span><span class="sv-n" id="svN_site" hidden></span></button>
   <button type="button" class="sv-tab" data-sv="ot" onclick="svTab('ot')"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4.2l2.8 1.8M9.5 2.5h5"/></svg><span>Overtime</span><span class="sv-n" id="svN_ot" hidden></span></button>
+  <button type="button" class="sv-tab" data-sv="emprep" onclick="svTab('emprep')"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.4"/><path d="M3 19.5a6 6 0 0 1 12 0"/><path d="M15.5 13.5h5M15.5 16.5h5M15.5 10.5h5"/></svg><span>Employee report</span></button>
   <button type="button" class="sv-tab" data-sv="labour" id="svTabLabour" onclick="svTab('labour')" style="display:none"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15a8 8 0 0 1 16 0z"/><path d="M2.5 15h19v2.5h-19zM12 7v-2"/></svg><span>Labour</span><span class="sv-n" id="svN_labour" hidden></span></button>
   <button type="button" class="sv-tab" data-sv="safety" onclick="svTab('safety')"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8 4.5 5.8v5.7c0 4.6 3.2 8.4 7.5 9.7 4.3-1.3 7.5-5.1 7.5-9.7V5.8z"/><path d="M12 8.5v4.5M12 16h.01"/></svg><span>Safety</span><span class="sv-n sv-n-red" id="svN_safety" hidden></span></button>
 </div>
@@ -2696,6 +2701,7 @@ body.rec-on{padding-top:calc(40px + env(safe-area-inset-top,0px))}
   <div class="sv-sec"><div><h3>🗺️ Site work today</h3><p>Who started work at a site, their last location check and how far they were from the site. Tap a row for photos and every check.</p></div></div>
   <div id="supContent"><div class="empty"><div class="eicon">⏳</div>Loading…</div></div>
 </div></div>
+<div class="sv-pane" id="svP_emprep"><div class="card"><div class="add-form" id="erBox_sup"></div></div></div>
 <div class="sv-pane" id="svP_ot"><div class="card" id="supOtCard"><div id="supOt"></div></div></div>
 <div class="sv-pane" id="svP_labour"><div class="card" id="supLabCard"><div id="lbMgr_sup"></div></div><div class="card" id="supWoCard" style="display:none"><div id="woBox_sup"></div></div></div>
 <div class="sv-pane" id="svP_safety"><div class="card" id="supSafetyCard"><div id="supSafety"></div></div></div>
@@ -6506,6 +6512,7 @@ function svTab(k){
   document.querySelectorAll('#supervisorScreen .sv-tab').forEach(b=>{ const on=b.dataset.sv===k; b.classList.toggle('on',on); b.setAttribute('aria-selected',on?'true':'false'); });
   document.querySelectorAll('#supervisorScreen .sv-pane').forEach(p=>p.classList.toggle('on',p.id==='svP_'+k));
   if(k==='sheet') periodInit('sup');
+  if(k==='emprep') erInit('sup');
   try{ const b=document.querySelector('#supervisorScreen .sv-tab.on'); if(b&&innerWidth<760) b.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'}); }catch(e){}
 }
 function svLabour(on){ const b=document.getElementById('svTabLabour'); if(b) b.style.display=on?'':'none'; if(!on&&_sv.tab==='labour') svTab('today'); }
@@ -6715,6 +6722,7 @@ function switchTab(tab){
   if(tab==='settings') initReports();
   if(tab==='salary'){ const rm=document.getElementById('rptMonth'), sm=document.getElementById('salMonth'), m=(rm&&rm.value)||todayStr().slice(0,7); if(sm&&!sm.value) sm.value=m; if(rm&&sm) rm.value=sm.value; }
   if(tab==='corrections') loadCorrectionsTab();
+  if(tab==='emprep') erInit('adm');
   if(tab==='leads') ldLoad();
   if(tab==='tasks') tkLoad();
   if(tab==='travel') trInit();
@@ -6729,9 +6737,21 @@ function switchTab(tab){
 /* Tap a number at the top of the Attendance tab to see only those people; tap it again, or Total Staff, to see everyone */
 let _attPick='';
 function attPick(k){ _attPick=(k&&k!==_attPick)?k:''; attApply(); }
+/* Work mode on the Attendance tab: chips with how many people work each way today; tap one to see only them */
+let _attWm='';
+function attModes(r){ const l=(r&&r.modes&&r.modes.length?r.modes:(r&&r.workMode?[r.workMode]:[])).filter(k=>PER_WM[k]); return [...new Set(l)]; }
+function attWmPick(k){ _attWm=_attWm===k?'':k; attApply(); }
+function attWmBar(){
+  const box=document.getElementById('attWm'); if(!box) return;
+  const recs=(window._lastAtt||[]).filter(r=>r.punchIn&&r.punchIn.time); if(!recs.length){ box.innerHTML=''; return; }
+  const n={}; recs.forEach(r=>{ const l=attModes(r); (l.length?l:['none']).forEach(k=>n[k]=(n[k]||0)+1); });
+  const chip=(k,l)=>`<button type="button" class="att-wm-c${_attWm===k?' on':''}" aria-pressed="${_attWm===k}" onclick="attWmPick('${k}')">${l} <b>${n[k]||0}</b></button>`;
+  box.innerHTML='<span class="att-wm-l">Work mode:</span>'+Object.keys(PER_WM).map(k=>chip(k,PER_WM[k][0]+' '+PER_WM[k][1])).join('')+(n.none?chip('none','Not saved'):'')+(_attWm?`<button type="button" class="att-wm-c att-wm-x" onclick="attWmPick('${_attWm}')">✕ Show everyone</button>`:'');
+}
 function attApply(){
   document.querySelectorAll('#tabAttendance .stat-pick').forEach(b=>{ const on=(b.dataset.pick||'')===_attPick; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on?'true':'false'); });
-  let n=0; document.querySelectorAll('#attBody tr[data-cat]').forEach(tr=>{ const show=!_attPick||tr.dataset.cat===_attPick; tr.style.display=show?'':'none'; if(show) n++; });
+  let n=0; document.querySelectorAll('#attBody tr[data-cat]').forEach(tr=>{ const show=(!_attPick||tr.dataset.cat===_attPick)&&(!_attWm||String(tr.dataset.wm||'').split(' ').includes(_attWm)); tr.style.display=show?'':'none'; if(show) n++; });
+  attWmBar();
   const empty=document.getElementById('attEmpty'), any=document.querySelectorAll('#attBody tr[data-cat]').length;
   if(empty&&any) empty.style.display=n?'none':'block';
 }
@@ -6771,7 +6791,8 @@ async function loadAttTab(){
       const meet=mCnt>0?`<button class="badge b-meeting" onclick="showAttDetail('${esc(r.name)}','${esc(r.date)}')" style="border:none;cursor:pointer">${(()=>{const p=(r.meetings||[]).filter(x=>x.kind==='personal').length;return (mCnt-p?'🚗 '+(mCnt-p):'')+(p?(mCnt-p?' ':'')+'🏃 '+p:'');})()}</button>`:'<span class="nil">—</span>';
       const route=hasPi?`<button class="map-link" style="border:none;cursor:pointer" onclick="openRoute('${esc(String(r.empId))}','${esc(r.name)}','${esc(r.date)}')">🗺️ Route</button>`:'<span class="nil">—</span>';
       const cat=hasPi&&hasPo?'present':hasPi?'progress':(!dayOff&&!leaveOn(r.empId,fd)&&!leaveOn(r.empId,fd,['pending']))?'absent':'other';
-      return`<tr data-cat="${cat}"><td>${photo}</td><td style="font-weight:600"><button type="button" class="att-who" onclick="attLive('${esc(String(r.empId))}','${esc(r.date||fd)}')" title="Open ${hx(r.name)}'s day in Live">${hx(r.name)} <span aria-hidden="true">›</span></button></td><td style="color:var(--soft)">${hx(r.empId)}</td><td>${status}</td><td>${hasPi?fmt12(r.punchIn.time)+geoFlag(r.punchIn)+faceFlag(r.punchIn):'—'}</td><td>${hasPo?fmt12(r.punchOut.time)+autoPill(r)+geoFlag(r.punchOut)+faceFlag(r.punchOut):'—'}</td><td>${meet}</td><td>${hrs}${r.breaks?'<div>'+bkAdminLine(r.breaks)+'</div>':''}</td><td>${loc}</td><td>${route}</td>${isSuper()?`<td><button class="map-link" style="border:none;cursor:pointer" onclick="spOpen('${esc(String(r.empId))}','${esc(r.name)}','${esc(r.date)}')">✏️ Set</button></td>`:''}</tr>`;
+      const wl=attModes(r);
+      return`<tr data-cat="${cat}" data-wm="${wl.join(' ')||(hasPi?'none':'')}"><td>${photo}</td><td style="font-weight:600"><button type="button" class="att-who" onclick="attLive('${esc(String(r.empId))}','${esc(r.date||fd)}')" title="Open ${hx(r.name)}'s day in Live">${hx(r.name)} <span aria-hidden="true">›</span></button></td><td style="color:var(--soft)">${hx(r.empId)}</td><td>${status}</td><td style="white-space:nowrap">${hasPi?perWmHtml({wm:wl.join(',')}):'<span class="nil">—</span>'}</td><td>${hasPi?fmt12(r.punchIn.time)+geoFlag(r.punchIn)+faceFlag(r.punchIn):'—'}</td><td>${hasPo?fmt12(r.punchOut.time)+autoPill(r)+geoFlag(r.punchOut)+faceFlag(r.punchOut):'—'}</td><td>${meet}</td><td>${hrs}${r.breaks?'<div>'+bkAdminLine(r.breaks)+'</div>':''}</td><td>${loc}</td><td>${route}</td>${isSuper()?`<td><button class="map-link" style="border:none;cursor:pointer" onclick="spOpen('${esc(String(r.empId))}','${esc(r.name)}','${esc(r.date)}')">✏️ Set</button></td>`:''}</tr>`;
     }).join('');
     document.querySelectorAll('.sa-only').forEach(x=>x.style.display=isSuper()?'':'none');
     window._lastAtt=rows;
@@ -6796,8 +6817,8 @@ async function showAttDetail(name,date){
 function exportCSV(){
   const recs=window._lastAtt||[];
   if(!recs.length){alert('Load the attendance tab first.');return;}
-  const hdr=['ID','Name','Date','Punch In','Punch Out','Hours','Meetings','Personal away (min)','Lat','Lng'];
-  const rows=recs.map(r=>[r.empId,r.name,r.date,r.punchIn?fmt12(r.punchIn.time):'',r.punchOut?fmt12(r.punchOut.time):'',calcTotalHrs(r)||'',(r.meetings||[]).filter(x=>x.kind!=='personal').length,awayMins(r,'personal'),r.punchIn&&r.punchIn.lat?r.punchIn.lat:'',r.punchIn&&r.punchIn.lng?r.punchIn.lng:''].map(csvCell).join(','));
+  const hdr=['ID','Name','Date','Work mode','Punch In','Punch Out','Hours','Meetings','Personal away (min)','Lat','Lng'];
+  const rows=recs.map(r=>[r.empId,r.name,r.date,attModes(r).map(k=>PER_WM[k][1]).join(' then '),r.punchIn?fmt12(r.punchIn.time):'',r.punchOut?fmt12(r.punchOut.time):'',calcTotalHrs(r)||'',(r.meetings||[]).filter(x=>x.kind!=='personal').length,awayMins(r,'personal'),r.punchIn&&r.punchIn.lat?r.punchIn.lat:'',r.punchIn&&r.punchIn.lng?r.punchIn.lng:''].map(csvCell).join(','));
   saveTextFile('attendance-'+todayStr()+'.csv',[hdr.join(','),...rows].join('\n'));
 }
 
@@ -8901,6 +8922,254 @@ function perPrint(pfx){
   printHtmlNow(printShell({title:perTitle(p.mode,d),heading:perTitle(p.mode,d),sub:scope+' · '+d.rows.length+(picked?' selected':'')+' staff',body,who:printWho(),orient:p.mode==='day'?'portrait':'landscape'}));
 }
 
+/* ══════════════════════════════════════════════════════════════
+   EMPLOYEE REPORT — one person, any dates: attendance pattern, kind of work, salary items, honesty and mistakes.
+   Every number is counted from the same records and rules as the salary sheet and the monthly reports, and taps open the days behind it.
+══════════════════════════════════════════════════════════════ */
+const _er={};
+const ER_WD=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const erDay=d=>new Date(d+'T12:00:00').toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'2-digit'});
+const erT=m=>{ if(m===null||m===undefined||!isFinite(m)) return '—'; const h=Math.floor(m/60), mi=Math.round(m%60); const hh=(mi===60?h+1:h), mm=(mi===60?0:mi); return ((hh%12)||12)+':'+String(mm).padStart(2,'0')+' '+(hh>=12?'PM':'AM'); };
+const erAvg=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:null;
+const erPct=(a,b)=>b>0?Math.round(100*a/b):null;
+function erMonthEnd(ym){ const y=+ym.slice(0,4), m=+ym.slice(5,7); return ym+'-'+String(new Date(y,m,0).getDate()).padStart(2,'0'); }
+async function erInit(pfx){
+  const box=document.getElementById('erBox_'+pfx); if(!box) return;
+  if(!box.dataset.ready){
+    box.dataset.ready='1';
+    const t=todayStr(), m0=t.slice(0,7)+'-01';
+    box.innerHTML=`<div class="er-top"><div><div class="er-h">👤 Employee report</div><div class="er-s">Everything about one person for the dates you pick: attendance pattern, kind of work, salary items, honesty and mistakes. Tap any number to see the days behind it.</div></div>
+      <button type="button" class="per-dl" style="background:#B45309" onclick="erPrint('${pfx}')">🖨 PDF</button></div>
+      <div class="er-bar">
+        <label class="er-f er-who"><span>Employee</span><select id="erEmp_${pfx}" onchange="erRun('${pfx}')"><option value="">Loading…</option></select></label>
+        <label class="er-f"><span>From</span><input type="date" id="erFrom_${pfx}" value="${m0}" max="${t}" onchange="erRun('${pfx}')"></label>
+        <label class="er-f"><span>To</span><input type="date" id="erTo_${pfx}" value="${t}" max="${t}" onchange="erRun('${pfx}')"></label>
+      </div>
+      <div class="er-quick">${[['tm','This month'],['lm','Last month'],['3m','Last 3 months'],['6m','Last 6 months'],['ty','This year']].map(q=>`<button type="button" onclick="erQuick('${pfx}','${q[0]}')">${q[1]}</button>`).join('')}</div>
+      <div id="erOut_${pfx}"><div class="empty" style="padding:18px 0">Pick an employee.</div></div>`;
+  }
+  const sel=document.getElementById('erEmp_'+pfx); if(sel.dataset.ok) return;
+  try{
+    const emps=(await getEmployees()).filter(e=>onRoll(e,isoAdd(todayStr(),-400))).sort((a,b)=>String(a.name).toLowerCase()<String(b.name).toLowerCase()?-1:1);
+    sel.innerHTML='<option value="">— Pick an employee —</option>'+emps.map(e=>`<option value="${hx(e.id)}">${hx(e.name)} · ${hx(e.id)}${String(e.status||'')==='resigned'?' (left)':''}</option>`).join('');
+    sel.dataset.ok='1';
+  }catch(e){ sel.innerHTML='<option value="">Could not load staff</option>'; }
+}
+function erQuick(pfx,k){
+  const t=todayStr(), ym=t.slice(0,7), y=+t.slice(0,4), m=+t.slice(5,7), back=n=>{ const d=new Date(y,m-1-n,1); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); };
+  let a=ym+'-01', b=t;
+  if(k==='lm'){ const p=back(1); a=p+'-01'; b=erMonthEnd(p); }
+  if(k==='3m') a=back(2)+'-01'; if(k==='6m') a=back(5)+'-01'; if(k==='ty') a=y+'-01-01';
+  document.getElementById('erFrom_'+pfx).value=a; document.getElementById('erTo_'+pfx).value=b; erRun(pfx);
+}
+async function erRun(pfx){
+  const id=document.getElementById('erEmp_'+pfx).value, s=document.getElementById('erFrom_'+pfx).value, e=document.getElementById('erTo_'+pfx).value, out=document.getElementById('erOut_'+pfx);
+  if(!id){ out.innerHTML='<div class="empty" style="padding:18px 0">Pick an employee.</div>'; return; }
+  if(!s||!e||e<s){ out.innerHTML='<div class="msg msg-error show">Pick a From date that is on or before the To date.</div>'; return; }
+  out.innerHTML='<div class="empty" style="padding:18px 0">⏳ Reading every record for these dates…</div>';
+  const tok=(_er[pfx]&&_er[pfx].tok||0)+1; _er[pfx]={tok};
+  try{
+    await syncLeaves();
+    const D=await api('employeeReport',{empId:id,start:s,end:e});
+    if(_er[pfx].tok!==tok) return;
+    const emp=((await getEmployees()).find(x=>String(x.id).toUpperCase()===String(id).toUpperCase()))||{id,name:id};
+    const A=erBuild(emp,D);
+    _er[pfx]={tok,A,emp,D};
+    out.innerHTML=erHtml(A,pfx);
+  }catch(err){ if(_er[pfx].tok===tok) out.innerHTML='<div class="msg msg-error show">⚠️ '+hx(err.message)+'</div>'; }
+}
+/* All the counting. Day classes come from monthStory, the same function the salary sheet uses, so the numbers match it. */
+function erBuild(emp,D){
+  const today=D.today||todayStr(), yest=isoAdd(today,-1), key=String(emp.id).toUpperCase();
+  const by={}; (D.attendance||[]).forEach(r=>{ if(r.punchIn) by[r.date]=r; });
+  const lw=String(emp.status||'')==='resigned'?String(emp.lastWorkingDay||'').slice(0,10):'';
+  let end=D.end<yest?D.end:(by[today]&&D.end>=today?today:yest); if(/^\d{4}-\d{2}-\d{2}$/.test(lw)&&lw<end) end=lw;
+  const start=D.start, R=Object.assign(payRules(),{complete:false});
+  const A={emp,start,end,reqEnd:D.end,today,cal:0,work:0,full:0,half:0,late:0,absent:0,leave:0,noOut:0,auto:0,offWork:[],L:{present:[],full:[],half:[],late:[],absent:[],leave:[],noOut:[],auto:[],offWork:[],outPunch:[],meet:[],bk:[],away:[]},ins:[],outs:[],hrs:[],days:[],wd:ER_WD.map(()=>({work:0,pres:0,late:0,ins:[],hrs:[]})),months:[],modes:{office:[],field:[],wfh:[],factory:[],none:[]},meetN:0,cust:{},visits:(D.visits||[]).length,siteMins:0,checks:0,inside:0,km:0,ot:0,otList:[],pkm:0,pamt:0,ppend:0,ptList:[],bkOver:0,awayMin:0,lvType:{},fixes:D.fixes||[],h:{outside:0,noGps:0,fake:0,open:0,silent:0,noOut:0,outPunch:0,awayEp:0,otNoGps:0,otOut:0,otOpen:0,otBad:0}};
+  if(end<start){ A.empty=true; return A; }
+  const S=monthStory(emp,by,start,end,R);
+  A.cal=S.cal; A.work=S.work; A.full=S.full; A.half=S.half; A.late=S.late; A.absent=S.absent; A.leave=S.leave; A.from=S.from;
+  const lim=limitFor(emp.id);
+  Object.keys(S.days).sort().forEach(ds=>{
+    const x=S.days[ds], r=by[ds]||null, dw=(new Date(ds+'T12:00:00').getDay()+6)%7, W=A.wd[dw];
+    const row={d:ds,cls:x.cls,w:x.w||''};
+    if(x.cls!=='off'){ W.work++; }
+    if(r){
+      const mi=parseTimeMins(r.punchIn.time), mo=r.punchOut?parseTimeMins(r.punchOut.time):null, m=r.punchOut?officeMins(r):0;
+      Object.assign(row,{i:r.punchIn.time,o:r.punchOut?r.punchOut.time:'',m,late:mi>lim&&x.cls!=='off'});
+      A.L.present.push({d:ds,t:r.punchIn.time,o:row.o}); A.ins.push(mi); if(mo!==null&&r.punchOut){ A.outs.push(mo); }
+      if(x.cls==='off'){ A.offWork.push(ds); A.L.offWork.push({d:ds,w:x.w,t:r.punchIn.time,o:row.o}); }
+      else { W.pres++; W.ins.push(mi); if(m) W.hrs.push(m); if(mi>lim) W.late++; }
+      if(m) A.hrs.push(m);
+      if(x.cls==='ok'||x.cls==='late') A.L.full.push({d:ds,t:r.punchIn.time,o:row.o});
+      if(x.cls==='half') A.L.half.push({d:ds,t:r.punchIn.time,o:row.o});
+      if(x.cls==='late') A.L.late.push({d:ds,t:r.punchIn.time,o:row.o});
+      if(!r.punchOut&&ds<today){ A.noOut++; A.h.noOut++; A.L.noOut.push({d:ds,t:r.punchIn.time}); }
+      if(r.punchOut&&r.poutAuto){ A.auto++; A.L.auto.push({d:ds,t:r.punchIn.time,o:row.o}); }
+      const md=(r.modes&&r.modes.length?r.modes:(r.workMode?[r.workMode]:[])).filter(k=>A.modes[k]);
+      if(md.length) md.forEach(k=>A.modes[k].push({d:ds,t:r.punchIn.time,o:row.o})); else A.modes.none.push({d:ds,t:r.punchIn.time,o:row.o});
+      row.modes=md;
+      const ms=(r.meetings||[]).filter(q=>q.kind!=='personal');
+      if(ms.length){ A.meetN+=ms.length; A.L.meet.push({d:ds,n:ms.length,ms:ms.map(q=>({o:q.outTime||'',b:q.backTime||'',c:q.customerName||'',a:q.outArea||'',t:q.note||''}))}); ms.forEach(q=>{ const c=String(q.customerName||'').trim(); if(c) A.cust[c]=(A.cust[c]||0)+1; }); }
+      if(r.punchIn.geo==='NO'||(r.punchOut&&r.punchOut.geo==='NO')){ const n=(r.punchIn.geo==='NO'?1:0)+(r.punchOut&&r.punchOut.geo==='NO'?1:0); A.h.outPunch+=n; A.L.outPunch.push({d:ds,t:r.punchIn.time,o:row.o,n}); }
+      if(r.breaks&&+r.breaks.over>0){ A.bkOver+=+r.breaks.over; A.L.bk.push({d:ds,over:+r.breaks.over}); }
+      if(r.awayMin){ A.awayMin+=+r.awayMin||0; A.L.away.push({d:ds,m:+r.awayMin||0}); }
+    } else if(x.cls==='leave'){ const lt=x.w||'Leave'; A.lvType[lt]=(A.lvType[lt]||0)+1; A.L.leave.push({d:ds,w:LEAVE_TYPES[lt]||lt}); }
+    else if(x.cls==='absent'){ A.L.absent.push({d:ds,w:x.w||''}); }
+    A.days.push(row);
+  });
+  // month by month, each counted exactly as that month's salary sheet counts it
+  for(let ym=start.slice(0,7); ym<=end.slice(0,7); ){
+    const ms=ym+'-01'<start?start:ym+'-01', me0=erMonthEnd(ym), me=me0<end?me0:end;
+    const R2=Object.assign(payRules(),{complete:me===me0&&me0<today});
+    const M=monthStory(emp,by,ms,me,R2), dd=A.days.filter(r=>r.d>=ms&&r.d<=me), ins=dd.filter(r=>r.i&&r.cls!=='off').map(r=>parseTimeMins(r.i)), hr=dd.filter(r=>r.m).map(r=>r.m);
+    A.months.push({ym,ms,me,part:ms!==ym+'-01'||me!==me0,work:M.work,full:M.full,half:M.half,late:M.late,absent:M.absent,leave:M.leave,ded:M.ded,payable:M.payable,cal:M.cal,short:M.short,complete:R2.complete,pct:erPct(M.full+M.half*0.5,M.work-M.leave),ins:erAvg(ins),hrs:erAvg(hr)});
+    const [y,m]=ym.split('-').map(Number), n=new Date(y,m,1); ym=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0');
+  }
+  const inR=d=>d>=start&&d<=end;
+  (D.overtime||[]).forEach(o=>{ const d=o.date||String(o.startedAt||'').slice(0,10); A.h.otNoGps+=o.noGps||0; A.h.otOut+=o.out||0; A.h.otOpen+=o.open||0; A.h.otBad+=o.bad||0; if(o.status==='approved'){ A.ot+=o.approvedMins||0; A.otList.push({d,m:o.approvedMins||0,why:o.reason||''}); } });
+  (D.petrol||[]).forEach(t=>{ if(t.status==='approved'){ A.pkm+=+t.km||0; A.pamt+=+t.amount||0; A.ptList.push(t); } else if(t.status==='pending') A.ppend+=+t.km||0; });
+  (D.sites||[]).forEach(s=>{ if(s.mode!=='auto') A.siteMins+=s.minutes||0; A.checks+=s.checks||0; A.inside+=s.inside||0; A.h.outside+=(s.outside||0)-(s.fake||0); A.h.noGps+=s.noGps||0; A.h.fake+=s.fake||0; if(s.status==='working'&&s.date<today&&s.mode!=='auto') A.h.open++; if((s.longestGap||0)>GAP_MINS) A.h.silent++; A.h.awayEp+=s.awayEp||0; });
+  const dayKm={}; (D.attendance||[]).forEach(r=>{ (dayKm[r.date]=dayKm[r.date]||{att:null,v:[],c:[]}).att=r; }); (D.visits||[]).forEach(v=>(dayKm[v.date]=dayKm[v.date]||{att:null,v:[],c:[]}).v.push(v)); (D.checks||[]).forEach(c=>(dayKm[c.date]=dayKm[c.date]||{att:null,v:[],c:[]}).c.push(c));
+  Object.keys(dayKm).forEach(d=>{ if(inR(d)){ const x=dayKm[d]; A.km+=routeKm(routeStops(x.att,x.v,x.c)); } });
+  A.pct=erPct(A.full+A.half*0.5,A.work-A.leave); A.avgIn=erAvg(A.days.filter(r=>r.i&&r.cls!=='off').map(r=>parseTimeMins(r.i))); A.avgOut=erAvg(A.outs); A.avgH=erAvg(A.hrs);
+  A.score=honesty(A.h); A.lim=lim;
+  const set=settingsFor(emp); A.office=set.start+' + '+set.grace+' min grace';
+  return A;
+}
+function erInsights(A){
+  const L=[], wdN=A.wd.map((w,i)=>({i,...w})).filter(w=>w.work>0);
+  if(A.work) L.push(`Present on ${fmtD(A.full+A.half*0.5)} of ${A.work-A.leave} working days that were not leave${A.pct!==null?` (${A.pct}%)`:''}.`);
+  if(A.late>=2){ const top=wdN.filter(w=>w.late).sort((a,b)=>b.late-a.late)[0]; if(top&&top.late>=2) L.push(`Late on ${A.late} day${A.late===1?'':'s'}. The most late days were on ${ER_WD[top.i]}s (${top.late} of ${A.late}).`); else L.push(`Late on ${A.late} days.`); }
+  else if(A.late===0&&A.full) L.push('Never late in these dates.');
+  const ab=wdN.filter(w=>w.work-w.pres>=2).sort((a,b)=>(b.work-b.pres)-(a.work-a.pres))[0]; if(A.absent>=2&&ab) L.push(`Absent on ${A.absent} days. ${ER_WD[ab.i]} had the most days without a punch-in (${ab.work-ab.pres} of ${ab.work}).`);
+  const full=A.months.filter(m=>m.work>=5&&m.pct!==null); if(full.length>=2){ const a=full[0], b=full[full.length-1], d=b.pct-a.pct; if(Math.abs(d)>=5) L.push(`Attendance went ${d>0?'up':'down'} from ${a.pct}% in ${erMn(a.ym)} to ${b.pct}% in ${erMn(b.ym)}.`); const ia=a.ins, ib=b.ins; if(ia!==null&&ib!==null&&Math.abs(ib-ia)>=10) L.push(`The average punch-in time moved ${ib>ia?'later':'earlier'}, from ${erT(ia)} in ${erMn(a.ym)} to ${erT(ib)} in ${erMn(b.ym)}.`); }
+  if(A.avgH!==null) L.push(`On days with both punches, the average time in office was ${fmtMins(A.avgH)}.`);
+  if(A.noOut) L.push(`Forgot to punch out on ${A.noOut} day${A.noOut===1?'':'s'}.`);
+  if(A.fixes.length) L.push(`Asked for ${A.fixes.length} punch fix${A.fixes.length===1?'':'es'} (${A.fixes.filter(f=>f.status==='approved').length} approved).`);
+  if(A.offWork.length) L.push(`Worked on ${A.offWork.length} Sunday or holiday${A.offWork.length===1?'':'s'}.`);
+  const mk=Object.keys(PER_WM).filter(k=>A.modes[k].length); if(mk.length>1) L.push('Kinds of work: '+mk.map(k=>`${PER_WM[k][1]} ${A.modes[k].length} day${A.modes[k].length===1?'':'s'}`).join(', ')+'.');
+  return L;
+}
+const erMn=ym=>new Date(ym+'-01T12:00:00').toLocaleDateString('en-IN',{month:'short',year:'numeric'});
+function erTap(pfx,k,v,cls){ return `<button type="button" class="er-k${cls?' '+cls:''}" onclick="erWhy('${pfx}','${k}')">${v}</button>`; }
+function erHtml(A,pfx){
+  if(A.empty) return '<div class="empty" style="padding:18px 0">Nothing to count for these dates yet.</div>';
+  const e=A.emp, T=(k,v,l,c)=>`<div class="er-tile">${erTap(pfx,k,v,c)}<div class="er-tl">${l}</div></div>`, tile=(v,l)=>`<div class="er-tile"><div class="er-k er-k0">${v}</div><div class="er-tl">${l}</div></div>`;
+  const col=A.pct===null?'':A.pct>=90?'g':A.pct>=75?'a':'r', sc=A.score>=85?'g':A.score>=60?'a':'r';
+  let h=`<div class="er-who-card"><div><div class="er-name">${hx(e.name)}</div><div class="er-meta">${hx(e.id)}${e.department?' · '+hx(e.department):''} · ${salCat(String(e.category||''))}${e.joined?' · joined '+hx(String(e.joined).slice(0,10)):''}${String(e.status||'')==='resigned'?' · <b style="color:var(--red)">left</b>':''}</div></div>
+    <div class="er-meta" style="text-align:right">${erDay(A.from||A.start)} to ${erDay(A.end)}${A.end<A.reqEnd?'<br><span style="font-size:11px">Counted up to here; later days have not happened yet.</span>':''}<br>Office ${hx(A.office)}</div></div>`;
+  const ins=erInsights(A);
+  if(ins.length) h+=`<div class="er-ins"><div class="er-sec-h">📌 What the records show</div><ul>${ins.map(x=>'<li>'+x+'</li>').join('')}</ul></div>`;
+  h+=`<div class="er-sec-h">🗓 Attendance</div><div class="er-tiles">
+    ${tile(A.work,'Working days')}${T('present',fmtD(A.full+A.half*0.5),'Present (half day = ½)')}${T('absent',A.absent,'Absent',A.absent?'r':'')}${T('leave',A.leave,'On leave')}
+    ${T('late',A.late,'Late',A.late?'a':'')}${T('half',A.half,'Half days')}${tile(A.pct===null?'—':A.pct+'%','Attendance',col)}${T('noOut',A.noOut,'No punch-out',A.noOut?'r':'')}
+    ${T('inTime',erT(A.avgIn),'Average punch-in')}${T('outTime',erT(A.avgOut),'Average punch-out')}${T('hrs',A.avgH===null?'—':fmtMins(A.avgH),'Average office time')}${T('offWork',A.offWork.length,'Worked on Sunday / holiday')}</div>`;
+  h+=erCal(A,pfx)+erTimeSvg(A);
+  h+=`<div class="er-two"><div><div class="er-sec-h">📅 Day of the week</div><div class="er-tw"><table class="tbl er-t"><thead><tr><th>Day</th><th>Working</th><th>Present</th><th>Late</th><th>Avg in</th><th>Avg time</th></tr></thead><tbody>${A.wd.map((w,i)=>w.work||w.pres?`<tr><td><b>${ER_WD[i]}</b></td><td>${w.work}</td><td>${w.pres}${w.work?` <span class="er-soft">(${erPct(w.pres,w.work)}%)</span>`:''}</td><td>${w.late?`<b style="color:var(--amber)">${w.late}</b>`:0}</td><td>${erT(erAvg(w.ins))}</td><td>${w.hrs.length?fmtMins(erAvg(w.hrs)):'—'}</td></tr>`:'').join('')}</tbody></table></div></div>
+    <div><div class="er-sec-h">🧭 Kind of work</div><div class="er-tiles er-t4">${Object.keys(PER_WM).map(k=>T('wm_'+k,A.modes[k].length,PER_WM[k][0]+' '+PER_WM[k][1]+' days')).join('')}</div>${A.modes.none.length?`<div class="er-soft" style="font-size:11.5px;margin-top:4px">${erTap(pfx,'wm_none',A.modes.none.length,'er-inline')} day${A.modes.none.length===1?'':'s'} with no kind of work saved (older punches, or punched by an admin).</div>`:''}
+    <div class="er-tiles er-t4" style="margin-top:8px">${T('meet',A.meetN,'Meetings')}${tile(A.visits,'Customer visits')}${tile(Math.round(A.km)+' km','Travelled (straight line)')}${tile(A.siteMins?fmtMins(A.siteMins):'—','Site work time')}</div>
+    ${Object.keys(A.cust).length?`<div class="er-soft" style="font-size:12px;margin-top:6px"><b>Customers met most:</b> ${Object.entries(A.cust).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([c,n])=>hx(c)+' ('+n+')').join(', ')}</div>`:''}</div></div>`;
+  h+=`<div class="er-sec-h">📆 Month by month <span class="er-soft" style="font-weight:400;font-size:12px">· payable days are counted the same way as the salary sheet</span></div><div class="er-tw"><table class="tbl er-t"><thead><tr><th>Month</th><th>Working days</th><th>Present</th><th>Half</th><th>Late</th><th>Absent</th><th>Leave</th><th>Attendance</th><th>Avg in</th><th>Avg time</th><th>Late cut</th><th>Payable days</th></tr></thead><tbody>${A.months.map(m=>`<tr><td><b>${erMn(m.ym)}</b>${m.part?'<div class="er-soft" style="font-size:10.5px">'+(+m.ms.slice(8))+' to '+(+m.me.slice(8))+' only</div>':''}</td><td>${m.work}</td><td>${m.full}</td><td>${m.half||0}</td><td>${m.late||0}</td><td>${m.absent?`<b style="color:var(--red)">${m.absent}</b>`:0}</td><td>${m.leave||0}</td><td>${m.pct===null?'—':`<b>${m.pct}%</b>`}</td><td>${erT(m.ins)}</td><td>${m.hrs===null?'—':fmtMins(m.hrs)}</td><td>${m.ded?fmtD(m.ded):'—'}</td><td>${m.part&&!m.complete?'<span class="er-soft">'+fmtD(m.payable)+' so far</span>':m.short?'<b style="color:var(--red)">0</b> <span class="er-soft">(below minimum)</span>':'<b>'+fmtD(m.payable)+'</b> of '+m.cal}</td></tr>`).join('')}</tbody></table></div>`;
+  const lv=Object.entries(A.lvType);
+  h+=`<div class="er-sec-h">💰 Salary items</div><div class="er-tiles">${T('leave',A.leave,'Paid leave days')}${tile(lv.length?lv.map(([t,n])=>hx(t)+' '+n).join(' · '):'—','Leave by type')}${T('ot',A.ot?fmtMins(A.ot):'0','Approved overtime')}${T('pkm',fmtD(Math.round(A.pkm*10)/10)+' km','Petrol km (approved)')}
+    ${tile('₹'+fmtRs(Math.round(A.pamt*100)/100),'Petrol allowance (approved)')}${tile(A.ppend?fmtD(Math.round(A.ppend*10)/10)+' km':'—','Petrol km waiting for approval')}${T('bk',A.bkOver?bkFmt(A.bkOver):'—','Break time over the limit')}${T('away',A.awayMin?fmtMins(A.awayMin):'—','Away from the workplace')}</div>`;
+  const HR=HONESTY_RULES.filter(([k])=>A.h[k]);
+  h+=`<div class="er-sec-h">🛡 Honesty and mistakes</div><div class="er-two"><div><div class="er-tiles er-t3">${tile(A.score,'Honesty score (out of 100)',sc)}${T('fix',A.fixes.length,'Punch fixes asked',A.fixes.length?'a':'')}${T('auto',A.auto,'Auto punch-outs')}${T('outPunch',A.h.outPunch,'Punches outside the assigned place',A.h.outPunch?'a':'')}${T('noOut',A.noOut,'Days with no punch-out',A.noOut?'r':'')}${tile(A.checks?erPct(A.inside,A.checks)+'%':'—','Site checks inside the site')}</div></div>
+    <div><div class="er-tw"><table class="tbl er-t"><thead><tr><th>What lowered the score</th><th>Times</th><th>Points</th></tr></thead><tbody>${HR.length?HR.map(([k,l,p])=>`<tr><td>${hx(l)}</td><td>${A.h[k]}</td><td style="color:var(--red)">−${p*A.h[k]}</td></tr>`).join(''):'<tr><td colspan="3" class="er-soft">Nothing. The score is the full 100.</td></tr>'}</tbody></table></div><div class="er-soft" style="font-size:11px;margin-top:4px">The score starts at 100 and loses points only for things that hide where someone really was. It uses the same rules as the Reports tab.</div></div></div>`;
+  h+=`<div class="er-soft" style="font-size:11px;margin-top:14px;line-height:1.6">Late = punch-in after ${hx(A.office)}. Attendance % = present days ÷ (working days − leave days), with a half day as ½. Working days leave out Sundays and holidays. Today is counted only if the person has punched in. Km is the straight line between the recorded places.</div>`;
+  return h;
+}
+function erCal(A,pfx){
+  const by={}; A.days.forEach(r=>by[r.d]=r);
+  const go=pfx==='adm';
+  const lbl={ok:'Present',late:'Late',half:'Half day',leave:'On leave',absent:'Absent',off:'Sunday / holiday'};
+  let html='<div class="er-sec-h">🟩 Every day</div><div class="er-cal-wrap">';
+  for(let ym=A.start.slice(0,7); ym<=A.end.slice(0,7); ){
+    const [y,m]=ym.split('-').map(Number), n=new Date(y,m,0).getDate(), first=(new Date(y,m-1,1).getDay()+6)%7;
+    let cells=''; for(let i=0;i<first;i++) cells+='<span class="er-c er-c0"></span>';
+    for(let d=1; d<=n; d++){ const ds=ym+'-'+String(d).padStart(2,'0'), r=by[ds];
+      if(!r){ cells+=`<span class="er-c er-c0">${d}</span>`; continue; }
+      const cls=r.cls==='off'&&r.i?'offw':r.cls, tip=erDay(ds)+' · '+(r.cls==='off'&&r.i?'Worked on '+(r.w||'a day off'):lbl[r.cls]||'')+(r.i?' · in '+fmt12m(r.i)+(r.o?' · out '+fmt12m(r.o):' · no punch-out'):'')+(r.w&&r.cls!=='off'?' · '+(LEAVE_TYPES[r.w]||r.w):'');
+      cells+=go?`<button type="button" class="er-c er-${cls}" title="${hx(tip)}" onclick="attLive('${esc(String(A.emp.id))}','${ds}')">${d}</button>`:`<span class="er-c er-${cls}" title="${hx(tip)}">${d}</span>`; }
+    html+=`<div class="er-mon"><div class="er-mon-h">${erMn(ym)}</div><div class="er-wk">${ER_WD.map(w=>'<span>'+w[0]+'</span>').join('')}</div><div class="er-grid">${cells}</div></div>`;
+    const nx=new Date(y,m,1); ym=nx.getFullYear()+'-'+String(nx.getMonth()+1).padStart(2,'0');
+  }
+  return html+`</div><div class="er-leg">${[['ok','Present'],['late','Late'],['half','Half day'],['leave','Leave'],['absent','Absent'],['off','Sunday / holiday'],['offw','Worked on a day off']].map(([k,l])=>`<span><i class="er-c er-${k}"></i>${l}</span>`).join('')}${go?' · Tap a day to open it in Live.':''}</div>`;
+}
+/* Punch-in and punch-out time of every day, with the late line, so a drift later or earlier is easy to see */
+function erTimeSvg(A){
+  const D=A.days.filter(r=>r.i&&r.cls!=='off'); if(D.length<2) return '';
+  const W=760, H=210, pl=54, pr=10, pt=12, pb=26, xs=D.length>1?(W-pl-pr)/(D.length-1):0;
+  const vals=D.map(r=>parseTimeMins(r.i)).concat(D.filter(r=>r.o).map(r=>parseTimeMins(r.o))).concat([A.lim]);
+  let lo=Math.floor((Math.min(...vals)-30)/60)*60, hi=Math.ceil((Math.max(...vals)+30)/60)*60; if(hi-lo<180) hi=lo+180;
+  const y=v=>pt+(H-pt-pb)*(1-(v-lo)/(hi-lo)), x=i=>pl+i*xs;
+  let g=''; for(let v=lo; v<=hi; v+=60) g+=`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--border)"/><text x="${pl-6}" y="${y(v)+3.5}" font-size="10" text-anchor="end" fill="var(--soft)">${erT(v).replace(':00','')}</text>`;
+  const step=Math.max(1,Math.ceil(D.length/12));
+  D.forEach((r,i)=>{ if(i%step===0||i===D.length-1) g+=`<text x="${x(i)}" y="${H-8}" font-size="10" text-anchor="middle" fill="var(--soft)">${+r.d.slice(8)} ${new Date(r.d+'T12:00:00').toLocaleDateString('en-IN',{month:'short'})}</text>`; });
+  const path=k=>{ let s='', pen=false; D.forEach((r,i)=>{ const t=r[k]; if(!t){ pen=false; return; } s+=(pen?'L':'M')+x(i).toFixed(1)+' '+y(parseTimeMins(t)).toFixed(1); pen=true; }); return s; };
+  const dots=(k,c)=>D.map((r,i)=>r[k]?`<circle cx="${x(i).toFixed(1)}" cy="${y(parseTimeMins(r[k])).toFixed(1)}" r="${k==='i'&&r.late?3.6:2.6}" fill="${k==='i'&&r.late?'#B45309':c}"><title>${erDay(r.d)} · ${k==='i'?'in':'out'} ${fmt12m(r[k])}</title></circle>`:'').join('');
+  return `<div class="er-chart"><div class="er-sec-h" style="margin-top:0">⏱ Punch-in and punch-out time, day by day <span class="er-soft" style="font-weight:400;font-size:12px">· <span style="color:#0E5A52">●</span> in &nbsp;<span style="color:#B45309">●</span> late in &nbsp;<span style="color:#6A3FA0">●</span> out &nbsp;<span style="color:#A3271C">- -</span> late after ${erT(A.lim)}</span></div>
+    <svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Punch-in and punch-out times">${g}<line x1="${pl}" x2="${W-pr}" y1="${y(A.lim)}" y2="${y(A.lim)}" stroke="#A3271C" stroke-dasharray="5 4" stroke-width="1.2"/>
+    <path d="${path('o')}" fill="none" stroke="#6A3FA0" stroke-width="1.4" opacity=".55"/><path d="${path('i')}" fill="none" stroke="#0E5A52" stroke-width="1.6" opacity=".7"/>${dots('o','#6A3FA0')}${dots('i','#0E5A52')}</svg></div>`;
+}
+function erWhy(pfx,k){
+  const X=_er[pfx]; if(!X||!X.A) return; const A=X.A, id=pfx==='adm'?A.emp.id:'';
+  const io=x=>'<b>'+erDay(x.d)+'</b>'+(x.t?' · in '+hx(fmt12m(x.t)):'')+(x.o?' · out '+hx(fmt12m(x.o)):(x.t&&x.d<A.today?' · <span style="color:var(--amber)">no punch-out</span>':''));
+  const li=(arr,f)=>whyList(arr,f||io,id);
+  const M={
+    present:['Present days',`${A.L.present.length-A.offWork.length} working day${A.L.present.length-A.offWork.length===1?'':'s'} with a punch-in (${A.half} of them half days)${A.offWork.length?`, and ${A.offWork.length} Sunday / holiday`:''}.`,A.L.present],
+    absent:['Absent days',`${A.absent} working day${A.absent===1?'':'s'} with no punch-in and no approved leave.`,A.L.absent,x=>'<b>'+erDay(x.d)+'</b>'+(x.w?' · '+hx(x.w):'')],
+    leave:['Leave days',`${A.leave} day${A.leave===1?'':'s'} of approved leave.`,A.L.leave,x=>'<b>'+erDay(x.d)+'</b> · '+hx(x.w)],
+    late:['Late days',`Late = punch-in after ${hx(A.office)}.`,A.L.late],
+    half:['Half days','A punch-in after the half-day time counts as ½ day.',A.L.half],
+    noOut:['No punch-out',`${A.noOut} day${A.noOut===1?'':'s'} punched in but never punched out.`,A.L.noOut],
+    inTime:['Punch-in times',`Average ${erT(A.avgIn)} on working days.`,A.L.present.filter(x=>!A.offWork.includes(x.d))],
+    outTime:['Punch-out times',`Average ${erT(A.avgOut)}.`,A.L.present.filter(x=>x.o)],
+    hrs:['Office time each day',`Average ${A.avgH===null?'—':fmtMins(A.avgH)}, counted only on days with both punches.`,A.days.filter(r=>r.m),x=>'<b>'+erDay(x.d)+'</b> · '+fmtMins(x.m)+' · in '+hx(fmt12m(x.i))+' · out '+hx(fmt12m(x.o))],
+    offWork:['Worked on a day off',`${A.offWork.length} Sunday / holiday with a punch-in.`,A.L.offWork,x=>io(x)+(x.w?' · '+hx(x.w):'')],
+    meet:['Meetings',`${A.meetN} meeting${A.meetN===1?'':'s'}.`,A.L.meet,x=>'<b>'+erDay(x.d)+'</b> · '+x.n+' meeting'+(x.n===1?'':'s')+'<div class="why-sub">'+x.ms.map(m=>'• '+(m.c?'<b>'+hx(m.c)+'</b> · ':'')+(m.o?hx(fmt12m(m.o)):'')+(m.b?' to '+hx(fmt12m(m.b)):'')+(m.a?' · 📍 '+hx(m.a):'')+(m.t?' · '+hx(m.t):'')).join('<br>')+'</div>'],
+    ot:['Approved overtime',`${fmtMins(A.ot)} in total. Shown for information.`,A.otList,x=>'<b>'+(x.d?erDay(x.d):'—')+'</b> · '+fmtMins(x.m)+(x.why?' · '+hx(x.why):'')],
+    pkm:['Petrol trips (approved)',`${fmtD(Math.round(A.pkm*10)/10)} km, ₹${fmtRs(Math.round(A.pamt*100)/100)}.`,A.ptList.map(t=>Object.assign({d:t.date},t)),x=>'<b>'+erDay(x.d)+'</b> · '+hx(x.vehicle==='car'?'Car':'Bike')+' · '+fmtD(+x.km)+' km · ₹'+fmtRs(+x.amount)],
+    bk:['Break time over the limit','Lunch and breaks are paid. This is only shown so you know.',A.L.bk,x=>'<b>'+erDay(x.d)+'</b> · '+bkFmt(x.over)+' over'],
+    away:['Away from the workplace','Time the phone was away from the assigned office or factory during work.',A.L.away,x=>'<b>'+erDay(x.d)+'</b> · '+fmtMins(x.m)],
+    auto:['Auto punch-outs','The phone punched out by itself because the person left the workplace or the day ended.',A.L.auto],
+    outPunch:['Punches outside the assigned place','Punch-in or punch-out made away from the assigned office or factory.',A.L.outPunch,x=>io(x)+(x.n>1?' · both punches':'')],
+    fix:['Punch fixes asked',`${A.fixes.length} request${A.fixes.length===1?'':'s'}.`,A.fixes.slice().sort((a,b)=>a.date<b.date?-1:1).map(f=>Object.assign({d:f.date},f)),x=>'<b>'+erDay(x.d)+'</b> · '+(x.field==='in'?'punch-in':x.field==='out'?'punch-out':hx(x.field||''))+' '+hx(x.time||'')+' · <b style="color:'+(x.status==='approved'?'var(--green)':x.status==='rejected'?'var(--red)':'var(--amber)')+'">'+hx(x.status||'')+'</b>'+(x.reason?'<div class="why-sub">'+hx(x.reason)+'</div>':'')]
+  };
+  Object.keys(PER_WM).concat(['none']).forEach(m=>{ M['wm_'+m]=[m==='none'?'Kind of work not saved':PER_WM[m][1]+' days',`${A.modes[m].length} day${A.modes[m].length===1?'':'s'}.`,A.modes[m]]; });
+  const w=M[k]; if(!w) return;
+  document.getElementById('modalTitle').textContent=A.emp.name+' · '+w[0];
+  document.getElementById('modalBody').innerHTML='<div style="font-size:13px;line-height:1.5">'+w[1]+li(w[2],w[3])+'</div>'+(id&&w[2].length?WHY_TIP:'');
+  document.getElementById('detailModal').classList.add('open');
+}
+function erPrint(pfx){
+  const X=_er[pfx]; if(!X||!X.A){ alert('Pick an employee first.'); return; }
+  const A=X.A, body=erHtml(A,'print').replace(/<button type="button" class="er-k([^"]*)"[^>]*>/g,'<div class="er-k$1">').replace(/<\/button>/g,'</div>').replace(/onclick="[^"]*"/g,'');
+  const css=`<style>:root{--accent:#0E5A52;--accentBg:#e6f2ef;--border2:#c9d2ce;--text:#16302f}${ER_CSS}.er-k{font-size:17px}.er-tiles{grid-template-columns:repeat(6,1fr)}.er-cal-wrap{grid-template-columns:repeat(4,1fr)}.er-sec-h{break-after:avoid}.er-two .er-tiles{grid-template-columns:repeat(2,1fr)}.er-k{text-decoration:none}.er-tw,.er-chart,.er-mon{break-inside:avoid}</style>`;
+  printHtmlNow(printShell({title:'Employee report '+A.emp.name,heading:'Employee report · '+hx(A.emp.name),sub:hx(A.emp.id)+' · '+erDay(A.from||A.start)+' to '+erDay(A.end),body:css+body,who:printWho(),orient:'portrait'}));
+}
+const ER_CSS=`.er-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:10px}.er-h{font-weight:800;font-size:16px}.er-s{font-size:12.5px;color:var(--soft);margin-top:2px;max-width:720px;line-height:1.45}
+.er-bar{display:grid;grid-template-columns:minmax(220px,2fr) minmax(140px,1fr) minmax(140px,1fr);gap:10px}.er-f{display:flex;flex-direction:column;gap:4px;font-size:11px;font-weight:700;color:var(--soft);text-transform:uppercase;letter-spacing:.04em}
+.er-f select,.er-f input{height:42px!important;margin:0!important;padding:0 12px!important;border:1px solid var(--border2);border-radius:12px;background:#fff;font-weight:500;font-size:14px;font-family:inherit;color:inherit;text-transform:none;letter-spacing:0;width:100%;box-sizing:border-box}
+.er-quick{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 14px}.er-quick button{padding:6px 12px;border-radius:999px;border:1px solid var(--border2);background:var(--surface);font-weight:600;font-size:12.5px;font-family:inherit;cursor:pointer;color:inherit}.er-quick button:hover{border-color:var(--accent);color:var(--accent)}
+.er-who-card{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 16px;border:1px solid var(--border);border-radius:14px;background:var(--surface2,#f4f7f6);margin-bottom:12px}.er-name{font-weight:800;font-size:19px}.er-meta{font-size:12.5px;color:var(--soft);line-height:1.5}
+.er-ins{border-left:4px solid var(--accent);background:var(--accentBg);border-radius:10px;padding:10px 14px;margin-bottom:6px}.er-ins ul{margin:4px 0 0 18px;padding:0;font-size:13.5px;line-height:1.6}
+.er-sec-h{font-weight:800;font-size:14px;margin:18px 0 8px}.er-soft{color:var(--soft)}
+.er-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.er-t3{grid-template-columns:repeat(3,minmax(0,1fr))}.er-t4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.er-tile{border:1px solid var(--border);border-radius:12px;padding:10px 12px;background:var(--surface,#fff);min-width:0}.er-tl{font-size:11.5px;color:var(--soft);margin-top:2px;line-height:1.3}
+.er-k{display:block;font-weight:800;font-size:20px;line-height:1.2;font-family:inherit;color:var(--text,#16302f);background:none;border:none;padding:0;text-align:left;cursor:pointer;text-decoration:underline dotted 1.5px;text-underline-offset:4px;text-decoration-color:var(--border2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+button.er-k:hover{color:var(--accent)}.er-k0{cursor:default;text-decoration:none;white-space:normal;font-size:17px}.er-k.g{color:var(--green)}.er-k.a{color:var(--amber)}.er-k.r{color:var(--red)}.er-inline{display:inline;font-size:12px}
+.er-two{display:grid;grid-template-columns:1fr 1fr;gap:16px}.er-tw{overflow-x:auto;border:1px solid var(--border);border-radius:12px}.er-t{margin:0}.er-t th,.er-t td{white-space:nowrap}
+.er-chart{border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin-top:12px;background:var(--surface,#fff)}
+.er-cal-wrap{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:12px}.er-mon{border:1px solid var(--border);border-radius:12px;padding:8px 10px;background:var(--surface,#fff)}.er-mon-h{font-weight:700;font-size:12.5px;margin-bottom:4px}
+.er-wk,.er-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}.er-wk span{font-size:9.5px;color:var(--soft);text-align:center}
+.er-c{display:flex;align-items:center;justify-content:center;height:24px;border-radius:5px;font-weight:600;font-size:10.5px;font-family:inherit;border:none;padding:0;color:#16302f}button.er-c{cursor:pointer}button.er-c:hover{outline:2px solid var(--accent);outline-offset:1px}
+.er-c0{background:transparent;color:#b5bcb9}.er-ok{background:#CFE9D8}.er-late{background:#F6DDA6}.er-half{background:#FBE7C6;box-shadow:inset 0 -3px 0 #B45309}.er-leave{background:#E6DAF5}.er-absent{background:#F3C6C0;color:#7d1f16}.er-off{background:#E6EAE8;color:#7a8582}.er-offw{background:#B9DED6;box-shadow:inset 0 0 0 2px #0E5A52}
+.er-leg{display:flex;flex-wrap:wrap;gap:10px;font-size:11px;color:var(--soft);margin-top:8px;align-items:center}.er-leg span{display:inline-flex;align-items:center;gap:4px}.er-leg i{width:14px;height:14px;display:inline-block}
+@media(max-width:760px){.er-bar{grid-template-columns:1fr 1fr}.er-who{grid-column:1/-1}.er-tiles,.er-t4{grid-template-columns:repeat(2,minmax(0,1fr))}.er-two{grid-template-columns:1fr}.er-top{flex-direction:column}}`;
+(function(){ try{ const st=document.createElement('style'); st.id='erCss'; st.textContent=ER_CSS; document.head.appendChild(st); }catch(e){} })();
+
 /* ── Reports tab ── */
 function initReports(){
   const rm=document.getElementById('rptMonth'); if(rm&&!rm.value) rm.value=todayStr().slice(0,7);
@@ -9456,10 +9725,10 @@ document.addEventListener('keydown',e=>{
 init();
 </script>
 <script src="firebase-config.js"></script>
-<script>window.AMK_PAGE_VERSION='2026-12-28.5';</script>
-<script src="notify.js?v=2026-12-28.5"></script>
-<script src="appstore.js?v=2026-12-28.5"></script>
-<script src="policy-lib.js?v=2026-12-28.5"></script>
+<script>window.AMK_PAGE_VERSION='2026-12-28.6';</script>
+<script src="notify.js?v=2026-12-28.6"></script>
+<script src="appstore.js?v=2026-12-28.6"></script>
+<script src="policy-lib.js?v=2026-12-28.6"></script>
 <script>
 /* ══════════════════════════════════════════════════════════════
    POLICIES — legal pages and HR rules.
