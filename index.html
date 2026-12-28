@@ -704,6 +704,7 @@ body[data-screen="loginScreen"],body[data-screen="setupScreen"]{background:linea
 .tl-row small{color:var(--soft);text-align:right}
 .per-bar select,.per-bar input{width:auto;padding:7px 9px;border:1px solid var(--border2);border-radius:var(--rs);font-size:13px;font-family:inherit;background:var(--surface)}
 .per-bar>button.sq{width:34px;padding:7px 0;background:var(--surface);border:1px solid var(--border2);border-radius:var(--rs);cursor:pointer;font-size:16px;line-height:1;color:var(--ink,#16302F)}
+.m-pickbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--accentBg);border:1px solid var(--border);border-radius:var(--rs);padding:8px 10px;margin:0 0 10px}.m-pickbar .btn-sm{padding:6px 11px;border:1px solid var(--border2);background:var(--surface);border-radius:var(--rs);font:600 12.5px/1.2 inherit;font-family:inherit;cursor:pointer;color:inherit}.m-pickbar .btn-sm:hover{border-color:var(--accent)}.m-pk-n{font-weight:700;font-size:13px;margin-right:4px}.m-pk-x{color:var(--soft)!important}tr.m-picked td{background:var(--accentBg)}#monthTable input[type=checkbox]{width:17px;height:17px;cursor:pointer;accent-color:var(--accent);margin:0}
 </style>
 <style id="wmCss">
 /* Work Mode: one clean block (Work ON → mode → purpose / task → run, pause, stop → Work OFF). Glass look comes from the app's own surface tokens. */
@@ -2242,8 +2243,9 @@ body.rec-on{padding-top:calc(40px + env(safe-area-inset-top,0px))}
       </div>
     </div>
     <div id="mFlt"></div>
+    <div id="mPickBar" class="m-pickbar" style="display:none"></div>
     <div class="tbl-sticky"><table class="tbl" id="monthTable" style="display:none">
-      <thead><tr><th>Employee</th><th>ID</th><th>Working Days</th><th>Present</th><th>Absent</th><th>On leave</th><th>Missed Punch-out</th><th>Meetings</th><th>Attendance%</th><th>Avg Hrs/Day</th></tr></thead>
+      <thead><tr><th style="width:34px"><input type="checkbox" id="mPickAll" title="Tick everyone shown" onchange="mPickAll(this.checked)"></th><th>Employee</th><th>ID</th><th>Working Days</th><th>Present</th><th>Absent</th><th>On leave</th><th>Missed Punch-out</th><th>Meetings</th><th>Attendance%</th><th>Avg Hrs/Day</th></tr></thead>
       <tbody id="monthBody"></tbody>
     </table></div>
     <div class="empty" id="monthEmpty"><div class="eicon">📊</div>Select month &amp; year, then click Generate.</div>
@@ -6828,16 +6830,16 @@ async function generateReport(){
     const roll=emps.filter(e=>!(String(e.status||'')==='resigned'&&(!isD(D10(e.lastWorkingDay))||D10(e.lastWorkingDay)<mStr+'-01')));   // someone who resigned before this month is not in it
     const stats=roll.map(emp=>{
       let present=0,missed=0,complete=0,totalMins=0,totalMeet=0,leave=0;
-      const L={present:[],absent:[],leave:[],missed:[],meet:[],hrs:[]};   // the dates behind each number, for the tap-to-see lists
+      const L={present:[],absent:[],leave:[],missed:[],meet:[],hrs:[],days:[]};   // the dates behind each number, for the tap-to-see lists
       const jd=D10(emp.joined), lw=String(emp.status||'')==='resigned'?D10(emp.lastWorkingDay):'';
       const myDays=counted.filter(ds=>(!isD(jd)||ds>=jd)&&(!isD(lw)||ds<=lw)), wDays=myDays.length;   // no one is absent before joining or after leaving
       myDays.forEach(ds=>{
         const rec=byKey[String(emp.id).toUpperCase()+'|'+ds];
-        if(!rec||!rec.punchIn){ if(leaveOn(emp.id,ds)){ leave++; L.leave.push({d:ds}); } else L.absent.push({d:ds}); return; }
+        if(!rec||!rec.punchIn){ if(leaveOn(emp.id,ds)){ leave++; L.leave.push({d:ds}); L.days.push({d:ds,s:'L'}); } else { L.absent.push({d:ds}); L.days.push({d:ds,s:'A'}); } return; }
         present++; const mt=(rec.meetings||[]).filter(x=>x.kind!=='personal').length; totalMeet+=mt; if(mt) L.meet.push({d:ds,n:mt});
-        L.present.push({d:ds,i:rec.punchIn,o:rec.punchOut||''});
-        if(rec.punchOut){complete++; const m=officeMins(rec); totalMins+=m; L.hrs.push({d:ds,m});}
-        else if(ds<today){ missed++; L.missed.push({d:ds,i:rec.punchIn}); }
+        const pi=rec.punchIn.time||'', po=rec.punchOut&&rec.punchOut.time||''; L.present.push({d:ds,i:pi,o:po});
+        if(rec.punchOut){complete++; const m=officeMins(rec); totalMins+=m; L.hrs.push({d:ds,m}); L.days.push({d:ds,s:'P',i:pi,o:po,m});}
+        else { if(ds<today){ missed++; L.missed.push({d:ds,i:pi}); } L.days.push({d:ds,s:'P',i:pi,o:'',m:0}); }
       });
       // Average only over days with both punches, so a forgotten punch-out doesn't count as a 0-hour day
       return{name:emp.name,id:emp.id,dept:emp.department||'',cat:String(emp.category||''),L,wd:wDays,present,leave,absent:Math.max(0,wDays-present-leave),missed,pct:wDays-leave>0?Math.round(present/(wDays-leave)*100):0,avgH:complete>0?(totalMins/60/complete).toFixed(1):'0',totalMeet};
@@ -6865,7 +6867,7 @@ function mFilterBar(){
     <input id="mfQ" type="search" placeholder="🔍 Search name or ID" value="${hx(q)}" oninput="mRender()">
     <select id="mfDept" onchange="mRender()">${o('','All departments',dp)}${depts.map(d=>o(d,d,dp)).join('')}</select>
     <select id="mfCat" onchange="mRender()">${o('','All staff types',ct)}${o('office','🏢 Office / Factory',ct)}${o('field','🚗 Field',ct)}${o('wfh','🏠 Work From Home',ct)}</select>
-    <select id="mfShow" onchange="mRender()">${o('','Everyone',sh)}${o('low','Attendance below 75%',sh)}${o('good','Attendance 90% or more',sh)}${o('absent','Has absent days',sh)}${o('missed','Missed punch-out',sh)}${o('leave','Has leave',sh)}${o('zero','Not present at all',sh)}</select>
+    <select id="mfShow" onchange="mRender()">${o('','Everyone',sh)}${o('picked','Only the people I ticked',sh)}${o('low','Attendance below 75%',sh)}${o('good','Attendance 90% or more',sh)}${o('absent','Has absent days',sh)}${o('missed','Missed punch-out',sh)}${o('leave','Has leave',sh)}${o('zero','Not present at all',sh)}</select>
     <select id="mfSort" onchange="mRender()">${o('pct','Attendance: high to low',so)}${o('pctl','Attendance: low to high',so)}${o('hrs','Avg hours: high to low',so)}${o('name','Name A to Z',so)}</select>
     <span id="mfCount" class="sal-flt-n"></span></div>`;
 }
@@ -6878,7 +6880,7 @@ function mRender(){
     if(dp&&e.dept!==dp) return false;
     if(ct&&(ct==='office'?(e.cat==='field'||e.cat==='wfh'):e.cat!==ct)) return false;
     if(sh==='low'&&!(e.pct<75)) return false; if(sh==='good'&&!(e.pct>=90)) return false; if(sh==='absent'&&!e.absent) return false;
-    if(sh==='missed'&&!e.missed) return false; if(sh==='leave'&&!e.leave) return false; if(sh==='zero'&&e.present) return false;
+    if(sh==='picked'&&!_mPick.has(e.id)) return false; if(sh==='missed'&&!e.missed) return false; if(sh==='leave'&&!e.leave) return false; if(sh==='zero'&&e.present) return false;
     return true;
   };
   const cmp={pct:(a,b)=>b.e.pct-a.e.pct||b.e.present-a.e.present,pctl:(a,b)=>a.e.pct-b.e.pct||a.e.present-b.e.present,hrs:(a,b)=>parseFloat(b.e.avgH)-parseFloat(a.e.avgH),name:()=>0}[so]||(()=>0);
@@ -6887,9 +6889,50 @@ function mRender(){
   const tap=(i,k,v,st)=>v?`<span class="sal-tap" role="button" tabindex="0" onclick="mWhy(${i},'${k}')" onkeydown="if(event.key==='Enter')mWhy(${i},'${k}')"${st?` style="${st}"`:''}>${v}</span>`:`<span${st?` style="${st}"`:''}>${v}</span>`;
   body.innerHTML=view.length?view.map(({e,i})=>{
     const col=e.pct>=90?'var(--green)':e.pct>=75?'var(--amber)':'var(--red)';
-    return`<tr><td style="font-weight:600">${hx(e.name)}<div class="sal-cat">${salCat(e.cat)}</div></td><td style="color:var(--soft)">${hx(e.id)}${e.dept?'<div style="font-size:11px">'+hx(e.dept)+'</div>':''}</td><td>${e.wd}</td><td>${tap(i,'present',e.present,'color:var(--green)')}</td><td>${tap(i,'absent',e.absent,'color:var(--red)')}</td><td>${tap(i,'leave',e.leave||0,'color:var(--purple)')}</td><td>${tap(i,'missed',e.missed,e.missed?'color:var(--amber);font-weight:700':'')}</td><td>${tap(i,'meet',e.totalMeet,'')}</td><td style="font-weight:700;color:${col}">${e.pct}%</td><td>${tap(i,'hrs',e.avgH+'h','')}</td></tr>`;
-  }).join(''):'<tr><td colspan="10"><div class="empty" style="padding:14px">Nobody matches these filters.</div></td></tr>';
+    return`<tr${_mPick.has(e.id)?' class="m-picked"':''}><td><input type="checkbox" aria-label="Pick ${hx(e.name)}" ${_mPick.has(e.id)?'checked':''} onchange="mPick('${hx(e.id)}',this.checked)"></td><td style="font-weight:600">${hx(e.name)}<div class="sal-cat">${salCat(e.cat)}</div></td><td style="color:var(--soft)">${hx(e.id)}${e.dept?'<div style="font-size:11px">'+hx(e.dept)+'</div>':''}</td><td>${e.wd}</td><td>${tap(i,'present',e.present,'color:var(--green)')}</td><td>${tap(i,'absent',e.absent,'color:var(--red)')}</td><td>${tap(i,'leave',e.leave||0,'color:var(--purple)')}</td><td>${tap(i,'missed',e.missed,e.missed?'color:var(--amber);font-weight:700':'')}</td><td>${tap(i,'meet',e.totalMeet,'')}</td><td style="font-weight:700;color:${col}">${e.pct}%</td><td>${tap(i,'hrs',e.avgH+'h','')}</td></tr>`;
+  }).join(''):'<tr><td colspan="11"><div class="empty" style="padding:14px">Nobody matches these filters.</div></td></tr>';
+  window._mView=view.map(x=>x.e.id); mPickBar();
 }
+/* Pick people: tick names in the monthly report to download or print a report for only them */
+const _mPick=new Set();
+function mPick(id,on){ on?_mPick.add(id):_mPick.delete(id); mRender(); }
+function mPickAll(on){ (window._mView||[]).forEach(id=>on?_mPick.add(id):_mPick.delete(id)); mRender(); }
+function mPicked(){ const r=window._lastReport; return r?r.stats.filter(e=>_mPick.has(e.id)):[]; }
+function mPickBar(){
+  const bar=document.getElementById('mPickBar'), all=document.getElementById('mPickAll'); if(!bar) return;
+  const n=mPicked().length, v=window._mView||[];
+  if(all){ const k=v.filter(id=>_mPick.has(id)).length; all.checked=v.length>0&&k===v.length; all.indeterminate=k>0&&k<v.length; }
+  if(!n){ bar.style.display='none'; bar.innerHTML=''; return; }
+  bar.style.display='flex';
+  bar.innerHTML=`<span class="m-pk-n">✓ ${n} ${n===1?'person':'people'} ticked</span>
+    <button class="btn-sm" onclick="document.getElementById('mfShow').value='picked';mRender()">Show only them</button>
+    <button class="btn-sm" onclick="mPickPrint()">🖨 Report / PDF</button>
+    <button class="btn-sm" onclick="mPickCSV()">⬇ CSV</button>
+    <button class="btn-sm m-pk-x" onclick="mPickClear()">Clear</button>`;
+}
+function mPickClear(){ _mPick.clear(); const s=document.getElementById('mfShow'); if(s&&s.value==='picked') s.value=''; mRender(); }
+function mPickCSV(){
+  const r=window._lastReport, P=mPicked(); if(!r||!P.length){ alert('Tick at least one person first.'); return; }
+  const mName=new Date(r.year,r.month-1,1).toLocaleString('en-IN',{month:'long',year:'numeric'}), q=csvCell;
+  const hdr=['Name','ID','Date','Status','In','Out','Office hours'], st={P:'Present',L:'On leave',A:'Absent'}, rows=[];
+  P.forEach(e=>{
+    e.L.days.forEach(x=>rows.push([e.name,e.id,x.d,st[x.s]+(x.s==='P'&&!x.o&&x.d<r.today?' (no punch-out)':''),x.i?fmt12m(x.i):'',x.o?fmt12m(x.o):'',x.m?(x.m/60).toFixed(1):''].map(q).join(',')));
+    rows.push([e.name+' - total',e.id,'',e.present+' present, '+e.absent+' absent, '+(e.leave||0)+' leave, '+e.pct+'%','','',e.avgH+' avg'].map(q).join(','));
+  });
+  saveTextFile('monthly-picked-'+r.year+'-'+String(r.month).padStart(2,'0')+'.csv',[q('Month: '+mName+(r.inProgress?' (up to '+r.today+')':'')+' - '+P.length+' people'),hdr.join(','),...rows].join('\n'));
+}
+function mPickHtml(){
+  const r=window._lastReport, P=mPicked();
+  const mName=new Date(r.year,r.month-1,1).toLocaleString('en-IN',{month:'long',year:'numeric'});
+  const day=d=>new Date(d+'T12:00:00').toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'});
+  const st={P:'Present',L:'On leave',A:'Absent'}, cl={P:'',L:'color:var(--amber)',A:'color:var(--red)'}, c='style="text-align:center"';
+  const sum=`<table><thead><tr><th style="text-align:left">Employee</th><th>Working days</th><th>Present</th><th>Absent</th><th>On leave</th><th>Missed punch-out</th><th>Attendance</th><th>Avg hours a day</th></tr></thead><tbody>${P.map(e=>`<tr><td><b>${hx(e.name)}</b> <span style="color:var(--soft)">${hx(e.id)}${e.dept?' · '+hx(e.dept):''}</span></td><td ${c}>${e.wd}</td><td ${c}>${e.present}</td><td ${c}>${e.absent}</td><td ${c}>${e.leave||0}</td><td ${c}>${e.missed}</td><td ${c}><b>${e.pct}%</b></td><td ${c}>${e.avgH}</td></tr>`).join('')}</tbody></table>`;
+  const each=P.map(e=>`<div style="break-before:page;page-break-before:always"><h3 style="margin:0 0 2px;font-size:15px">${hx(e.name)} <span style="font-weight:400;color:var(--soft)">· ${hx(e.id)}${e.dept?' · '+hx(e.dept):''}</span></h3>
+    <div style="color:var(--soft);margin-bottom:8px">${e.present} present · ${e.absent} absent · ${e.leave||0} on leave · ${e.pct}% attendance · ${e.avgH} average hours a day</div>
+    <table><thead><tr><th style="text-align:left">Date</th><th style="text-align:left">Status</th><th>In</th><th>Out</th><th>Office hours</th></tr></thead><tbody>${e.L.days.map(x=>`<tr><td>${day(x.d)}</td><td style="${cl[x.s]}">${st[x.s]}</td><td ${c}>${x.i?fmt12m(x.i):'—'}</td><td ${c}>${x.o?fmt12m(x.o):(x.s==='P'&&x.d<r.today?'<span style="color:var(--amber)">no punch-out</span>':'—')}</td><td ${c}>${x.m?(x.m/60).toFixed(1):'—'}</td></tr>`).join('')||'<tr><td colspan="5">No working days in this month.</td></tr>'}</tbody></table></div>`).join('');
+  return printShell({title:'Amitek attendance '+mName+' - '+P.length+' people',heading:'Monthly Attendance · '+mName,sub:P.length+' selected '+(P.length===1?'person':'people')+(r.inProgress?'<br>Counted up to '+r.today:''),body:sum+each,who:printWho(),orient:'portrait'});
+}
+function mPickPrint(){ const r=window._lastReport; if(!r||!mPicked().length){ alert('Tick at least one person first.'); return; } printHtmlNow(mPickHtml()); }
 function mWhy(i,k){
   const r=window._lastReport, e=r&&r.stats[i]; if(!e) return;
   const day=d=>new Date(d+'T12:00:00').toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'});
@@ -9372,10 +9415,10 @@ document.addEventListener('keydown',e=>{
 init();
 </script>
 <script src="firebase-config.js"></script>
-<script>window.AMK_PAGE_VERSION='2026-12-27.2';</script>
-<script src="notify.js?v=2026-12-27.2"></script>
-<script src="appstore.js?v=2026-12-27.2"></script>
-<script src="policy-lib.js?v=2026-12-27.2"></script>
+<script>window.AMK_PAGE_VERSION='2026-12-28.1';</script>
+<script src="notify.js?v=2026-12-28.1"></script>
+<script src="appstore.js?v=2026-12-28.1"></script>
+<script src="policy-lib.js?v=2026-12-28.1"></script>
 <script>
 /* ══════════════════════════════════════════════════════════════
    POLICIES — legal pages and HR rules.
