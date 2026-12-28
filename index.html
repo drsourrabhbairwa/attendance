@@ -705,6 +705,7 @@ body[data-screen="loginScreen"],body[data-screen="setupScreen"]{background:linea
 .per-bar select,.per-bar input{width:auto;padding:7px 9px;border:1px solid var(--border2);border-radius:var(--rs);font-size:13px;font-family:inherit;background:var(--surface)}
 .per-bar>button.sq{width:34px;padding:7px 0;background:var(--surface);border:1px solid var(--border2);border-radius:var(--rs);cursor:pointer;font-size:16px;line-height:1;color:var(--ink,#16302F)}
 .m-pickbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--accentBg);border:1px solid var(--border);border-radius:var(--rs);padding:8px 10px;margin:0 0 10px}.m-pickbar .btn-sm{padding:6px 11px;border:1px solid var(--border2);background:var(--surface);border-radius:var(--rs);font:600 12.5px/1.2 inherit;font-family:inherit;cursor:pointer;color:inherit}.m-pickbar .btn-sm:hover{border-color:var(--accent)}.m-pk-n{font-weight:700;font-size:13px;margin-right:4px}.m-pk-x{color:var(--soft)!important}tr.m-picked td{background:var(--accentBg)}#monthTable input[type=checkbox]{width:17px;height:17px;cursor:pointer;accent-color:var(--accent);margin:0}
+tr.per-on td{background:var(--accentBg)}.per-tk{width:17px;height:17px;cursor:pointer;accent-color:var(--accent);margin:0}.per-month th,.per-month td{padding:5px 3px;font-size:11px}.per-month td:first-child,.per-month th:first-child{padding-left:8px}
 </style>
 <style id="wmCss">
 /* Work Mode: one clean block (Work ON → mode → purpose / task → run, pause, stop → Work OFF). Glass look comes from the app's own surface tokens. */
@@ -8734,11 +8735,11 @@ function periodInit(pfx){
   const box=document.getElementById('perBox_'+pfx); if(!box||box.dataset.ready) return;
   box.dataset.ready='1';
   const bs='padding:7px 13px;border:none;border-radius:var(--rs);cursor:pointer;font-weight:700;font-size:13px;font-family:inherit;color:#fff';
-  box.innerHTML=`<div style="font-weight:700;font-size:15px">📄 Daily &amp; weekly attendance sheet</div>
-    <div style="font-size:12px;color:var(--soft);margin:2px 0 10px">${pfx==='sup'?'Your team':'The staff you manage'}: who was in, late, absent or on leave. Download it as CSV or PDF.</div>
+  box.innerHTML=`<div style="font-weight:700;font-size:15px">📄 Daily, weekly &amp; monthly attendance sheet</div>
+    <div style="font-size:12px;color:var(--soft);margin:2px 0 10px">${pfx==='sup'?'Your team':'The staff you manage'}: who was in, late, absent or on leave. Tick people to see or download only them. Download it as CSV or PDF.</div>
     <div class="per-bar">
       <input type="hidden" id="perMode_${pfx}" value="day">
-      <div class="per-seg" role="group" aria-label="Day or week"><button type="button" class="on" data-m="day" onclick="perMode('${esc(pfx)}','day',this)">Day</button><button type="button" data-m="week" onclick="perMode('${esc(pfx)}','week',this)">Week</button></div>
+      <div class="per-seg" role="group" aria-label="Day, week or month"><button type="button" class="on" data-m="day" onclick="perMode('${esc(pfx)}','day',this)">Day</button><button type="button" data-m="week" onclick="perMode('${esc(pfx)}','week',this)">Week</button><button type="button" data-m="month" onclick="perMode('${esc(pfx)}','month',this)">Month</button></div>
       <div class="per-step"><button type="button" onclick="perShift('${esc(pfx)}',-1)" aria-label="Earlier">‹</button><input type="date" id="perDate_${pfx}" onchange="perRun('${esc(pfx)}')" aria-label="Date"><button type="button" onclick="perShift('${esc(pfx)}',1)" aria-label="Later">›</button></div>
       <button type="button" class="per-today" onclick="document.getElementById('perDate_${esc(pfx)}').value=todayStr();perRun('${esc(pfx)}')">Today</button>
       <span class="per-gap"></span>
@@ -8764,11 +8765,14 @@ function perOnRoll(r,start,end){
 function perRange(pfx){
   const mode=document.getElementById('perMode_'+pfx).value, d=document.getElementById('perDate_'+pfx).value||todayStr();
   if(mode==='day') return {mode,start:d,end:d};
+  if(mode==='month'){ const st=d.slice(0,8)+'01', y=+d.slice(0,4), m=+d.slice(5,7), last=new Date(y,m,0).getDate(); return {mode,start:st,end:d.slice(0,8)+String(last).padStart(2,'0')}; }
   const mon=isoAdd(d,-((new Date(d+'T12:00:00').getDay()+6)%7)); return {mode,start:mon,end:isoAdd(mon,6)};
 }
 function perShift(pfx,dir){
-  const el=document.getElementById('perDate_'+pfx), w=document.getElementById('perMode_'+pfx).value==='week';
-  el.value=isoAdd(el.value||todayStr(),dir*(w?7:1)); perRun(pfx);
+  const el=document.getElementById('perDate_'+pfx), md=document.getElementById('perMode_'+pfx).value, cur=el.value||todayStr();
+  if(md==='month'){ const y=+cur.slice(0,4), m=+cur.slice(5,7)-1+dir, dt=new Date(y,m,1); el.value=dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-01'; }
+  else el.value=isoAdd(cur,dir*(md==='week'?7:1));
+  perRun(pfx);
 }
 async function perRun(pfx){
   const out=document.getElementById('perOut_'+pfx); if(!out) return;
@@ -8786,6 +8790,21 @@ async function perRun(pfx){
     perDraw(pfx);
   }catch(e){ out.innerHTML='<div class="msg msg-error show">⚠️ '+hx(e.message)+'</div>'; }
 }
+/* Ticked people in the attendance sheet: kept while you switch day, week and month, so the same people can be checked over any period */
+const _perSelS={};
+function perSel(pfx){ return _perSelS[pfx]||(_perSelS[pfx]=new Set()); }
+function perTick(pfx,id,on){ const S=perSel(pfx); on?S.add(id):S.delete(id); if(!S.size&&_per[pfx]) _per[pfx].f.only=false; perDraw(pfx); }
+function perTickAll(pfx,on){ const S=perSel(pfx); (window['_perView_'+pfx]||[]).forEach(id=>on?S.add(id):S.delete(id)); if(!S.size&&_per[pfx]) _per[pfx].f.only=false; perDraw(pfx); }
+function perTickClear(pfx){ perSel(pfx).clear(); if(_per[pfx]) _per[pfx].f.only=false; perDraw(pfx); }
+function perOnly(pfx){ const p=_per[pfx]; if(!p) return; p.f.only=!p.f.only; perDraw(pfx); }
+function perPickedData(pfx){ const p=_per[pfx], S=perSel(pfx); return S.size?Object.assign({},p.d,{rows:p.d.rows.filter(r=>S.has(String(r.id)))}):p.d; }
+function perTickBar(pfx,f){
+  const p=_per[pfx], S=perSel(pfx), n=p?p.d.rows.filter(r=>S.has(String(r.id))).length:0; if(!n) return '';
+  return `<div class="m-pickbar"><span class="m-pk-n">✓ ${n} ${n===1?'person':'people'} ticked</span>
+    <button type="button" class="btn-sm" onclick="perOnly('${esc(pfx)}')">${f.only?'Show everyone':'Show only them'}</button>
+    <span style="font-size:12px;color:var(--soft)">CSV and PDF will have only these people.</span>
+    <button type="button" class="btn-sm m-pk-x" onclick="perTickClear('${esc(pfx)}')">Clear</button></div>`;
+}
 function perF(pfx,k,v){ const p=_per[pfx]; if(!p) return; p.f[k]=(k==='pick'&&p.f.pick===v)?'':v; perDraw(pfx); }
 function perDraw(pfx){
   const p=_per[pfx], box=document.getElementById('perRes_'+pfx); if(!p||!box) return;
@@ -8793,6 +8812,7 @@ function perDraw(pfx){
 }
 function perTitle(mode,d){
   const f=(ds,o)=>new Date(ds+'T12:00:00').toLocaleDateString('en-IN',o);
+  if(mode==='month') return 'Monthly attendance · '+f(d.start,{month:'long',year:'numeric'});
   return mode==='day'?'Daily attendance · '+f(d.start,{weekday:'long',day:'numeric',month:'long',year:'numeric'}):'Weekly attendance · '+f(d.start,{day:'numeric',month:'short'})+' to '+f(d.end,{day:'numeric',month:'short',year:'numeric'});
 }
 function perHtml(mode,d,f,pfx){
@@ -8806,30 +8826,36 @@ function perHtml(mode,d,f,pfx){
     if(f.dept&&r.dept!==f.dept) return false;
     if(f.pick==='present'&&!r.present) return false; if(f.pick==='late'&&!r.late) return false;
     if(f.pick==='absent'&&!r.absent) return false; if(f.pick==='leave'&&!r.leave) return false;
+    if(pfx&&f.only&&perSel(pfx).size&&!perSel(pfx).has(String(r.id))) return false;
     return true;
   });
   all.forEach(r=>{ present+=r.present; late+=r.late; absent+=r.absent; leave+=r.leave; r.cells.forEach((c,i)=>{ if(days[i].off) return; if(c.st==='P'||c.st==='N'||c.st==='I'){ due++; got++; } else if(c.st==='A') due++; }); });   // a day counts once it is decided: leave, holidays and "not in yet" do not
   const pct=due?Math.round(100*got/due):null;
   const stat=(n,l,c,k)=>pfx&&k!==undefined?`<button type="button" class="stat stat-pick${(f.pick||'')===k?' on':''}" onclick="perF('${esc(pfx)}','pick','${k}')" aria-pressed="${(f.pick||'')===k}"><div class="n ${c}">${n}</div><div class="l">${l}</div></button>`:`<div class="stat"><div class="n ${c}">${n}</div><div class="l">${l}</div></div>`;
-  const head=`<div class="stats-grid per-stats">${mode==='day'?stat(present,'Present','c-green','present'):stat(pct===null?'—':pct+'%','Attendance ('+work+' working days)','c-green','present')}${stat(late,'Late arrivals','c-orange','late')}${stat(absent,mode==='day'?'Absent':'Absent days','c-red','absent')}${stat(leave,mode==='day'?'On leave':'Leave days','c-purple','leave')}</div>`+(pfx?`<div class="per-n">${rows.length===all.length?all.length+' people':'Showing '+rows.length+' of '+all.length}</div>`:'')+(rows.length?'':'<div class="empty" style="padding:14px 0">Nobody matches. Tap the selected box again to see everyone.</div>');
+  const head=`<div class="stats-grid per-stats">${mode==='day'?stat(present,'Present','c-green','present'):stat(pct===null?'—':pct+'%','Attendance ('+work+' working days)','c-green','present')}${stat(late,'Late arrivals','c-orange','late')}${stat(absent,mode==='day'?'Absent':'Absent days','c-red','absent')}${stat(leave,mode==='day'?'On leave':'Leave days','c-purple','leave')}</div>`+(pfx?perTickBar(pfx,f)+`<div class="per-n">${rows.length===all.length?all.length+' people':'Showing '+rows.length+' of '+all.length}</div>`:'')+(rows.length?'':'<div class="empty" style="padding:14px 0">Nobody matches. Tap the selected box again to see everyone.</div>');
+  const S=pfx?perSel(pfx):null, tick=r=>S?`<input type="checkbox" class="per-tk" aria-label="Tick ${hx(r.name)}" ${S.has(String(r.id))?'checked':''} onchange="perTick('${esc(pfx)}','${esc(String(r.id))}',this.checked)">`:'';
+  const thT=S?`<th style="width:30px"><input type="checkbox" class="per-tk" title="Tick everyone shown" aria-label="Tick everyone shown" ${rows.length&&rows.every(r=>S.has(String(r.id)))?'checked':''} onchange="perTickAll('${esc(pfx)}',this.checked)"></th>`:'';
+  const tdT=r=>S?`<td>${tick(r)}</td>`:'', trC=r=>S&&S.has(String(r.id))?' class="per-on"':'';
+  if(S) window['_perView_'+pfx]=rows.map(r=>String(r.id));
   const who=r=>`<b>${hx(r.name)}</b><div style="color:var(--soft);font-size:11px">${hx(r.id)}${r.dept?' · '+hx(r.dept):''}</div>`;
   const legend='<div style="font-size:10.5px;color:var(--soft);margin-top:8px;line-height:1.7">'+['P','N','I','W','A','L','O','H','S'].map(k=>perChip(k)+' '+PER_ST[k][0]).join(' &nbsp; ')+' &nbsp; ⏰ late · 📍 punched outside the assigned place · ⏱ approved overtime. Late = after the office start + grace (the department\'s own hours if it has them).</div>';
   if(mode==='day'){
     const off=days[0]&&days[0].off;
     return head+(off?`<div style="font-size:12px;color:var(--soft);margin-bottom:8px">${hx(off)} — no attendance is needed today.</div>`:'')+
-      `<div class="tbl-sticky"><table class="tbl"><thead><tr><th>Employee</th><th>Status</th><th>In</th><th>Out</th><th>Hours</th><th>Notes</th></tr></thead><tbody>${rows.map(r=>{
+      `<div class="tbl-sticky"><table class="tbl"><thead><tr>${thT}<th>Employee</th><th>Status</th><th>In</th><th>Out</th><th>Hours</th><th>Notes</th></tr></thead><tbody>${rows.map(r=>{
         const c=r.cells[0]||{st:''}, notes=[];
         if(c.late) notes.push('⏰ Late'); if(c.meet) notes.push(c.meet+' meeting'+(c.meet>1?'s':'')); if(c.out) notes.push('📍 Outside place'); if(c.away) notes.push('📍 Away '+fmtMins(c.away)); if(c.ot) notes.push('⏱ OT '+fmtMins(c.ot)); if(c.st==='N') notes.push('No punch-out');
-        return `<tr><td>${who(r)}</td><td>${perChip(c.st,PER_ST[c.st]?PER_ST[c.st][0]:'',c.st==='H'||c.st==='S'?off:'')}</td><td>${c.i?hx(perShort(c.i)):'—'}</td><td>${c.o?hx(perShort(c.o))+(c.auto?autoPill({poutAuto:c.auto}):''):'—'}</td><td>${c.o&&c.m?fmtMins(c.m):'—'}</td><td style="font-size:11px">${notes.join(' · ')||'—'}</td></tr>`;
+        return `<tr${trC(r)}>${tdT(r)}<td>${who(r)}</td><td>${perChip(c.st,PER_ST[c.st]?PER_ST[c.st][0]:'',c.st==='H'||c.st==='S'?off:'')}</td><td>${c.i?hx(perShort(c.i)):'—'}</td><td>${c.o?hx(perShort(c.o))+(c.auto?autoPill({poutAuto:c.auto}):''):'—'}</td><td>${c.o&&c.m?fmtMins(c.m):'—'}</td><td style="font-size:11px">${notes.join(' · ')||'—'}</td></tr>`;
       }).join('')}</tbody></table></div>`+legend;
   }
   const dh=days.map(x=>{ const f=new Date(x.date+'T12:00:00'); return `<th style="text-align:center">${f.toLocaleDateString('en-IN',{weekday:'short'})}<br>${f.getDate()}</th>`; }).join('');
   const cellHtml=(c,day)=>{
+    if(mode==='month'&&(c.st==='P'||c.st==='N'||c.st==='I')) return perChip(c.st,c.st,(PER_ST[c.st][0])+(c.i?' · in '+perShort(c.i):'')+(c.o?' · out '+perShort(c.o):'')+(c.late?' · late':''))+(c.late?'<div style="font-size:9px">⏰</div>':'');
     if(c.st==='P'||c.st==='N'||c.st==='I') return perChip(c.st)+(c.late?' <span title="Late">⏰</span>':'')+(c.out?' <span title="Outside the place">📍</span>':'')+(c.ot?' <span title="Approved overtime">⏱</span>':'')+`<div style="font-size:9.5px;color:#5b6664;white-space:nowrap">${hx(perShort(c.i))}${c.o?'–'+hx(perShort(c.o)):''}</div>`;
     return perChip(c.st,c.st,c.st==='H'||c.st==='S'?day.off:'');
   };
-  return head+`<div class="tbl-sticky"><table class="tbl"><thead><tr><th>Employee</th>${dh}<th>Present</th><th>Late</th><th>Absent</th><th>Leave</th><th>Avg hrs</th><th>OT</th></tr></thead><tbody>${rows.map(r=>
-    `<tr><td>${who(r)}</td>${r.cells.map((c,i)=>`<td style="text-align:center">${cellHtml(c,days[i])}</td>`).join('')}<td>${r.present}${r.noOut?` <span style="color:var(--red);font-size:10px">(${r.noOut} no out)</span>`:''}</td><td>${r.late||0}</td><td>${r.absent||0}</td><td>${r.leave||0}</td><td>${r.full?fmtMins(r.mins/r.full):'—'}</td><td>${r.otMins?fmtMins(r.otMins):'—'}</td></tr>`).join('')}</tbody></table></div>`+legend;
+  return head+`<div class="tbl-sticky"><table class="tbl${mode==='month'?' per-month':''}"><thead><tr>${thT}<th>Employee</th>${dh}<th>Present</th><th>Late</th><th>Absent</th><th>Leave</th><th>Avg hrs</th><th>OT</th></tr></thead><tbody>${rows.map(r=>
+    `<tr${trC(r)}>${tdT(r)}<td>${who(r)}</td>${r.cells.map((c,i)=>`<td style="text-align:center">${cellHtml(c,days[i])}</td>`).join('')}<td>${r.present}${r.noOut?` <span style="color:var(--red);font-size:10px">(${r.noOut} no out)</span>`:''}</td><td>${r.late||0}</td><td>${r.absent||0}</td><td>${r.leave||0}</td><td>${r.full?fmtMins(r.mins/r.full):'—'}</td><td>${r.otMins?fmtMins(r.otMins):'—'}</td></tr>`).join('')}</tbody></table></div>`+legend;
 }
 function perCsvText(mode,d){
   const q=v=>{ let t=String(v===undefined||v===null?'':v); if(/^[=+\-@]/.test(t)) t="'"+t; return '"'+t.replace(/"/g,'""')+'"'; };
@@ -8851,13 +8877,15 @@ function perCsvText(mode,d){
 }
 function perCSV(pfx){
   const p=_per[pfx]; if(!p){ alert('Tap Show first.'); return; }
-  saveTextFile(p.mode==='day'?'attendance-day-'+p.d.start+'.csv':'attendance-week-'+p.d.start+'_to_'+p.d.end+'.csv',perCsvText(p.mode,p.d));
+  const d=perPickedData(pfx), tag=perSel(pfx).size?'-'+d.rows.length+'-people':'';
+  saveTextFile((p.mode==='day'?'attendance-day-'+p.d.start:p.mode==='month'?'attendance-month-'+p.d.start.slice(0,7):'attendance-week-'+p.d.start+'_to_'+p.d.end)+tag+'.csv',perCsvText(p.mode,d));
 }
 function perPrint(pfx){
   const p=_per[pfx]; if(!p){ alert('Tap Show first, then print.'); return; }
   const scope=pfx==='sup'&&typeof currentSupervisor!=='undefined'&&currentSupervisor?hx('Team of '+currentSupervisor.name):scopeLabel();
-  const body=perHtml(p.mode,p.d).replace(/onclick="[^"]*"/g,'');
-  printHtmlNow(printShell({title:perTitle(p.mode,p.d),heading:perTitle(p.mode,p.d),sub:scope+' · '+p.d.rows.length+' staff',body,who:printWho(),orient:p.mode==='week'?'landscape':'portrait'}));
+  const d=perPickedData(pfx), picked=perSel(pfx).size>0;
+  const body=perHtml(p.mode,d).replace(/onclick="[^"]*"/g,'')+(p.mode==='month'?'<style>.per-month th,.per-month td{padding:2px 2px!important;font-size:8.5px}.per-month span{min-width:14px!important;padding:0 2px!important;font-size:8.5px!important}</style>':'');
+  printHtmlNow(printShell({title:perTitle(p.mode,d),heading:perTitle(p.mode,d),sub:scope+' · '+d.rows.length+(picked?' selected':'')+' staff',body,who:printWho(),orient:p.mode==='day'?'portrait':'landscape'}));
 }
 
 /* ── Reports tab ── */
@@ -9415,10 +9443,10 @@ document.addEventListener('keydown',e=>{
 init();
 </script>
 <script src="firebase-config.js"></script>
-<script>window.AMK_PAGE_VERSION='2026-12-28.1';</script>
-<script src="notify.js?v=2026-12-28.1"></script>
-<script src="appstore.js?v=2026-12-28.1"></script>
-<script src="policy-lib.js?v=2026-12-28.1"></script>
+<script>window.AMK_PAGE_VERSION='2026-12-28.2';</script>
+<script src="notify.js?v=2026-12-28.2"></script>
+<script src="appstore.js?v=2026-12-28.2"></script>
+<script src="policy-lib.js?v=2026-12-28.2"></script>
 <script>
 /* ══════════════════════════════════════════════════════════════
    POLICIES — legal pages and HR rules.
