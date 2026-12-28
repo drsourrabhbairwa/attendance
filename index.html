@@ -706,6 +706,7 @@ body[data-screen="loginScreen"],body[data-screen="setupScreen"]{background:linea
 .per-bar>button.sq{width:34px;padding:7px 0;background:var(--surface);border:1px solid var(--border2);border-radius:var(--rs);cursor:pointer;font-size:16px;line-height:1;color:var(--ink,#16302F)}
 .m-pickbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--accentBg);border:1px solid var(--border);border-radius:var(--rs);padding:8px 10px;margin:0 0 10px}.m-pickbar .btn-sm{padding:6px 11px;border:1px solid var(--border2);background:var(--surface);border-radius:var(--rs);font:600 12.5px/1.2 inherit;font-family:inherit;cursor:pointer;color:inherit}.m-pickbar .btn-sm:hover{border-color:var(--accent)}.m-pk-n{font-weight:700;font-size:13px;margin-right:4px}.m-pk-x{color:var(--soft)!important}tr.m-picked td{background:var(--accentBg)}#monthTable input[type=checkbox]{width:17px;height:17px;cursor:pointer;accent-color:var(--accent);margin:0}
 tr.per-on td{background:var(--accentBg)}.per-tk{width:17px;height:17px;cursor:pointer;accent-color:var(--accent);margin:0}.per-month th,.per-month td{padding:5px 3px;font-size:11px}.per-month td:first-child,.per-month th:first-child{padding-left:8px}
+.sal-why li.why-go{display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer;border-radius:6px;padding-left:6px;padding-right:6px;margin:0 -6px}.sal-why li.why-go:hover,.sal-why li.why-go:focus-visible{background:var(--accentBg);outline:none}.why-arr{color:var(--accent);font-weight:700;font-size:16px;flex:none}.why-sub{font-size:11.5px;color:var(--soft);margin-top:3px;line-height:1.5}
 </style>
 <style id="wmCss">
 /* Work Mode: one clean block (Work ON → mode → purpose / task → run, pause, stop → Work OFF). Glass look comes from the app's own surface tokens. */
@@ -4185,11 +4186,18 @@ function salPaidList(e,day){   // the dates this person is paid for, in date ord
   if(!P.length) return '<div style="margin-top:10px"><b>Paid dates</b><div class="empty" style="padding:8px">None.</div></div>';
   return `<div style="margin-top:10px"><b>Paid dates (${P.length})</b>${e.ded?`<div style="font-size:12px;color:var(--soft)">From these, ${fmtD(e.ded)} day${e.ded===1?' is':'s are'} cut for late marks.</div>`:''}<ul class="sal-why">${P.map(x=>'<li><b>'+day(x.d)+'</b> · '+x.w+'</li>').join('')}</ul></div>`;
 }
+/* The day lists behind a number: each day is a link that opens that person's real day in Live (photos, places, timeline), so the number can be checked */
+const WHY_TIP='<div style="font-size:11.5px;color:var(--soft);margin-top:8px">👆 Tap a day to open the real record in Live: punch photos, places and the full timeline.</div>';
+function whyList(arr,f,id){
+  if(!arr.length) return '<div class="empty" style="padding:8px">None.</div>';
+  return '<ul class="sal-why">'+arr.map(x=>id&&x.d&&x.d<=todayStr()?`<li class="why-go" role="button" tabindex="0" onclick="whyGo('${esc(String(id))}','${x.d}')" onkeydown="if(event.key==='Enter')whyGo('${esc(String(id))}','${x.d}')"><span>${f(x)}</span><span class="why-arr" aria-hidden="true">›</span></li>`:'<li>'+f(x)+'</li>').join('')+'</ul>';
+}
+function whyGo(id,d){ document.getElementById('detailModal').classList.remove('open'); attLive(id,d); }
 function salWhy(i,k,src){
   const r=src?window[src]:window._payroll, e0=r&&r.list[i]; if(!e0) return;
   const e=Object.assign({bkl:[],pl:[],ots:[],bko:0,pkm:0,pamt:0,ppend:0,ot:0},e0);   // the staff's own month view has no break, petrol or overtime lists
   const S=e.st, day=d=>new Date(d+'T12:00:00').toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'});
-  const li=(arr,f)=>arr.length?'<ul class="sal-why">'+arr.map(x=>'<li>'+f(x)+'</li>').join('')+'</ul>':'<div class="empty" style="padding:8px">None.</div>';
+  const li=(arr,f)=>whyList(arr,f,src?'':e.id);
   const R=r.R, io=x=>'<b>'+day(x.d)+'</b> · in at '+hx(fmt12m(x.t))+(x.o?' · out at '+hx(fmt12m(x.o)):(x.d<todayStr()?' · <span style="color:var(--amber)">no punch-out</span>':'')), late=io, late2=late;
   const T={
     cal:['Days',`${e.cal} calendar day${e.cal===1?'':'s'} counted, ${day(e.from)} to ${day(r.end)}${e.from>r.month+'-01'?' (from the joining date)':''}. Every calendar day is paid unless it is unpaid below.`],
@@ -4212,7 +4220,7 @@ function salWhy(i,k,src){
     ot:['Overtime (approved)',`${fmtMins(e.ot)} in total. Shown for information; not added to payable days.`+li(e.ots,x=>'<b>'+(x.d?day(x.d):'—')+'</b> · '+fmtMins(x.m)+(x.why?' · '+hx(x.why):''))]
   }, t=T[k]; if(!t) return;
   document.getElementById('modalTitle').textContent=e.name+' · '+t[0];
-  document.getElementById('modalBody').innerHTML='<div style="font-size:13px;line-height:1.5">'+t[1]+'</div>';
+  document.getElementById('modalBody').innerHTML='<div style="font-size:13px;line-height:1.5">'+t[1]+'</div>'+(src||!/why-go/.test(t[1])?'':WHY_TIP);
   document.getElementById('detailModal').classList.add('open');
 }
 /* Salary sheet filters: they only change what is shown on the screen; CSV and PDF keep everybody */
@@ -6837,7 +6845,7 @@ async function generateReport(){
       myDays.forEach(ds=>{
         const rec=byKey[String(emp.id).toUpperCase()+'|'+ds];
         if(!rec||!rec.punchIn){ if(leaveOn(emp.id,ds)){ leave++; L.leave.push({d:ds}); L.days.push({d:ds,s:'L'}); } else { L.absent.push({d:ds}); L.days.push({d:ds,s:'A'}); } return; }
-        present++; const mt=(rec.meetings||[]).filter(x=>x.kind!=='personal').length; totalMeet+=mt; if(mt) L.meet.push({d:ds,n:mt});
+        present++; const mL=(rec.meetings||[]).filter(x=>x.kind!=='personal'), mt=mL.length; totalMeet+=mt; if(mt) L.meet.push({d:ds,n:mt,ms:mL.map(m=>({o:m.outTime||'',b:m.backTime||'',c:m.customerName||'',a:m.outArea||'',t:m.note||''}))});
         const pi=rec.punchIn.time||'', po=rec.punchOut&&rec.punchOut.time||''; L.present.push({d:ds,i:pi,o:po});
         if(rec.punchOut){complete++; const m=officeMins(rec); totalMins+=m; L.hrs.push({d:ds,m}); L.days.push({d:ds,s:'P',i:pi,o:po,m});}
         else { if(ds<today){ missed++; L.missed.push({d:ds,i:pi}); } L.days.push({d:ds,s:'P',i:pi,o:'',m:0}); }
@@ -6937,18 +6945,18 @@ function mPickPrint(){ const r=window._lastReport; if(!r||!mPicked().length){ al
 function mWhy(i,k){
   const r=window._lastReport, e=r&&r.stats[i]; if(!e) return;
   const day=d=>new Date(d+'T12:00:00').toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'});
-  const li=(arr,f)=>arr.length?'<ul class="sal-why">'+arr.map(x=>'<li>'+f(x)+'</li>').join('')+'</ul>':'<div class="empty" style="padding:8px">None.</div>';
+  const li=(arr,f)=>whyList(arr,f,e.id);
   const t=(v)=>hx(typeof fmt12==='function'?fmt12(v):v), L=e.L;
   const T={
     present:['Present days',`${e.present} day${e.present===1?'':'s'} present.`+li(L.present,x=>'<b>'+day(x.d)+'</b> · in '+t(x.i)+(x.o?' · out '+t(x.o):' · <span style="color:var(--amber)">no punch-out</span>'))],
     absent:['Absent days',`${e.absent} working day${e.absent===1?'':'s'} with no punch-in and no leave.`+li(L.absent,x=>'<b>'+day(x.d)+'</b>')],
     leave:['Leave days',`${e.leave||0} day${e.leave===1?'':'s'} on approved leave.`+li(L.leave,x=>'<b>'+day(x.d)+'</b>')],
     missed:['Missed punch-out',`${e.missed} day${e.missed===1?'':'s'} punched in but never punched out.`+li(L.missed,x=>'<b>'+day(x.d)+'</b> · in '+t(x.i))],
-    meet:['Meetings',`${e.totalMeet} meeting${e.totalMeet===1?'':'s'} in this month.`+li(L.meet,x=>'<b>'+day(x.d)+'</b> · '+x.n+' meeting'+(x.n===1?'':'s'))],
+    meet:['Meetings',`${e.totalMeet} meeting${e.totalMeet===1?'':'s'} in this month.`+li(L.meet,x=>'<b>'+day(x.d)+'</b> · '+x.n+' meeting'+(x.n===1?'':'s')+(x.ms&&x.ms.length?'<div class="why-sub">'+x.ms.map(m=>'• '+(m.c?'<b>'+hx(m.c)+'</b> · ':'')+(m.o?hx(fmt12m(m.o)):'')+(m.b?' to '+hx(fmt12m(m.b)):(m.o?' (no return marked)':''))+(m.a?' · 📍 '+hx(m.a):'')+(m.t?' · '+hx(m.t):'')).join('<br>')+'</div>':''))],
     hrs:['Hours each day',`Average ${e.avgH} h a day, counted only on days with both punch-in and punch-out.`+li(L.hrs,x=>'<b>'+day(x.d)+'</b> · '+Math.floor(x.m/60)+' h '+Math.round(x.m%60)+' min')]
   }, w=T[k]; if(!w) return;
   document.getElementById('modalTitle').textContent=e.name+' · '+w[0];
-  document.getElementById('modalBody').innerHTML='<div style="font-size:13px;line-height:1.5">'+w[1]+'</div>';
+  document.getElementById('modalBody').innerHTML='<div style="font-size:13px;line-height:1.5">'+w[1]+'</div>'+(/why-go/.test(w[1])?WHY_TIP:'');
   document.getElementById('detailModal').classList.add('open');
 }
 function exportMonthlyCSV(){
@@ -9443,10 +9451,10 @@ document.addEventListener('keydown',e=>{
 init();
 </script>
 <script src="firebase-config.js"></script>
-<script>window.AMK_PAGE_VERSION='2026-12-28.3';</script>
-<script src="notify.js?v=2026-12-28.3"></script>
-<script src="appstore.js?v=2026-12-28.3"></script>
-<script src="policy-lib.js?v=2026-12-28.3"></script>
+<script>window.AMK_PAGE_VERSION='2026-12-28.4';</script>
+<script src="notify.js?v=2026-12-28.4"></script>
+<script src="appstore.js?v=2026-12-28.4"></script>
+<script src="policy-lib.js?v=2026-12-28.4"></script>
 <script>
 /* ══════════════════════════════════════════════════════════════
    POLICIES — legal pages and HR rules.
