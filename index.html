@@ -713,6 +713,7 @@ tr.per-on td{background:var(--accentBg)}.per-tk{width:17px;height:17px;cursor:po
 .wm-row.wm-n3{grid-template-columns:repeat(3,minmax(0,1fr))}.wm-row.wm-n2{grid-template-columns:repeat(2,minmax(0,1fr))}.wm-row.wm-n1{grid-template-columns:1fr}.ed-wm{display:flex;flex-wrap:wrap;gap:6px}.ed-wm-c{display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border:1px solid var(--border2);border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;background:var(--surface)}.ed-wm-c.on{border-color:var(--accent);background:var(--accentBg)}.ed-wm-c input{width:16px;height:16px;margin:0;accent-color:var(--accent)}.ed-wm-c svg{width:16px;height:16px}.ed-wm-n{font-size:11.5px;color:var(--soft);margin-top:6px}.link-btn{background:none;border:none;padding:0;color:var(--accent);font:inherit;font-weight:700;cursor:pointer;text-decoration:underline}
 @media(min-width:900px){#detailModal .modal-box:has(.sal-why){max-width:min(1120px,94vw);max-height:94vh}#detailModal .sal-why{max-height:none;overflow:visible;columns:2;column-gap:28px;column-rule:1px solid var(--border)}#detailModal .sal-why li{break-inside:avoid;font-size:12.5px;padding:4px 0}#detailModal .sal-why li.why-go{margin:0;padding-left:6px;padding-right:6px}}
 @media(min-width:900px) and (max-height:760px){#detailModal .sal-why li{padding:2px 0;font-size:12px}}
+.sal-fx{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 6px}.sal-fx-l{font-size:12px;font-weight:700;color:var(--soft)}.sal-fx select,.sal-fx input{width:auto!important;flex:none;margin:0!important;height:36px!important;padding:0 10px;border:1px solid var(--border2);border-radius:10px;background:#fff;font-family:inherit;font-size:13px}.sal-fx input{width:110px!important}.sal-fx-b{height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--border2);background:var(--surface);font-family:inherit;font-weight:700;font-size:12.5px;cursor:pointer;color:inherit}.sal-fx-b:hover{border-color:var(--accent);color:var(--accent)}.sal-fx-cols{background:var(--accentBg);border-color:var(--accent);color:var(--accent)}.sal-fx-sp{flex:1}.sal-fx-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 6px 5px 11px;border-radius:999px;background:var(--accentBg);border:1px solid var(--accent);font-size:12.5px;font-weight:600}.sal-fx-chip button{border:none;background:none;cursor:pointer;color:var(--soft);font-size:12px}.sal-th{cursor:pointer;user-select:none}.sal-th:hover{color:var(--accent)}th.sal-hi,td.sal-hi{background:#eef6f3}.sal-pick,.sal-th-pick{display:flex;gap:8px;align-items:flex-start;cursor:pointer}.sal-pick input,.sal-th-pick input{width:16px;height:16px;margin:2px 0 0;accent-color:var(--accent);flex:none}.sal-note{font-size:10.5px;color:var(--soft);white-space:normal;display:block;min-width:220px}.sal-td-note{white-space:normal}.scp-pre{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.scp-pre button{padding:6px 12px;border-radius:999px;border:1px solid var(--border2);background:var(--surface);font-family:inherit;font-weight:600;font-size:12.5px;cursor:pointer;color:inherit}.scp-pre button:hover{border-color:var(--accent);color:var(--accent)}.scp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px 18px}.scp-g{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--soft);margin-bottom:4px}.scp-c{display:flex;gap:8px;align-items:center;padding:4px 0;font-size:13px;cursor:pointer}.scp-c input{width:16px;height:16px;margin:0;accent-color:var(--accent)}.scp-c span{color:var(--soft);font-size:11px}.scp-n{font-size:11.5px;color:var(--soft);margin-top:12px}#detailModal .modal-box:has(.scp-grid){max-width:min(760px,94vw)}
 </style>
 <style id="wmCss">
 /* Work Mode: one clean block (Work ON → mode → purpose / task → run, pause, stop → Work OFF). Glass look comes from the app's own surface tokens. */
@@ -4181,7 +4182,9 @@ function monthStory(e,by,start,end,R){
   /* Minimum-attendance rule: in a finished month, a person with fewer than the minimum days (present, half = 0.5, approved leave) gets no salary for that month (payable = 0) */
   const need=R.offMin>0?(from>start?Math.min(R.offMin,Math.floor(cal/2)):R.offMin):0, here=full+half*0.5+leave, short=!!(R.complete&&need>0&&here<need), offCut=0, unpaid=short?cal:absent+half*0.5+ded;
   const offw=st.off.filter(x=>days[x.d]&&days[x.d].r).length;   // Sundays / holidays the person still came to work
-  return {id:e.id,name:e.name,dept:e.department||'',cat:String(e.category||''),cal,work,full,half,late,ded,leave,absent,unpaid,offCut,short,need,here,payable:cal-unpaid,fullPaid:full+leave+(cal-work),offw,office:st.office.length,field:st.field.length,wfh:st.wfh.length,factory:st.factory.length,nomode:st.nomode.length,ot:0,ots:[],notes:notes.join(' · '),st,from,lateAt:set.start+' + '+set.grace+' min',days,pend};
+  const tdy=todayStr(), dl=Object.keys(days).sort(), wrk=dl.filter(d=>days[d].r&&days[d].cls!=='off').map(d=>days[d].r), av=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+  const noOutL=dl.filter(d=>days[d].r&&days[d].r.punchIn&&!days[d].r.punchOut&&d<tdy), outs=wrk.filter(r=>r.punchOut).map(r=>parseTimeMins(r.punchOut.time)), hrs=wrk.filter(r=>r.punchOut).map(r=>officeMins(r)).filter(m=>m>0);
+  return {id:e.id,name:e.name,dept:e.department||'',cat:String(e.category||''),cal,work,full,half,late,ded,leave,absent,unpaid,offCut,short,need,here,payable:cal-unpaid,fullPaid:full+leave+(cal-work),offw,noOut:noOutL.length,noOutL,avgIn:av(wrk.map(r=>parseTimeMins(r.punchIn.time))),avgOut:av(outs),avgH:av(hrs),office:st.office.length,field:st.field.length,wfh:st.wfh.length,factory:st.factory.length,nomode:st.nomode.length,ot:0,ots:[],notes:notes.join(' · '),st,from,lateAt:set.start+' + '+set.grace+' min',days,pend};
 }
 async function payrollBuild(){
   const mv=((document.getElementById('salMonth')||{}).value||document.getElementById('rptMonth').value||todayStr().slice(0,7)).trim(), mm=mv.match(/^(\d{4})-(\d{1,2})$/);
@@ -4242,6 +4245,12 @@ function salWhy(i,k,src){
     leave:['Leave (paid)',`${e.leave} day${e.leave===1?'':'s'} of approved leave.`+li(S.leave,x=>'<b>'+day(x.d)+'</b> · '+hx(x.w))],
     absent:['Absent (unpaid)',`${e.absent} working day${e.absent===1?'':'s'} with no punch-in and no approved leave.`+li(S.absent,x=>'<b>'+day(x.d)+'</b>'+(x.w?' · '+hx(x.w):''))],
     pay:['Payable days',e.short?`<div class="sal-sum">Present ${fmtD(e.here)} day${e.here===1?'':'s'} (full day = 1, half day = ½, approved leave = 1)<br>Minimum needed: ${e.need} days<br>= <b>0</b> payable days</div>The attendance is below the minimum, so no salary is payable for this month.`:`<div class="sal-sum">${e.cal} calendar days<br>− ${e.absent} absent<br>− ${fmtD(e.half*0.5)} (½ × ${e.half} half day${e.half===1?'':'s'})<br>− ${fmtD(e.ded)} late cut<br>= <b>${fmtD(e.payable)}</b> payable days</div>Sundays, holidays and approved leave are paid.${salPaidList(e,day)}`],
+    pend:['Leave pending',`${e.pend||0} day${e.pend===1?'':'s'} of leave still waiting for approval. Until it is approved, the day counts as absent.`+dayList(dk.filter(d=>D[d].cls==='absent'&&/not approved/.test(D[d].w||'')))],
+    offw:['Worked on a Sunday / holiday',`${e.offw} Sunday / holiday with a punch-in. Sundays and holidays are paid anyway; this is shown so you know who came.`+dayList(dk.filter(d=>D[d].cls==='off'&&D[d].r))],
+    noOut:['No punch-out',`${e.noOut} day${e.noOut===1?'':'s'} punched in but never punched out.`+dayList(e.noOutL||[])],
+    avgIn:['Punch-in times',`Average punch-in ${erT(e.avgIn)}, on working days with a punch-in.`+dayList(dk.filter(d=>D[d].r&&D[d].cls!=='off'))],
+    avgOut:['Punch-out times',`Average punch-out ${erT(e.avgOut)}, on working days with a punch-out.`+dayList(dk.filter(d=>D[d].r&&D[d].r.punchOut&&D[d].cls!=='off'))],
+    avgH:['Office time',`Average ${e.avgH===null?'—':fmtMins(e.avgH)} in office a day, on working days with both punches.`+dayList(dk.filter(d=>D[d].r&&D[d].r.punchOut&&D[d].cls!=='off'))],
     office:['Office days',`${e.office} day${e.office===1?'':'s'} punched in on Office work.`+li(S.office,late2)],
     field:['Field days',`${e.field} day${e.field===1?'':'s'} punched in on Field work.`+li(S.field,late2)],
     wfh:['Work From Home days',`${e.wfh} day${e.wfh===1?'':'s'} punched in on Work From Home.`+li(S.wfh,late2)],
@@ -4257,6 +4266,78 @@ function salWhy(i,k,src){
   document.getElementById('detailModal').classList.add('open');
 }
 /* Salary sheet filters: they only change what is shown on the screen; CSV and PDF keep everybody */
+/* ── Salary sheet columns: choose which columns to see, print and download; tick people to print only them; filter on any number ── */
+const SAL_COLS=[
+  {k:'cal',l:'Days',g:'Days and pay',v:e=>e.cal,why:'cal',on:1},
+  {k:'fullPaid',l:'Full days',s:'with Sun & holidays',g:'Days and pay',v:e=>e.fullPaid,sub:e=>e.offw?'+'+e.offw+' worked on Sun / hol':'',why:'fullPaid',on:1},
+  {k:'cut',l:'Days cut',g:'Days and pay',v:e=>e.unpaid,f:v=>v?'−'+fmtD(v):'0',why:'cut',on:1},
+  {k:'pay',l:'Payable',g:'Days and pay',v:e=>e.payable,f:v=>'<b>'+fmtD(v)+'</b>',why:'pay',on:1,hi:1},
+  {k:'work',l:'Work days',g:'Attendance',v:e=>e.work,why:'work',on:1},
+  {k:'present',l:'Present',s:'full days',g:'Attendance',v:e=>e.full,why:'present',on:1},
+  {k:'half',l:'Half',g:'Attendance',v:e=>e.half,why:'half',on:1,blank:1},
+  {k:'late',l:'Late',g:'Attendance',v:e=>e.late,why:'late',on:1,blank:1},
+  {k:'ded',l:'Late cut',g:'Attendance',v:e=>e.ded,f:v=>'−'+fmtD(v),why:'ded',on:1,blank:1},
+  {k:'leave',l:'Leave',g:'Attendance',v:e=>e.leave,why:'leave',on:1,blank:1},
+  {k:'absent',l:'Absent',g:'Attendance',v:e=>e.absent,why:'absent',on:1,blank:1},
+  {k:'pend',l:'Leave pending',s:'counted absent',g:'Attendance',v:e=>e.pend,why:'pend',blank:1},
+  {k:'offw',l:'Sun / hol worked',g:'Attendance',v:e=>e.offw,why:'offw',blank:1},
+  {k:'noOut',l:'No punch-out',g:'Attendance',v:e=>e.noOut,why:'noOut',blank:1},
+  {k:'avgIn',l:'Avg punch-in',g:'Time',v:e=>e.avgIn,f:v=>erT(v),why:'avgIn',num:'time'},
+  {k:'avgOut',l:'Avg punch-out',g:'Time',v:e=>e.avgOut,f:v=>erT(v),why:'avgOut',num:'time'},
+  {k:'avgH',l:'Avg office time',g:'Time',v:e=>e.avgH,f:v=>fmtMins(v),why:'avgH',num:'mins'},
+  {k:'ot',l:'OT hrs',s:'approved',g:'Time',v:e=>e.ot,f:v=>fmtMins(v),why:'ot',on:1,blank:1,num:'mins'},
+  {k:'bko',l:'Break over',g:'Time',v:e=>e.bko,f:v=>bkFmt(v),why:'bko',blank:1,num:'mins'},
+  {k:'office',l:'Office',ic:'🏢',g:'Kind of work',v:e=>e.office,why:'office',on:1,blank:1},
+  {k:'field',l:'Field',ic:'🚗',g:'Kind of work',v:e=>e.field,why:'field',on:1,blank:1},
+  {k:'wfh',l:'WFH',ic:'🏠',g:'Kind of work',v:e=>e.wfh,why:'wfh',on:1,blank:1},
+  {k:'factory',l:'Factory',ic:'🏭',g:'Kind of work',v:e=>e.factory,why:'factory',on:1,blank:1},
+  {k:'nomode',l:'Mode not set',g:'Kind of work',v:e=>e.nomode,why:'nomode',blank:1},
+  {k:'pkm',l:'Petrol km',s:'approved',g:'Petrol',v:e=>e.pkm,f:v=>fmtD(v),why:'pkm',blank:1},
+  {k:'pamt',l:'Petrol ₹',s:'approved',g:'Petrol',v:e=>e.pamt,f:v=>'₹'+fmtRs(v),why:'pamt',blank:1},
+  {k:'notes',l:'Day notes',g:'Extra',v:e=>e.notes||'',text:1}
+];
+const SAL_PRESETS={
+  'Standard':SAL_COLS.filter(c=>c.on).map(c=>c.k),
+  'Salary only':['cal','fullPaid','cut','pay','leave','absent'],
+  'Attendance':['work','present','half','late','absent','leave','noOut','avgIn','avgOut','avgH'],
+  'Kind of work':['present','office','field','wfh','factory','nomode'],
+  'Everything':SAL_COLS.map(c=>c.k)
+};
+const _salPick=new Set(); let _salFx=[], _salSortK='', _salSortD=-1;
+function salColsOn(){ let a=null; try{ a=JSON.parse(localStorage.getItem('salCols')||'null'); }catch(e){} a=Array.isArray(a)?a.filter(k=>SAL_COLS.some(c=>c.k===k)):null; return a&&a.length?a:SAL_PRESETS.Standard.slice(); }
+function salColsSet(a){ try{ localStorage.setItem('salCols',JSON.stringify(a)); }catch(e){} }
+function salColObjs(){ const on=salColsOn(); return SAL_COLS.filter(c=>on.includes(c.k)); }
+function salCell(c,e,plain){
+  const v=c.v(e);
+  if(c.text) return plain?String(v||''):(v?`<span class="sal-note">${hx(v)}</span>`:'');
+  if(v===null||v===undefined||(typeof v==='number'&&!isFinite(v))) return plain?'':'—';
+  if(c.blank&&!v) return '';
+  const t=c.f?c.f(v):fmtD(+v);
+  return plain?String(t).replace(/<[^>]+>/g,''):t;
+}
+/* the tally-style filters: any number column, with ≥ ≤ = ≠ > < and a value */
+const SAL_OPS={'≥':(a,b)=>a>=b,'≤':(a,b)=>a<=b,'=':(a,b)=>a===b,'≠':(a,b)=>a!==b,'>':(a,b)=>a>b,'<':(a,b)=>a<b};
+function salFxVal(c,raw){ const s=String(raw).trim(); if(c.num==='time'){ const m=s.match(/^(\d{1,2})(?::(\d{2}))?\s*(am|pm)?$/i); if(!m||+m[1]>23) return NaN; let h=+m[1]; if(m[3]){ h=h%12+(/pm/i.test(m[3])?12:0); } return h*60+(+m[2]||0); } if(c.num==='mins'){ const m=s.match(/^(\d+(?:\.\d+)?)\s*(h|hr|hrs|hour|hours)?$/i); return m?(m[2]?+m[1]*60:+m[1]*60):NaN; } return parseFloat(s); }
+function salFxAdd(){
+  const k=document.getElementById('sfxCol').value, op=document.getElementById('sfxOp').value, raw=document.getElementById('sfxVal').value, c=SAL_COLS.find(x=>x.k===k);
+  if(!c||raw.trim()===''){ document.getElementById('sfxVal').focus(); return; }
+  const n=salFxVal(c,raw); if(!isFinite(n)){ alert(c.num==='time'?'Write a time like 10:15 or 10:15 am.':c.num==='mins'?'Write hours, like 8 or 8.5.':'Write a number.'); return; }
+  _salFx.push({k,op,n,raw:raw.trim()}); document.getElementById('sfxVal').value=''; salRender();
+}
+function salFxDel(i){ _salFx.splice(i,1); salRender(); }
+function salSortBy(k){ if(_salSortK===k) _salSortD=-_salSortD; else { _salSortK=k; _salSortD=-1; } salRender(); }
+function salPickOne(id,on){ on?_salPick.add(id):_salPick.delete(id); salRender(); }
+function salPickAll(on){ (window._salView||[]).forEach(id=>on?_salPick.add(id):_salPick.delete(id)); salRender(); }
+function salPicked(r){ return _salPick.size?r.list.filter(e=>_salPick.has(String(e.id))):r.list; }
+function salColPanel(){
+  const on=salColsOn(), g=[...new Set(SAL_COLS.map(c=>c.g))];
+  document.getElementById('modalTitle').textContent='Columns to show, print and download';
+  document.getElementById('modalBody').innerHTML=`<div class="scp-pre">${Object.keys(SAL_PRESETS).map(p=>`<button type="button" onclick="salColsSet(SAL_PRESETS['${p}'].slice());salColPanel();salRender()">${p}</button>`).join('')}</div>
+    <div class="scp-grid">${g.map(x=>`<div><div class="scp-g">${x}</div>${SAL_COLS.filter(c=>c.g===x).map(c=>`<label class="scp-c"><input type="checkbox" ${on.includes(c.k)?'checked':''} onchange="salColTick('${c.k}',this.checked)"> ${c.ic?c.ic+' ':''}${hx(c.l)}${c.s?` <span>${hx(c.s)}</span>`:''}</label>`).join('')}</div>`).join('')}</div>
+    <div class="scp-n">The Employee column is always there. The same columns go into the PDF and the CSV. Your choice is kept on this computer.</div>`;
+  document.getElementById('detailModal').classList.add('open');
+}
+function salColTick(k,v){ let a=salColsOn(); a=v?SAL_COLS.map(c=>c.k).filter(x=>a.includes(x)||x===k):a.filter(x=>x!==k); if(!a.length){ alert('Keep at least one column.'); salColPanel(); return; } salColsSet(a); salRender(); }
 function salFilterBar(r){
   const depts=[...new Set(r.list.map(e=>e.dept).filter(Boolean))].sort();
   const o=(v,t)=>`<option value="${hx(v)}">${hx(t)}</option>`;
@@ -4264,46 +4345,74 @@ function salFilterBar(r){
     <input id="sfQ" type="search" placeholder="🔍 Search name or ID" oninput="salRender()">
     <select id="sfDept" onchange="salRender()">${o('','All departments')}${depts.map(d=>o(d,d)).join('')}</select>
     <select id="sfCat" onchange="salRender()">${o('','All staff types')}${o('office','🏢 Office / Factory')}${o('field','🚗 Field')}${o('wfh','🏠 Work From Home')}</select>
-    <select id="sfShow" onchange="salRender()">${o('','Everyone')}${o('absent','Has absent days')}${o('late','Has late marks')}${o('half','Has half days')}${o('leave','Has leave')}${o('zero','Payable is 0')}${r.R.offMin?o('short','Below minimum days'):''}${o('offw','Worked on a Sunday / holiday')}${r.anyBreak?o('bko','Break time over'):''}</select>
-    <select id="sfSort" onchange="salRender()">${o('present','Most present first')}${o('least','Least present first')}${o('pay','Payable: high to low')}${o('name','Name A to Z')}</select>
-    <span id="sfCount" class="sal-flt-n"></span>
-  </div>`;
+    <select id="sfShow" onchange="salRender()">${o('','Everyone')}${o('picked','Only the people I ticked')}${o('absent','Has absent days')}${o('late','Has late marks')}${o('half','Has half days')}${o('leave','Has leave')}${o('zero','Payable is 0')}${r.R.offMin?o('short','Below minimum days'):''}${o('offw','Worked on a Sunday / holiday')}${o('noOut','Has a day with no punch-out')}${r.anyBreak?o('bko','Break over the limit'):''}</select>
+    <select id="sfSort" onchange="_salSortK='';salRender()">${o('present','Most present first')}${o('least','Least present first')}${o('pay','Payable: high to low')}${o('name','Name A to Z')}</select>
+  </div>
+  <div class="sal-fx"><span class="sal-fx-l">Filter by a number:</span>
+    <select id="sfxCol">${SAL_COLS.filter(c=>!c.text).map(c=>o(c.k,(c.ic?c.ic+' ':'')+c.l)).join('')}</select>
+    <select id="sfxOp">${Object.keys(SAL_OPS).map(x=>o(x,x)).join('')}</select>
+    <input id="sfxVal" placeholder="value" onkeydown="if(event.key==='Enter')salFxAdd()">
+    <button type="button" class="sal-fx-b" onclick="salFxAdd()">+ Add filter</button>
+    <span id="sfxList"></span>
+    <span class="sal-fx-sp"></span>
+    <button type="button" class="sal-fx-b sal-fx-cols" onclick="salColPanel()">⚙️ Columns <b id="sfColsN"></b></button>
+  </div>
+  <div id="salPickBar" class="m-pickbar" style="display:none"></div>
+  <span id="sfCount" class="sal-flt-n"></span>`;
 }
 function salRender(){
   const r=window._payroll, box=document.getElementById('salTbl'); if(!r||!box) return;
   const g=id=>{ const x=document.getElementById(id); return x?x.value:''; };
   const q=g('sfQ').trim().toLowerCase(), dp=g('sfDept'), ct=g('sfCat'), sh=g('sfShow'), so=g('sfSort')||'present';
-  const pres=e=>e.full+e.half*0.5;
+  const pres=e=>e.full+e.half*0.5, cols=salColObjs();
   const ok=e=>{
     if(q&&!(String(e.name).toLowerCase().includes(q)||String(e.id).toLowerCase().includes(q))) return false;
     if(dp&&e.dept!==dp) return false;
     if(ct&&(ct==='office'?(e.cat==='field'||e.cat==='wfh'):e.cat!==ct)) return false;
+    if(sh==='picked'&&!_salPick.has(String(e.id))) return false;
     if(sh==='absent'&&!e.absent) return false; if(sh==='late'&&!e.late) return false; if(sh==='half'&&!e.half) return false;
     if(sh==='leave'&&!e.leave) return false; if(sh==='zero'&&e.payable>0) return false; if(sh==='short'&&!e.short) return false;
-    if(sh==='offw'&&!e.offw) return false;
+    if(sh==='offw'&&!e.offw) return false; if(sh==='noOut'&&!e.noOut) return false;
     if(sh==='bko'&&!(e.bko>0)) return false;
+    for(const f of _salFx){ const c=SAL_COLS.find(x=>x.k===f.k), v=c&&c.v(e); if(v===null||v===undefined||!isFinite(+v)||!SAL_OPS[f.op](+v,f.n)) return false; }
     return true;
   };
-  const cmp={present:(a,b)=>pres(b.e)-pres(a.e)||b.e.payable-a.e.payable,least:(a,b)=>pres(a.e)-pres(b.e)||a.e.payable-b.e.payable,pay:(a,b)=>b.e.payable-a.e.payable||pres(b.e)-pres(a.e),name:()=>0}[so]||(()=>0);
+  const cmp=_salSortK?((a,b)=>{ const c=SAL_COLS.find(x=>x.k===_salSortK), va=c.v(a.e), vb=c.v(b.e); if(c.text) return _salSortD*String(va).localeCompare(String(vb)); const na=isFinite(+va)&&va!==null?+va:-Infinity, nb=isFinite(+vb)&&vb!==null?+vb:-Infinity; return _salSortD*(na-nb); })
+    :({present:(a,b)=>pres(b.e)-pres(a.e)||b.e.payable-a.e.payable,least:(a,b)=>pres(a.e)-pres(b.e)||a.e.payable-b.e.payable,pay:(a,b)=>b.e.payable-a.e.payable||pres(b.e)-pres(a.e),name:()=>0}[so]||(()=>0));
   const view=r.list.map((e,i)=>({e,i})).filter(x=>ok(x.e)).sort((a,b)=>cmp(a,b)||(a.e.name<b.e.name?-1:1));
+  window._salView=view.map(x=>String(x.e.id));
   const n=document.getElementById('sfCount'); if(n) n.textContent=view.length===r.list.length?r.list.length+' people':'Showing '+view.length+' of '+r.list.length;
-  box.innerHTML=`${view.length?'':'<div class="empty" style="margin-top:10px">Nobody matches these filters.</div>'}<div class="sal-wrap"${view.length?'':' hidden'}><table class="tbl"><thead><tr><th>Employee</th><th>Days</th><th title="Full days present + leave + Sundays and holidays: days with nothing cut">Full days<div class="sal-sub">with Sun &amp; holidays</div></th><th title="Absent + half days + late cut">Days cut</th><th>Work days</th><th>Present</th><th>Half</th><th>Late</th><th>Late cut</th><th>Leave</th><th>Absent</th><th>Payable</th><th>OT hrs</th><th>🏢 Office</th><th>🚗 Field</th><th>🏠 WFH</th><th>🏭 Factory</th>${r.anyNoMode?'<th>Mode not set</th>':''}${r.anyBreak?'<th>☕ Break over</th>':''}</tr></thead><tbody>${view.map(({e,i})=>`<tr><td><b>${hx(e.name)}</b><div style="color:var(--soft);font-size:11px">${hx(e.id)}${e.dept?' · '+hx(e.dept):''}</div><div class="sal-cat">${salCat(e.cat)}</div></td>${[['cal',e.cal],['fullPaid',e.fullPaid+(e.offw?'<div class="sal-sub">+'+e.offw+' worked on Sun / hol</div>':'')],['cut',e.unpaid?'−'+fmtD(e.unpaid):'0'],['work',e.work],['present',e.full],['half',e.half||''],['late',e.late||''],['ded',e.ded?'−'+fmtD(e.ded):''],['leave',e.leave||''],['absent',e.absent||''],['pay','<b>'+fmtD(e.payable)+'</b>'],['ot',e.ot?fmtMins(e.ot):''],['office',e.office||''],['field',e.field||''],['wfh',e.wfh||''],['factory',e.factory||'']].concat(r.anyNoMode?[['nomode',e.nomode||'']]:[]).concat(r.anyBreak?[['bko',e.bko?bkFmt(e.bko):'']]:[]).map(c=>c[1]===''?'<td></td>':`<td><button type="button" class="sal-tap" onclick="salWhy(${i},'${c[0]}')" title="Tap to see the days behind this number">${c[1]}</button></td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  const cn=document.getElementById('sfColsN'); if(cn) cn.textContent=cols.length+' of '+SAL_COLS.length;
+  const fl=document.getElementById('sfxList'); if(fl) fl.innerHTML=_salFx.map((f,i)=>{ const c=SAL_COLS.find(x=>x.k===f.k); return `<span class="sal-fx-chip">${hx(c?c.l:f.k)} ${f.op} ${hx(f.raw)} <button type="button" aria-label="Remove this filter" onclick="salFxDel(${i})">✕</button></span>`; }).join('');
+  const allT=view.length&&view.every(x=>_salPick.has(String(x.e.id))), someT=view.some(x=>_salPick.has(String(x.e.id)));
+  const arrow=k=>_salSortK===k?(_salSortD<0?' ▼':' ▲'):'';
+  box.innerHTML=`${view.length?'':'<div class="empty" style="margin-top:10px">Nobody matches these filters.</div>'}<div class="sal-wrap"${view.length?'':' hidden'}><table class="tbl"><thead><tr><th><label class="sal-th-pick"><input type="checkbox" id="salAll" ${allT?'checked':''} onchange="salPickAll(this.checked)" aria-label="Tick everyone shown"> Employee</label></th>${cols.map(c=>`<th class="sal-th${c.hi?' sal-hi':''}" onclick="salSortBy('${c.k}')" title="Tap to sort by ${hx(c.l)}">${c.ic?c.ic+' ':''}${hx(c.l)}${arrow(c.k)}${c.s?`<div class="sal-sub">${hx(c.s)}</div>`:''}</th>`).join('')}</tr></thead><tbody>${view.map(({e,i})=>`<tr${_salPick.has(String(e.id))?' class="m-picked"':''}><td><label class="sal-pick"><input type="checkbox" ${_salPick.has(String(e.id))?'checked':''} onchange="salPickOne('${esc(String(e.id))}',this.checked)" aria-label="Tick ${hx(e.name)}"><span><b>${hx(e.name)}</b><div style="color:var(--soft);font-size:11px">${hx(e.id)}${e.dept?' · '+hx(e.dept):''}</div><div class="sal-cat">${salCat(e.cat)}</div></span></label></td>${cols.map(c=>{ const t=salCell(c,e), sub=c.sub?c.sub(e):''; if(t===''&&!sub) return '<td></td>'; if(c.text) return `<td class="sal-td-note">${t}</td>`; return `<td${c.hi?' class="sal-hi"':''}><button type="button" class="sal-tap" onclick="salWhy(${i},'${c.why}')" title="Tap to see the days behind this number">${t}${sub?'<div class="sal-sub">'+hx(sub)+'</div>':''}</button></td>`; }).join('')}</tr>`).join('')}</tbody></table></div>`;
+  const all=document.getElementById('salAll'); if(all) all.indeterminate=someT&&!allT;
+  const pb=document.getElementById('salPickBar'), np=r.list.filter(e=>_salPick.has(String(e.id))).length;
+  if(pb){ if(!np){ pb.style.display='none'; pb.innerHTML=''; } else { pb.style.display='flex'; pb.innerHTML=`<span class="m-pk-n">✓ ${np} ${np===1?'person':'people'} ticked</span><span style="font-size:12px;color:var(--soft)">Salary PDF and CSV will have only these people.</span><button type="button" class="btn-sm" onclick="document.getElementById('sfShow').value='picked';salRender()">Show only them</button><button type="button" class="btn-sm m-pk-x" onclick="_salPick.clear();const s=document.getElementById('sfShow');if(s.value==='picked')s.value='';salRender()">Clear</button>`; } }
 }
+
 async function payrollShow(){
   const el=document.getElementById('salContent'); el.innerHTML='<div class="empty">⏳ Working it out…</div>';
   try{
-    const r=await payrollBuild(); window._payroll=r;
+    const r=await payrollBuild(); window._payroll=r; _salPick.clear(); _salFx=[]; _salSortK='';
     el.innerHTML=salFilterBar(r)+'<div id="salTbl"></div>'+`<div style="font-size:11px;color:var(--soft);margin-top:6px">👆 Tap any number to see the days behind it.</div><div style="font-size:11px;color:var(--soft);margin-top:6px">Counted up to ${r.end}. Half day: ${r.R.halfAfter===null?'rule off':'punch-in after '+_D.settings.halfDayAfter}. Late cut: ${r.R.lateN?'every '+r.R.lateN+' late marks = ½ day':'rule off'}. Payable = calendar days − absences − ½ per half day − late cut. Approved leave is paid.${r.R.offMin?' Anyone present fewer than '+r.R.offMin+' days in a finished month (half day = ½, approved leave counts) gets 0 payable days.':''} Office / Field / WFH / Factory = days punched in on that work mode (a day that switched mode counts under the mode it ended with).Full days = full days present + approved leave + Sundays and holidays. Days cut = absent + ½ per half day + late cut. Tap Days to see every day of the month. Days before someone's joining date are not counted.</div>${r.pendDays?`<div class="msg msg-error show" style="margin-top:8px">⚠️ ${r.pendDays} day${r.pendDays>1?'s':''} of leave still waiting for approval are counted as absent. Approve or reject them in the Leaves tab, then press Show again.</div>`:''}`;
     salRender();
   }catch(e){ el.innerHTML='<div class="msg msg-error show">'+e.message+'</div>'; }
 }
+/* The sheet that is open now (same month), so the PDF and CSV follow the ticks and the chosen columns; otherwise worked out fresh */
+async function salData(){
+  const mv=((document.getElementById('salMonth')||{}).value||'').trim();
+  if(window._payroll&&window._payroll.month===mv) return window._payroll;
+  const r=await payrollBuild(); window._payroll=r; _salPick.clear(); return r;
+}
+function salCsvCell(c,e){ const v=c.v(e); if(c.text) return v||''; if(v===null||v===undefined||(typeof v==='number'&&!isFinite(v))) return ''; if(c.num==='time') return erT(v); if(c.num==='mins') return v?(v/60).toFixed(2):''; if(c.k==='cut') return fmtD(v); return typeof v==='number'?(Number.isInteger(v)?v:+v.toFixed(2)):v; }
 async function payrollCSV(){
   try{
-    const r=await payrollBuild(); window._payroll=r;
-    const q=csvCell;
-    const hdr=['ID','Name','Department','Staff type','Calendar days','Full days (with Sundays and holidays)','Days cut','Sundays / holidays worked','Working days','Full days present','Half days','Late marks','Late deduction (days)','Approved leave days','Absent days','Unpaid days','Payable days','Approved overtime hours','Office days','Field days','Work From Home days','Factory days','Mode not recorded','Petrol km (approved)','Petrol amount Rs (approved)','Petrol km waiting for approval','Notes (day of month)'];
-    const rows=r.list.map(e=>[e.id,e.name,e.dept,salCat(e.cat).replace(/^\S+ /,''),e.cal,e.fullPaid,fmtD(e.unpaid),e.offw||0,e.work,e.full,e.half,e.late,e.ded,e.leave,e.absent,fmtD(e.unpaid),fmtD(e.payable),e.ot?(e.ot/60).toFixed(2):'',e.office,e.field,e.wfh,e.factory,e.nomode,e.pkm||'',e.pamt||'',e.ppend||'',e.notes].map(q).join(','));
-    saveTextFile('salary-'+r.month+'.csv',[hdr.join(','),...rows].join('\n'));
+    const r=await salData(), q=csvCell, cols=salColObjs(), list=salPicked(r);
+    const hdr=['ID','Name','Department','Staff type'].concat(cols.map(c=>(c.l+(c.s?' ('+c.s+')':'')+(c.num==='mins'?' (hours)':'')).replace(/₹/,'Rs')));
+    const rows=list.map(e=>[e.id,e.name,e.dept,salCat(e.cat).replace(/^\S+ /,'')].concat(cols.map(c=>salCsvCell(c,e))).map(q).join(','));
+    saveTextFile('salary-'+r.month+(_salPick.size?'-'+list.length+'-people':'')+'.csv',[hdr.map(q).join(','),...rows].join('\n'));
   }catch(e){ alert(e.message); }
 }
 async function turnOnReminders(){
@@ -9318,13 +9427,15 @@ function reportPrintHtml(r,who){
   return printShell({title:'Amitek attendance report '+mn,heading:'Monthly Attendance Report · '+mn,sub:scopeLabel()+'<br>Office start '+r.set.start+' + '+r.set.grace+' min grace',body,who,orient:'landscape'});
 }
 function salaryPrintHtml(r,who){
-  const mn=monthName(r.month), R=r.R;
-  const rows=r.list.map(e=>`<tr><td><b>${hx(e.name)}</b><div style="color:var(--soft);font-size:10px">${hx(e.id)}${e.dept?' · '+hx(e.dept):''} · ${salCat(e.cat).replace(/^\S+ /,'')}</div></td><td>${e.cal}</td><td><b>${e.fullPaid}</b>${e.offw?'<div style="font-size:8.5px;color:#555">+'+e.offw+' Sun/hol worked</div>':''}</td><td>${e.unpaid?'−'+fmtD(e.unpaid):'0'}</td><td>${e.work}</td><td>${e.full+e.half}</td><td>${e.half||''}</td><td>${e.late||''}</td><td>${e.ded?'−'+fmtD(e.ded):''}</td><td>${e.leave||''}</td><td>${e.absent||''}</td><td><b>${fmtD(e.payable)}</b></td><td>${e.ot?fmtMins(e.ot):''}</td><td>${e.office||''}</td><td>${e.field||''}</td><td>${e.wfh||''}</td><td>${e.factory||''}</td></tr>`).join('');   // the day-by-day notes stay in the CSV only
-  const body=`<style>.sal{table-layout:fixed}.sal th{white-space:nowrap;text-align:center}.sal th:first-child{text-align:left}.sal td{text-align:center;white-space:nowrap;padding:4px 7px;line-height:1.25}.sal td:first-child{text-align:left;white-space:normal}.sal td:nth-child(12){background:#f3f8f6}.sal td:nth-child(3){background:#f3f8f6}</style>
-  <table class="sal"><colgroup><col style="width:16%"><col style="width:4.5%"><col style="width:7.5%"><col style="width:5.5%">${'<col style="width:5%">'.repeat(8)}<col style="width:7%"><col style="width:5%">${'<col style="width:4%">'.repeat(4)}</colgroup><thead><tr><th>Employee</th><th>Days</th><th>Full days<br><span style="font-weight:400;font-size:8px">with Sun &amp; hol</span></th><th>Days cut</th><th>Work days</th><th>Present</th><th>Half</th><th>Late</th><th>Late cut</th><th>Leave</th><th>Absent</th><th>Payable days</th><th>OT hrs</th><th>Office</th><th>Field</th><th>WFH</th><th>Factory</th></tr></thead><tbody>${rows}</tbody></table>
-  <div class="note">Counted up to ${r.end}. Sundays and holidays are paid. Approved leave is paid. Absences are unpaid. A half day counts as 0.5${R&&R.lateN>0?`. Every ${R.lateN} late marks cost half a day`:''}. Payable days = calendar days − unpaid days. OT hrs = approved overtime, shown for information only; it is not added to payable days. Office / Field / WFH / Factory = days punched in on that work mode. Full days = full days present + approved leave + Sundays and holidays (nothing cut). Days cut = absent + ½ per half day + late cut, so Payable days = Days − Days cut. Petrol is in its own Petrol tab.</div>${r.pendDays?`<div class="note"><b>Note:</b> ${r.pendDays} leave day${r.pendDays>1?'s are':' is'} still pending approval and counted as absent here.</div>`:''}
+  const mn=monthName(r.month), R=r.R, cols=salColObjs(), list=salPicked(r), n=cols.length, small=n>14;
+  const pay=cols.findIndex(c=>c.k==='pay');
+  const rows=list.map(e=>`<tr><td><b>${hx(e.name)}</b><div style="color:#555;font-size:${small?8.5:10}px">${hx(e.id)}${e.dept?' · '+hx(e.dept):''} · ${salCat(e.cat).replace(/^\S+ /,'')}</div></td>${cols.map(c=>{ const t=salCell(c,e), sub=c.sub?c.sub(e):''; return `<td${c.text?' class="nt"':''}>${t}${sub?`<div style="font-size:8px;color:#555">${hx(sub)}</div>`:''}</td>`; }).join('')}</tr>`).join('');
+  const w=Math.max(4,Math.floor(830/Math.max(1,n))/10), notes=cols.some(c=>c.text);
+  const body=`<style>.sal{table-layout:fixed;width:100%}.sal th{text-align:center;white-space:normal;font-size:${small?8.5:10}px;line-height:1.2}.sal th:first-child{text-align:left}.sal td{text-align:center;white-space:${small?'normal':'nowrap'};padding:4px ${small?3:6}px;line-height:1.25;font-size:${small?9:11}px}.sal td:first-child{text-align:left;white-space:normal}.sal td.nt{white-space:normal;text-align:left;font-size:8.5px}${pay>=0?`.sal td:nth-child(${pay+2}){background:#f3f8f6}`:''}</style>
+  <table class="sal"><colgroup><col style="width:${notes?15:17}%">${cols.map(c=>`<col style="width:${c.text?18:w}%">`).join('')}</colgroup><thead><tr><th>Employee</th>${cols.map(c=>`<th>${hx(c.l)}${c.s?`<br><span style="font-weight:400;font-size:8px">${hx(c.s)}</span>`:''}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>
+  <div class="note">Counted up to ${r.end}. Sundays and holidays are paid. Approved leave is paid. Absences are unpaid. A half day counts as 0.5${R&&R.lateN>0?`. Every ${R.lateN} late marks cost half a day`:''}. Full days = full days present + approved leave + Sundays and holidays. Days cut = absent + ½ per half day + late cut, so Payable days = Days − Days cut. OT hrs are shown for information only.${_salPick.size?` This sheet has ${list.length} selected ${list.length===1?'person':'people'} out of ${r.list.length}.`:''}</div>${r.pendDays?`<div class="note"><b>Note:</b> ${r.pendDays} leave day${r.pendDays>1?'s are':' is'} still pending approval and counted as absent here.</div>`:''}
   <div class="sign"><div>Prepared by</div><div>Checked by</div><div>Approved by</div></div>`;
-  return printShell({title:'Amitek salary sheet '+mn,heading:'Salary-ready Sheet · '+mn,sub:scopeLabel()+'<br>Attendance counted up to '+r.end,body,who,orient:'landscape'});
+  return printShell({title:'Amitek salary sheet '+mn,heading:'Salary-ready Sheet · '+mn,sub:scopeLabel()+(_salPick.size?' · '+list.length+' selected':'')+'<br>Attendance counted up to '+r.end,body,who,orient:n<=6?'portrait':'landscape'});
 }
 /* One CSV cell. A plain number stays a number; text is quoted, and text that starts with = + - @ (a spreadsheet formula) gets a ' in front so Excel and Sheets show it as text. */
 function csvCell(v){
@@ -9365,7 +9476,7 @@ function printReport(){
   printHtmlNow(reportPrintHtml(r,printWho()));
 }
 async function payrollPrint(){
-  try{ const r=await payrollBuild(); window._payroll=r; printHtmlNow(salaryPrintHtml(r,printWho())); }
+  try{ const r=await salData(); printHtmlNow(salaryPrintHtml(r,printWho())); }
   catch(e){ alert(e.message); }
 }
 function showHonesty(i){
@@ -9752,10 +9863,10 @@ document.addEventListener('keydown',e=>{
 init();
 </script>
 <script src="firebase-config.js"></script>
-<script>window.AMK_PAGE_VERSION='2027-01-01.2';</script>
-<script src="notify.js?v=2027-01-01.2"></script>
-<script src="appstore.js?v=2027-01-01.2"></script>
-<script src="policy-lib.js?v=2027-01-01.2"></script>
+<script>window.AMK_PAGE_VERSION='2027-01-01.3';</script>
+<script src="notify.js?v=2027-01-01.3"></script>
+<script src="appstore.js?v=2027-01-01.3"></script>
+<script src="policy-lib.js?v=2027-01-01.3"></script>
 <script>
 /* ══════════════════════════════════════════════════════════════
    POLICIES — legal pages and HR rules.
