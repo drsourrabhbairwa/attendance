@@ -716,6 +716,8 @@ tr.per-on td{background:var(--accentBg)}.per-tk{width:17px;height:17px;cursor:po
 .sal-fx{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 6px}.sal-fx-l{font-size:12px;font-weight:700;color:var(--soft)}.sal-fx select,.sal-fx input{width:auto!important;flex:none;margin:0!important;height:36px!important;padding:0 10px;border:1px solid var(--border2);border-radius:10px;background:#fff;font-family:inherit;font-size:13px}.sal-fx input{width:110px!important}.sal-fx-b{height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--border2);background:var(--surface);font-family:inherit;font-weight:700;font-size:12.5px;cursor:pointer;color:inherit}.sal-fx-b:hover{border-color:var(--accent);color:var(--accent)}.sal-fx-cols{background:var(--accentBg);border-color:var(--accent);color:var(--accent)}.sal-fx-sp{flex:1}.sal-fx-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 6px 5px 11px;border-radius:999px;background:var(--accentBg);border:1px solid var(--accent);font-size:12.5px;font-weight:600}.sal-fx-chip button{border:none;background:none;cursor:pointer;color:var(--soft);font-size:12px}.sal-th{cursor:pointer;user-select:none}.sal-th:hover{color:var(--accent)}th.sal-hi,td.sal-hi{background:#eef6f3}.sal-pick,.sal-th-pick{display:flex;gap:8px;align-items:flex-start;cursor:pointer}.sal-pick input,.sal-th-pick input{width:16px;height:16px;margin:2px 0 0;accent-color:var(--accent);flex:none}.sal-note{font-size:10.5px;color:var(--soft);white-space:normal;display:block;min-width:220px}.sal-td-note{white-space:normal}.scp-pre{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.scp-pre button{padding:6px 12px;border-radius:999px;border:1px solid var(--border2);background:var(--surface);font-family:inherit;font-weight:600;font-size:12.5px;cursor:pointer;color:inherit}.scp-pre button:hover{border-color:var(--accent);color:var(--accent)}.scp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px 18px}.scp-g{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--soft);margin-bottom:4px}.scp-c{display:flex;gap:8px;align-items:center;padding:4px 0;font-size:13px;cursor:pointer}.scp-c input{width:16px;height:16px;margin:0;accent-color:var(--accent)}.scp-c span{color:var(--soft);font-size:11px}.scp-n{font-size:11.5px;color:var(--soft);margin-top:12px}#detailModal .modal-box:has(.scp-grid){max-width:min(760px,94vw)}
 .tag-ask{background:#FBE7C6;color:#8a4b07}.st-f button.st-f-ask{border-color:#B45309;color:#8a4b07}.st-ask{border:1px solid #E8B86B;background:#FFF7EA;border-radius:12px;padding:10px 12px;margin:0 0 10px;font-size:13px}.st-ask-r{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 0;border-top:1px solid #F1D9AE;margin-top:6px}.st-ask-s{color:var(--soft);font-size:11.5px}
 .sal-none{font-size:12.5px;color:#5b4a2a;background:#FFF7EA;border:1px solid #F1D9AE;border-radius:10px;padding:8px 12px;margin:0 0 8px;line-height:1.5}
+.why-bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;margin-top:14px;padding-top:10px;border-top:1px solid var(--border)}.why-bar .btn-sm{padding:7px 12px;border:1px solid var(--border2);background:var(--surface);border-radius:10px;font-family:inherit;font-weight:600;font-size:12.5px;cursor:pointer;color:inherit}.why-bar .why-live{font-size:12px;color:var(--accent)}.lv-back{margin:0 0 10px}.lv-back .btn-sm{padding:8px 14px;border:1px solid var(--accent);background:var(--accentBg);color:var(--accent);border-radius:10px;font-family:inherit;font-weight:700;font-size:13px;cursor:pointer}
+@media(min-width:900px){.sal-wrap,.tbl-sticky{max-height:calc(100vh - 96px)!important;overscroll-behavior:auto!important}}
 </style>
 <style id="wmCss">
 /* Work Mode: one clean block (Work ON → mode → purpose / task → run, pause, stop → Work OFF). Glass look comes from the app's own surface tokens. */
@@ -4229,12 +4231,47 @@ function salPaidList(e,day){   // the dates this person is paid for, in date ord
   return `<div style="margin-top:10px"><b>Paid dates (${P.length})</b>${e.ded?`<div style="font-size:12px;color:var(--soft)">From these, ${fmtD(e.ded)} day${e.ded===1?' is':'s are'} cut for late marks.</div>`:''}<ul class="sal-why">${P.map(x=>'<li><b>'+day(x.d)+'</b> · '+x.w+'</li>').join('')}</ul></div>`;
 }
 /* The day lists behind a number: each day is a link that opens that person's real day in Live (photos, places, timeline), so the number can be checked */
-const WHY_TIP='<div style="font-size:11.5px;color:var(--soft);margin-top:8px">👆 Tap a day to open the real record in Live: punch photos, places and the full timeline.</div>';
+const WHY_TIP='<div style="font-size:11.5px;color:var(--soft);margin-top:8px">👆 Tap a day to see that whole day: punch times, tasks and meetings. From there you can open Live for photos and places.</div>';
 function whyList(arr,f,id){
   if(!arr.length) return '<div class="empty" style="padding:8px">None.</div>';
   return '<ul class="sal-why">'+arr.map(x=>id&&x.d&&x.d<=todayStr()?`<li class="why-go" role="button" tabindex="0" onclick="whyGo('${esc(String(id))}','${x.d}')" onkeydown="if(event.key==='Enter')whyGo('${esc(String(id))}','${x.d}')"><span>${f(x)}</span><span class="why-arr" aria-hidden="true">›</span></li>`:'<li>'+f(x)+'</li>').join('')+'</ul>';
 }
-function whyGo(id,d){ document.getElementById('detailModal').classList.remove('open'); attLive(id,d); }
+/* Tap a day in a list: the same day card the staff member sees in their own calendar. "Back" returns to the list; "See more in Live"
+   opens Live, and Live's Back button comes back here (same tab, same place on the page, the list open again). */
+let _whyBack=null;
+async function whyGo(id,d){
+  const T=document.getElementById('modalTitle'), B=document.getElementById('modalBody');
+  _whyBack=document.getElementById('detailModal').classList.contains('open')?{title:T.textContent,html:B.innerHTML,scroll:(B.closest('.modal-box')||{}).scrollTop||0}:null;
+  document.getElementById('detailModal').classList.add('open');
+  const emp=(_D.employees||[]).find(x=>String(x.id).toUpperCase()===String(id).toUpperCase())||{id,name:id};
+  T.textContent=emp.name+' · '+new Date(d+'T12:00:00').toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'});
+  B.innerHTML='<div class="empty" style="padding:16px 0">⏳ Opening the day…</div>';
+  let by={}, tasks=null, meets=null;
+  try{ const recs=(await getAttRange(d,d))||[]; const r=recs.find(x=>String(x.empId).toUpperCase()===String(id).toUpperCase()&&x.punchIn); if(r) by[d]=r; }catch(e){ B.innerHTML='<div class="msg msg-error show">'+hx(e.message)+'</div>'+whyBackBar(id,d); return; }
+  try{ const w=await api('myWorkMonth',{empId:id,start:d,end:d}); tasks=w.tasks||[]; meets=w.meetings||[]; }catch(e){}
+  const story=monthStory(emp,by,d,d,payRules());
+  mmDayShow(d,{emp,by,story,tasks,meets},whyBackBar(id,d));
+}
+function whyBackBar(id,d){ return `<div class="why-bar">${_whyBack?'<button type="button" class="btn-sm" onclick="whyBack()">← Back to the list</button>':''}<button type="button" class="btn-sm why-live" onclick="whyLive('${esc(String(id))}','${d}')">🔍 See more in Live (photos, places)</button></div>`; }
+function whyBack(){ if(!_whyBack) return; document.getElementById('modalTitle').textContent=_whyBack.title; document.getElementById('modalBody').innerHTML=_whyBack.html; const box=document.querySelector('#detailModal .modal-box'); if(box) box.scrollTop=_whyBack.scroll; document.getElementById('detailModal').classList.add('open'); }
+function whyLive(id,d){
+  const act=[...document.querySelectorAll('.tab-pane.active')], tab=((act.find(p=>p.id!=='tabAttendance')||act[0])||{}).id||'';
+  window._liveBack={tab,y:window.scrollY||0,list:_whyBack};
+  document.getElementById('detailModal').classList.remove('open');
+  attLive(id,d); lvBackBar();
+}
+function lvBackBar(){
+  const pane=document.getElementById('tabLive'); if(!pane) return; let bar=document.getElementById('lvBack');
+  if(!window._liveBack){ if(bar) bar.remove(); return; }
+  if(!bar){ bar=document.createElement('div'); bar.id='lvBack'; bar.className='lv-back'; pane.prepend(bar); }
+  const name={tabSalary:'Salary sheet',tabMonthly:'Monthly attendance',tabEmprep:'Employee report',tabReports:'Reports'}[window._liveBack.tab]||'where you were';
+  bar.innerHTML=`<button type="button" class="btn-sm" onclick="lvGoBack()">← Back to ${hx(name)}</button>`;
+}
+function lvGoBack(){
+  const b=window._liveBack; window._liveBack=null; lvBackBar(); if(!b) return;
+  const k=String(b.tab||'').replace(/^tab/,''); window._tabBack=true; try{ if(k) switchTab(k.charAt(0).toLowerCase()+k.slice(1)); } finally { window._tabBack=false; }
+  setTimeout(()=>{ window.scrollTo(0,b.y||0); if(b.list){ _whyBack=b.list; whyBack(); } },60);
+}
 function salWhy(i,k,src){
   const r=src?window[src]:window._payroll, e0=r&&r.list[i]; if(!e0) return;
   const e=Object.assign({bkl:[],pl:[],ots:[],bko:0,pkm:0,pamt:0,ppend:0,ot:0},e0);   // the staff's own month view has no break, petrol or overtime lists
@@ -4872,26 +4909,29 @@ function mmDraw(){
   const tile=(k,v,l)=>`<button type="button" onclick="salWhy(0,'${k}','_mmPay')"><b>${v}</b><span>${l}</span></button>`;
   setHtml('mmSum',S?tile('work',S.work,'Work days')+tile('present',S.full,'Present')+tile('late',S.late,'Late')+tile('half',S.half,'Half days')+tile('leave',S.leave,'Leave')+tile('absent',S.absent,'Absent')+tile('ded',S.ded?'−'+fmtD(S.ded):'0','Late cut')+tile('cal',S.cal,'Days counted')+tile('pay','<span style="color:#1F7A5A;font-size:17px">'+fmtD(S.payable)+'</span>','Payable days'):'<div class="empty" style="grid-column:1/-1">Nothing counted yet this month.</div>');
 }
-function mmDayInfo(ds){
-  const r=_mm.by[ds], d=_mm.story&&_mm.story.days[ds], off=dayOffFor(currentEmp.id,ds);
+function mmDayInfo(ds,X){
+  X=X||{by:_mm.by,story:_mm.story,tasks:_mm.tasks,meets:_mm.meets,emp:currentEmp};
+  const r=X.by[ds], d=X.story&&X.story.days[ds], off=dayOffFor(X.emp.id,ds);
   const status={ok:'Present · on time',late:'Present · late',half:'Half day',leave:'On leave'+(d&&d.w?' ('+d.w+')':''),absent:'Absent'+(d&&d.w?' · '+d.w:''),off:(d&&d.w)||(off&&off.name)||'Off day'}[d&&d.cls]||(ds===todayStr()?'Today':r?'Present':'No record');
-  const tasks=(_mm.tasks||[]).filter(x=>x.date===ds), meets=(_mm.meets||[]).filter(x=>x.date===ds);
+  const tasks=(X.tasks||[]).filter(x=>x.date===ds), meets=(X.meets||[]).filter(x=>x.date===ds);
   const pers=r?(r.meetings||[]).filter(m=>m.kind==='personal'&&m.outTime):[];
   // the day in parts: punch-in → each step-out (personal work, or a punch-out followed by Resume work) → back → … → punch-out
   const parts=[]; if(r&&r.punchIn){ let from=r.punchIn.time; [...pers].sort((a,b)=>parseTimeMins(a.outTime)-parseTimeMins(b.outTime)).forEach(m=>{ parts.push([from,m.outTime]); from=m.backTime||''; }); if(from) parts.push([from,r.punchOut?r.punchOut.time:'']); }
   return {r,status,tasks,meets,pers,parts,mins:r&&r.punchOut?officeMins(r):0};
 }
-function mmDay(ds){
-  const I=mmDayInfo(ds), r=I.r, clk=s=>s?fmt12(String(s).slice(11,19)):'';
+function mmDay(ds){ mmDayShow(ds,null); }
+/* One day, as the staff member sees it in their own calendar. X = someone else's day (admin): {emp, by, story, tasks, meets} */
+function mmDayShow(ds,X,extra){
+  const I=mmDayInfo(ds,X||undefined), r=I.r, clk=s=>s?fmt12(String(s).slice(11,19)):'', tasksNull=X?X.tasks===null:_mm.tasks===null;
   let h=`<div style="font-size:14px;font-weight:700;margin-bottom:6px">${hx(I.status)}</div>`;
   if(I.parts.length>1) h+=`<div style="font-size:13px;margin-bottom:6px"><b>Worked in ${I.parts.length} parts</b><ul class="mm-list">${I.parts.map((p,k)=>`<li>Part ${k+1}: ${hx(fmt12(p[0]))} – ${p[1]?hx(fmt12(p[1])):'still on'}${p[1]?' · '+fmtMins(Math.max(0,parseTimeMins(p[1])-parseTimeMins(p[0]))):''}</li>`).join('')}</ul></div>`;
   if(r&&r.punchIn) h+=`<div style="font-size:13px">In <b>${hx(fmt12(r.punchIn.time))}</b>${r.punchIn.area?' · '+hx(r.punchIn.area):''}<br>Out <b>${r.punchOut?hx(fmt12(r.punchOut.time))+autoPill(r):'—'}</b>${r.punchOut&&r.punchOut.area?' · '+hx(r.punchOut.area):''}${I.mins?'<br>Hours <b>'+fmtMins(I.mins)+'</b>':''}${+r.awayMin?'<br>Away from the place (not counted) <b>'+fmtMins(+r.awayMin)+'</b>':''}</div>`;
   if(I.tasks.length) h+='<div class="hm-h2" style="margin-top:10px">Tasks</div><ul class="mm-list">'+I.tasks.map(x=>`<li><b>${hx(x.label)}</b>${x.client?' · '+hx(x.client):''}<br><small>${clk(x.startAt)}${x.endAt?' – '+clk(x.endAt):' · '+hx(x.status)} · ${fmtMins(x.activeMin)}</small>${x.outcome?'<br><small>'+hx(x.outcome)+'</small>':''}</li>`).join('')+'</ul>';
   if(I.meets.length) h+='<div class="hm-h2" style="margin-top:10px">Meetings</div><ul class="mm-list">'+I.meets.map(x=>`<li><b>${hx(x.customer||'Meeting')}</b>${x.purpose?' · '+hx(x.purpose):''}<br><small>${clk(x.startAt)}${x.endAt?' – '+clk(x.endAt):''}${x.activeMin?' · '+fmtMins(x.activeMin):''}</small>${x.outcome?'<br><small>'+hx(x.outcome)+'</small>':''}</li>`).join('')+'</ul>';
   if(I.pers.length) h+='<div class="hm-h2" style="margin-top:10px">Breaks / personal work (not counted)</div><ul class="mm-list">'+I.pers.map(m=>`<li>${hx(fmt12(m.outTime))}${m.backTime?' – '+hx(fmt12(m.backTime)):''}${m.note?' · '+hx(m.note):''}</li>`).join('')+'</ul>';
-  if(_mm.tasks===null&&r) h+='<div style="font-size:11.5px;color:var(--soft);margin-top:8px">Task details are loading or not available yet.</div>';
-  document.getElementById('modalTitle').textContent=new Date(ds+'T12:00:00').toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'});
-  document.getElementById('modalBody').innerHTML=h;
+  if(tasksNull&&r) h+='<div style="font-size:11.5px;color:var(--soft);margin-top:8px">Task details are loading or not available yet.</div>';
+  document.getElementById('modalTitle').textContent=(X&&X.emp.name?X.emp.name+' · ':'')+new Date(ds+'T12:00:00').toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'});
+  document.getElementById('modalBody').innerHTML=h+(extra||'');
   document.getElementById('detailModal').classList.add('open');
 }
 function mmPdf(){
@@ -6851,6 +6891,7 @@ function supLogout(){ stopSafetyWatch(); currentSupervisor=null; if(_tok){ viaEm
    ADMIN TABS
 ══════════════════════════════════════════════════════════════ */
 function switchTab(tab){
+  if(tab!=='live'&&!window._tabBack&&window._liveBack){ window._liveBack=null; const lb=document.getElementById('lvBack'); if(lb) lb.remove(); }   // left Live another way: its Back button goes
   document.querySelectorAll('#adminScreen .tab-btn').forEach(b=>b.classList.toggle('active',b.getAttribute('onclick')==="switchTab('"+tab+"')"));
   try{ const ab=document.querySelector('.tab-btn.active'); if(ab&&ab.scrollIntoView&&innerWidth<1024) ab.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'}); }catch(e){}
   try{ const ab=document.querySelector('#adminScreen .tab-btn.active'), row=ab&&ab.parentNode; if(ab&&innerWidth>=1024&&row.scrollHeight>row.clientHeight){ const top=ab.offsetTop, bot=top+ab.offsetHeight; if(top<row.scrollTop||bot>row.scrollTop+row.clientHeight) row.scrollTop=Math.max(0,top-(row.clientHeight-ab.offsetHeight)/2); } }catch(e){}
@@ -6859,7 +6900,7 @@ function switchTab(tab){
   if(pane) pane.classList.add('active');
   if(tab==='attendance') loadAttTab();
   if(tab==='live'){ lvSiteOpen(); liveStart(); } else liveStop();
-  if(tab==='monthly')    initMonthly();
+  if(tab==='monthly'&&!window._tabBack) initMonthly();
   if(tab==='leaves')     loadLeavesTab();
   if(tab==='overtime')   loadOtTab();
   if(tab==='petrol')     loadPetrolTab();
@@ -9245,11 +9286,11 @@ function erCal(A,pfx){
     for(let d=1; d<=n; d++){ const ds=ym+'-'+String(d).padStart(2,'0'), r=by[ds];
       if(!r){ cells+=`<span class="er-c er-c0">${d}</span>`; continue; }
       const cls=r.cls==='off'&&r.i?'offw':r.cls, tip=erDay(ds)+' · '+(r.cls==='off'&&r.i?'Worked on '+(r.w||'a day off'):lbl[r.cls]||'')+(r.i?' · in '+fmt12m(r.i)+(r.o?' · out '+fmt12m(r.o):' · no punch-out'):'')+(r.w&&r.cls!=='off'?' · '+(LEAVE_TYPES[r.w]||r.w):'');
-      cells+=go?`<button type="button" class="er-c er-${cls}" title="${hx(tip)}" onclick="attLive('${esc(String(A.emp.id))}','${ds}')">${d}</button>`:`<span class="er-c er-${cls}" title="${hx(tip)}">${d}</span>`; }
+      cells+=go?`<button type="button" class="er-c er-${cls}" title="${hx(tip)}" onclick="whyGo('${esc(String(A.emp.id))}','${ds}')">${d}</button>`:`<span class="er-c er-${cls}" title="${hx(tip)}">${d}</span>`; }
     html+=`<div class="er-mon"><div class="er-mon-h">${erMn(ym)}</div><div class="er-wk">${ER_WD.map(w=>'<span>'+w[0]+'</span>').join('')}</div><div class="er-grid">${cells}</div></div>`;
     const nx=new Date(y,m,1); ym=nx.getFullYear()+'-'+String(nx.getMonth()+1).padStart(2,'0');
   }
-  return html+`</div><div class="er-leg">${[['ok','Present'],['late','Late'],['half','Half day'],['leave','Leave'],['absent','Absent'],['off','Sunday / holiday'],['offw','Worked on a day off']].map(([k,l])=>`<span><i class="er-c er-${k}"></i>${l}</span>`).join('')}${go?' · Tap a day to open it in Live.':''}</div>`;
+  return html+`</div><div class="er-leg">${[['ok','Present'],['late','Late'],['half','Half day'],['leave','Leave'],['absent','Absent'],['off','Sunday / holiday'],['offw','Worked on a day off']].map(([k,l])=>`<span><i class="er-c er-${k}"></i>${l}</span>`).join('')}${go?' · Tap a day to see that whole day.':''}</div>`;
 }
 /* Punch-in and punch-out time of every day, with the late line, so a drift later or earlier is easy to see */
 function erTimeSvg(A){
@@ -9881,10 +9922,10 @@ document.addEventListener('keydown',e=>{
 init();
 </script>
 <script src="firebase-config.js"></script>
-<script>window.AMK_PAGE_VERSION='2027-01-01.4';</script>
-<script src="notify.js?v=2027-01-01.4"></script>
-<script src="appstore.js?v=2027-01-01.4"></script>
-<script src="policy-lib.js?v=2027-01-01.4"></script>
+<script>window.AMK_PAGE_VERSION='2027-01-01.5';</script>
+<script src="notify.js?v=2027-01-01.5"></script>
+<script src="appstore.js?v=2027-01-01.5"></script>
+<script src="policy-lib.js?v=2027-01-01.5"></script>
 <script>
 /* ══════════════════════════════════════════════════════════════
    POLICIES — legal pages and HR rules.
