@@ -714,6 +714,8 @@ tr.per-on td{background:var(--accentBg)}.per-tk{width:17px;height:17px;cursor:po
 @media(min-width:900px){#detailModal .modal-box:has(.sal-why){max-width:min(1120px,94vw);max-height:94vh}#detailModal .sal-why{max-height:none;overflow:visible;columns:2;column-gap:28px;column-rule:1px solid var(--border)}#detailModal .sal-why li{break-inside:avoid;font-size:12.5px;padding:4px 0}#detailModal .sal-why li.why-go{margin:0;padding-left:6px;padding-right:6px}}
 @media(min-width:900px) and (max-height:760px){#detailModal .sal-why li{padding:2px 0;font-size:12px}}
 .sal-fx{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 6px}.sal-fx-l{font-size:12px;font-weight:700;color:var(--soft)}.sal-fx select,.sal-fx input{width:auto!important;flex:none;margin:0!important;height:36px!important;padding:0 10px;border:1px solid var(--border2);border-radius:10px;background:#fff;font-family:inherit;font-size:13px}.sal-fx input{width:110px!important}.sal-fx-b{height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--border2);background:var(--surface);font-family:inherit;font-weight:700;font-size:12.5px;cursor:pointer;color:inherit}.sal-fx-b:hover{border-color:var(--accent);color:var(--accent)}.sal-fx-cols{background:var(--accentBg);border-color:var(--accent);color:var(--accent)}.sal-fx-sp{flex:1}.sal-fx-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 6px 5px 11px;border-radius:999px;background:var(--accentBg);border:1px solid var(--accent);font-size:12.5px;font-weight:600}.sal-fx-chip button{border:none;background:none;cursor:pointer;color:var(--soft);font-size:12px}.sal-th{cursor:pointer;user-select:none}.sal-th:hover{color:var(--accent)}th.sal-hi,td.sal-hi{background:#eef6f3}.sal-pick,.sal-th-pick{display:flex;gap:8px;align-items:flex-start;cursor:pointer}.sal-pick input,.sal-th-pick input{width:16px;height:16px;margin:2px 0 0;accent-color:var(--accent);flex:none}.sal-note{font-size:10.5px;color:var(--soft);white-space:normal;display:block;min-width:220px}.sal-td-note{white-space:normal}.scp-pre{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.scp-pre button{padding:6px 12px;border-radius:999px;border:1px solid var(--border2);background:var(--surface);font-family:inherit;font-weight:600;font-size:12.5px;cursor:pointer;color:inherit}.scp-pre button:hover{border-color:var(--accent);color:var(--accent)}.scp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px 18px}.scp-g{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--soft);margin-bottom:4px}.scp-c{display:flex;gap:8px;align-items:center;padding:4px 0;font-size:13px;cursor:pointer}.scp-c input{width:16px;height:16px;margin:0;accent-color:var(--accent)}.scp-c span{color:var(--soft);font-size:11px}.scp-n{font-size:11.5px;color:var(--soft);margin-top:12px}#detailModal .modal-box:has(.scp-grid){max-width:min(760px,94vw)}
+.tag-ask{background:#FBE7C6;color:#8a4b07}.st-f button.st-f-ask{border-color:#B45309;color:#8a4b07}.st-ask{border:1px solid #E8B86B;background:#FFF7EA;border-radius:12px;padding:10px 12px;margin:0 0 10px;font-size:13px}.st-ask-r{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 0;border-top:1px solid #F1D9AE;margin-top:6px}.st-ask-s{color:var(--soft);font-size:11.5px}
+.sal-none{font-size:12.5px;color:#5b4a2a;background:#FFF7EA;border:1px solid #F1D9AE;border-radius:10px;padding:8px 12px;margin:0 0 8px;line-height:1.5}
 </style>
 <style id="wmCss">
 /* Work Mode: one clean block (Work ON → mode → purpose / task → run, pause, stop → Work OFF). Glass look comes from the app's own surface tokens. */
@@ -2530,6 +2532,7 @@ body.rec-on{padding-top:calc(40px + env(safe-area-inset-top,0px))}
         <div><label style="margin:0 0 4px">Half day if punch-in after</label><input type="text" id="ruHalf" placeholder="11:00 AM"></div>
         <div><label style="margin:0 0 4px">Late marks that cost a half day</label><input type="number" id="ruLateN" min="0" placeholder="3 (0 = off)"></div>
         <div><label style="margin:0 0 4px">Minimum days present to receive salary</label><input type="number" id="ruOffMin" min="0" max="31" placeholder="15 (0 = off)"></div>
+        <div><label style="margin:0 0 4px">Pause an ID not used for this many days</label><input type="number" id="ruIdle" min="0" max="90" placeholder="10 (0 = off)"><div style="font-size:11px;color:var(--soft);margin-top:3px">The person must ask an admin to allow it again. Approved leave does not count.</div></div>
         <div><label style="margin:0 0 4px">Location tracking stops at</label><input type="text" id="ruEnd" placeholder="07:30 PM"></div>
         <div><label style="margin:0 0 4px">Office ends at <span style="font-weight:400;color:var(--soft)">(overtime can start after)</span></label><input type="text" id="ruOffEnd" placeholder="06:30 PM"></div>
         <div><label style="margin:0 0 4px">Low battery alert at (%)</label><input type="number" id="ruBatt" min="5" max="50" placeholder="15"></div>
@@ -4087,6 +4090,14 @@ async function setEmpModes(id,useDefault){
   try{ const r=USE_SHEETS?await api('setWorkModes',{id,modes,useDefault:!!useDefault}):{workModes:modes.join(',')}; e.workModes=r&&r.workModes!==undefined?r.workModes:modes.join(','); saveCache(); box.innerHTML=edWmHtml(e); }
   catch(err){ alert('Error: '+err.message); box.innerHTML=edWmHtml(e); }
 }
+/* Switch a person's ID and password off or on, or allow an ID that was paused for not being used */
+async function setLogin(id,state){
+  const e=(_D.employees||[]).find(x=>String(x.id)===String(id)); if(!e) return;
+  if(state==='off'&&!confirm('Switch off the ID of '+e.name+'?\n\nThey will be signed out on every phone and cannot sign in until you switch it on again. Their attendance history stays. They will not appear on the salary sheet for months with no attendance.')) return;
+  try{ if(USE_SHEETS) await api('setLoginState',{id,state}); if(state==='off'){ e.loginOff='1'; e.loginOffAt=new Date().toISOString().slice(0,10); } else { e.loginOff=''; e.loginOffAt=''; e.idleAsk=''; e.lastSignIn=new Date().toISOString(); } saveCache(); }
+  catch(err){ alert('Error: '+err.message); return; }
+  try{ fmClose(); }catch(x){} empFilter();
+}
 async function setEmpCat(id,val){
   try{ if(USE_SHEETS) await api('setCategory',{id,category:val}); const e=(_D.employees||[]).find(x=>String(x.id)===String(id)); if(e){ e.category=val; const b=document.getElementById('edWm_'+id); if(b) b.innerHTML=edWmHtml(e); } saveCache(); }
   catch(err){ alert('Error: '+err.message); renderEmpList(); }
@@ -4149,7 +4160,7 @@ function payRules(){ const s=_D.settings||{}; return {halfAfter:s.halfDayAfter?p
 function isHalfDay(r){ const x=payRules(); return x.halfAfter!==null&&!!(r&&r.punchIn)&&parseTimeMins(r.punchIn.time)>x.halfAfter; }
 function initRules(){
   const s=_D.settings||{}, g=id=>document.getElementById(id); if(!g('ruHalf')) return;
-  g('ruHalf').value=s.halfDayAfter||''; g('ruLateN').value=s.lateToHalf||''; if(g('ruOffMin')) g('ruOffMin').value=s.offPayMin||''; g('ruEnd').value=s.trackEnd||'07:30 PM'; if(g('ruOffEnd')) g('ruOffEnd').value=s.officeEnd||'06:30 PM';
+  g('ruHalf').value=s.halfDayAfter||''; g('ruLateN').value=s.lateToHalf||''; if(g('ruOffMin')) g('ruOffMin').value=s.offPayMin||''; if(g('ruIdle')) g('ruIdle').value=s.idleLockDays===undefined||s.idleLockDays===''?10:s.idleLockDays; g('ruEnd').value=s.trackEnd||'07:30 PM'; if(g('ruOffEnd')) g('ruOffEnd').value=s.officeEnd||'06:30 PM';
   g('ruBatt').value=s.lowBattery||15; g('ruSilent').value=s.silentMinsAll||150; g('ruTrack').checked=s.trackAll!=='0';
 }
 async function saveRules(){
@@ -4159,7 +4170,7 @@ async function saveRules(){
   if(!end){ err.textContent='Tracking stop time like 07:30 PM.'; err.classList.add('show'); return; }
   const offEnd=g('ruOffEnd')?normTime(g('ruOffEnd').value):'06:30 PM';
   if(!offEnd){ err.textContent='Office end time like 06:30 PM.'; err.classList.add('show'); return; }
-  const settings={halfDayAfter:hn,lateToHalf:String(Math.max(0,parseInt(g('ruLateN').value)||0)),offPayMin:String(Math.min(31,Math.max(0,parseInt(g('ruOffMin').value)||0))),trackEnd:end,officeEnd:offEnd,lowBattery:String(Math.min(50,Math.max(5,parseInt(g('ruBatt').value)||15))),silentMinsAll:String(Math.max(60,parseInt(g('ruSilent').value)||150)),trackAll:g('ruTrack').checked?'1':'0'};
+  const settings={idleLockDays:(()=>{ const v=String((g('ruIdle')||{}).value||'').trim(); return v===''?'10':String(Math.min(90,Math.max(0,parseInt(v)||0))); })(),halfDayAfter:hn,lateToHalf:String(Math.max(0,parseInt(g('ruLateN').value)||0)),offPayMin:String(Math.min(31,Math.max(0,parseInt(g('ruOffMin').value)||0))),trackEnd:end,officeEnd:offEnd,lowBattery:String(Math.min(50,Math.max(5,parseInt(g('ruBatt').value)||15))),silentMinsAll:String(Math.max(60,parseInt(g('ruSilent').value)||150)),trackAll:g('ruTrack').checked?'1':'0'};
   loading(true,'Saving…');
   try{ if(USE_SHEETS) await api('saveSettings',{settings}); _D.settings=Object.assign({},_D.settings,settings); saveCache(); loading(false); ok.textContent='✅ Saved.'; ok.classList.add('show'); }
   catch(e){ loading(false); err.textContent=e.message; err.classList.add('show'); }
@@ -4198,13 +4209,16 @@ async function payrollBuild(){
   const emps=(await getEmployees()).filter(e=>onRoll(e,start)); let pendDays=0;
   const ptBy={}; (d.petrol||[]).forEach(t=>{ const k=key(t.empId), o=ptBy[k]=ptBy[k]||{km:0,amt:0,pend:0,list:[]}; if(t.status==='approved'){ o.km+=+t.km||0; o.amt+=+t.amount||0; o.list.push(t); } else if(t.status==='pending') o.pend+=+t.km||0; });
   const otBy={}, otList={}; (d.overtime||[]).forEach(o=>{ if(o.status==='approved'){ otBy[key(o.empId)]=(otBy[key(o.empId)]||0)+(o.approvedMins||0); (otList[key(o.empId)]=otList[key(o.empId)]||[]).push({d:o.date||String(o.startedAt||'').slice(0,10),m:o.approvedMins||0,why:o.reason||''}); } });
-  const list=emps.map(e=>{
-    const m=monthStory(e,byEmp[key(e.id)]||{},start,end,R); pendDays+=m.pend;
+  let list=emps.map(e=>{
+    const m=monthStory(e,byEmp[key(e.id)]||{},start,end,R); pendDays+=m.pend; m.loginOff=String(e.loginOff||'')==='1';
     const pt=ptBy[key(e.id)]||{km:0,amt:0,pend:0,list:[]};
     const bkl=Object.values(byEmp[key(e.id)]||{}).filter(r=>r.date>=start&&r.date<=end&&r.breaks&&r.breaks.over>0).map(r=>({date:r.date,over:+r.breaks.over,b:r.breaks})).sort((a,b)=>a.date<b.date?-1:1);
     return Object.assign(m,{bko:bkl.reduce((t,x)=>t+x.over,0),bkl,ot:otBy[key(e.id)]||0,ots:otList[key(e.id)]||[],pkm:Math.round(pt.km*10)/10,pamt:Math.round(pt.amt*100)/100,ppend:Math.round(pt.pend*10)/10,pl:pt.list});
   }).sort((a,b)=>(b.full+b.half*0.5)-(a.full+a.half*0.5)||b.payable-a.payable||(a.name<b.name?-1:1));   // most present first, least present at the bottom
-  return {month:mv,end,list,R,pendDays,anyNoMode:list.some(x=>x.nomode>0),anyPetrol:list.some(x=>x.pkm>0||x.ppend>0),anyBreak:list.some(x=>x.bko>0)};
+  /* Nobody with no attendance at all in the month (no punch-in, no half day, no leave, no Sunday work): an ID switched off, or someone who stopped coming. They stay in Attendance; here they are set aside. */
+  const none=list.filter(e=>e.full+e.half+e.leave+(e.offw||0)===0), all=list;
+  list=window._salShowNone?all:all.filter(e=>!none.includes(e));
+  return {month:mv,end,list,none,R,pendDays,anyNoMode:list.some(x=>x.nomode>0),anyPetrol:list.some(x=>x.pkm>0||x.ppend>0),anyBreak:list.some(x=>x.bko>0)};
 }
 const fmtD=n=>Number.isInteger(n)?String(n):n.toFixed(1);
 const salCat=c=>c==='field'?'🚗 Field':c==='wfh'?'🏠 Work From Home':'🏢 Office / Factory';   // the staff type set in the Staff tab
@@ -4396,7 +4410,7 @@ async function payrollShow(){
   const el=document.getElementById('salContent'); el.innerHTML='<div class="empty">⏳ Working it out…</div>';
   try{
     const r=await payrollBuild(); window._payroll=r; _salPick.clear(); _salFx=[]; _salSortK='';
-    el.innerHTML=salFilterBar(r)+'<div id="salTbl"></div>'+`<div style="font-size:11px;color:var(--soft);margin-top:6px">👆 Tap any number to see the days behind it.</div><div style="font-size:11px;color:var(--soft);margin-top:6px">Counted up to ${r.end}. Half day: ${r.R.halfAfter===null?'rule off':'punch-in after '+_D.settings.halfDayAfter}. Late cut: ${r.R.lateN?'every '+r.R.lateN+' late marks = ½ day':'rule off'}. Payable = calendar days − absences − ½ per half day − late cut. Approved leave is paid.${r.R.offMin?' Anyone present fewer than '+r.R.offMin+' days in a finished month (half day = ½, approved leave counts) gets 0 payable days.':''} Office / Field / WFH / Factory = days punched in on that work mode (a day that switched mode counts under the mode it ended with).Full days = full days present + approved leave + Sundays and holidays. Days cut = absent + ½ per half day + late cut. Tap Days to see every day of the month. Days before someone's joining date are not counted.</div>${r.pendDays?`<div class="msg msg-error show" style="margin-top:8px">⚠️ ${r.pendDays} day${r.pendDays>1?'s':''} of leave still waiting for approval are counted as absent. Approve or reject them in the Leaves tab, then press Show again.</div>`:''}`;
+    el.innerHTML=salFilterBar(r)+(r.none.length?`<div class="sal-none">${window._salShowNone?`Showing everyone, with the ${r.none.length} ${r.none.length===1?'person':'people'} who had no attendance this month.`:`<b>${r.none.length} ${r.none.length===1?'person is':'people are'} not on this sheet</b> because they had no attendance at all this month (no punch-in and no leave)${r.none.some(e=>e.loginOff)?', or their ID is switched off':''}: ${r.none.map(e=>hx(e.name)).join(', ')}.`} <button type="button" class="link-btn" onclick="window._salShowNone=!window._salShowNone;payrollShow()">${window._salShowNone?'Hide them':'Show them too'}</button></div>`:'')+'<div id="salTbl"></div>'+`<div style="font-size:11px;color:var(--soft);margin-top:6px">👆 Tap any number to see the days behind it.</div><div style="font-size:11px;color:var(--soft);margin-top:6px">Counted up to ${r.end}. Half day: ${r.R.halfAfter===null?'rule off':'punch-in after '+_D.settings.halfDayAfter}. Late cut: ${r.R.lateN?'every '+r.R.lateN+' late marks = ½ day':'rule off'}. Payable = calendar days − absences − ½ per half day − late cut. Approved leave is paid.${r.R.offMin?' Anyone present fewer than '+r.R.offMin+' days in a finished month (half day = ½, approved leave counts) gets 0 payable days.':''} Office / Field / WFH / Factory = days punched in on that work mode (a day that switched mode counts under the mode it ended with).Full days = full days present + approved leave + Sundays and holidays. Days cut = absent + ½ per half day + late cut. Tap Days to see every day of the month. Days before someone's joining date are not counted.</div>${r.pendDays?`<div class="msg msg-error show" style="margin-top:8px">⚠️ ${r.pendDays} day${r.pendDays>1?'s':''} of leave still waiting for approval are counted as absent. Approve or reject them in the Leaves tab, then press Show again.</div>`:''}`;
     salRender();
   }catch(e){ el.innerHTML='<div class="msg msg-error show">'+e.message+'</div>'; }
 }
@@ -7462,11 +7476,14 @@ async function signOutPhones(id){
 }
 function empFilter(){
   const all=window._empView||[], qEl=document.getElementById('empQ'); if(qEl) window._empQ=qEl.value;
-  const q=(window._empQ||'').trim().toLowerCase(), f=window._empF||'all', isRes=e=>String(e.status||'')==='resigned';
-  const nAct=all.filter(e=>!isRes(e)).length, nRes=all.length-nAct;
+  const q=(window._empQ||'').trim().toLowerCase(), f=window._empF||'all', isRes=e=>String(e.status||'')==='resigned', isOff=e=>String(e.loginOff||'')==='1', isAsk=e=>!!String(e.idleAsk||'')&&!isOff(e)&&!isRes(e);
+  const grp=e=>isRes(e)?'resigned':isOff(e)?'off':isAsk(e)?'ask':'active';
+  const cnt=k=>all.filter(e=>grp(e)===k).length;
   const fe=document.getElementById('empF');
-  if(fe) fe.innerHTML=[['all','All',all.length],['active','Active',nAct],['resigned','Resigned',nRes]].filter(x=>x[0]!=='resigned'||nRes).map(x=>`<button type="button" class="${f===x[0]?'on':''}" onclick="window._empF='${x[0]}';empFilter()">${x[1]} <b>${x[2]}</b></button>`).join('');
-  const rows=all.filter(e=>(f==='all'||(f==='resigned')===isRes(e))&&(!q||[e.name,e.id,e.phone,e.designation,e.email].join(' ').toLowerCase().indexOf(q)>=0));
+  if(fe) fe.innerHTML=[['all','All',all.length],['active','Active',cnt('active')],['ask','Waiting for permission',cnt('ask')],['off','ID switched off',cnt('off')],['resigned','Resigned',cnt('resigned')]].filter(x=>x[0]==='all'||x[0]==='active'||x[2]).map(x=>`<button type="button" class="${f===x[0]?'on':''}${x[0]==='ask'?' st-f-ask':''}" onclick="window._empF='${x[0]}';empFilter()">${x[1]} <b>${x[2]}</b></button>`).join('');
+  const rows=all.filter(e=>(f==='all'||grp(e)===f)&&(!q||[e.name,e.id,e.phone,e.designation,e.email].join(' ').toLowerCase().indexOf(q)>=0));
+  const asks=all.filter(isAsk), ab=document.getElementById('empAsk');
+  if(ab) ab.innerHTML=asks.length?`<div class="st-ask"><b>🔒 ${asks.length} ${asks.length===1?'person is':'people are'} waiting for permission to use the app again.</b> Their ID was not used for ${hx(String((_D.settings||{}).idleLockDays||10))} days.${asks.map(e=>`<div class="st-ask-r"><span>${hx(e.name)} · ${hx(e.id)}${e.lastSignIn?` <span class="st-ask-s">last used ${hx(String(e.lastSignIn).slice(0,10))}</span>`:''}</span><span><button type="button" class="key-btn" onclick="setLogin('${esc(String(e.id))}','allow')">✅ Allow</button> <button type="button" class="key-btn" onclick="setLogin('${esc(String(e.id))}','off')">⛔ Switch off ID</button></span></div>`).join('')}</div>`:'';
   const box=document.getElementById('empRows'); if(!box) return;
   const sig=q+'|'+f; if(window._empSig!==sig){ window._empSig=sig; window._empN=10; }
   const shown=rows.slice(0,window._empN||10);
@@ -7474,7 +7491,7 @@ function empFilter(){
     const res=isRes(e), pend=trackOn()&&!e.trackConsent;
     const l1=[hx(e.id),e.designation?hx(e.designation):''].filter(Boolean).join(' · ');
     const l2=[e.phone?`<a href="tel:${hx(e.phone)}">${hx(e.phone)}</a>`:'',e.email?`<span class="st-mail">${hx(e.email)}</span>`:''].filter(Boolean).join('');
-    const badge=res?`<span class="tag tag-off" style="margin-left:6px" title="${e.lastWorkingDay?'Last working day '+e.lastWorkingDay:''}">Resigned${e.lastWorkingDay?' · LWD '+e.lastWorkingDay:''}</span>`:'';
+    const badge=res?`<span class="tag tag-off" style="margin-left:6px" title="${e.lastWorkingDay?'Last working day '+e.lastWorkingDay:''}">Resigned${e.lastWorkingDay?' · LWD '+e.lastWorkingDay:''}</span>`:isOff(e)?'<span class="tag tag-off" style="margin-left:6px">ID switched off</span>':isAsk(e)?'<span class="tag tag-ask" style="margin-left:6px">Waiting for permission</span>':'';
     return `<div class="list-item st-row${res?' st-res':''}"><div class="ph-row">${avSm(e)}<div class="st-b"><div class="st-n">${hx(e.name)}${badge}${trackOn()&&!pend?'<span class="st-ok" title="Location notice accepted">📍</span>':''}</div><div class="st-s">${l1}</div>${l2?`<div class="st-s st-c">${l2}</div>`:''}${pend?'<div class="st-pend">⏳ Location notice not accepted yet</div>':''}</div></div><div class="emp-acts"><button class="org-act" onclick="empDash('${esc(e.id)}')">Open ›</button></div></div>`; }).join('')+(rows.length>shown.length?`<div class="st-more"><span>Showing ${shown.length} of ${rows.length}</span><button type="button" onclick="window._empN=(window._empN||10)+15;empFilter()">Show ${Math.min(15,rows.length-shown.length)} more</button></div>`:(rows.length>10?`<div class="st-more"><span>All ${rows.length} shown</span></div>`:'')):'<div class="saf-none">No staff match.</div>';
 }
 async function renderEmpList(){
@@ -7485,7 +7502,7 @@ async function renderEmpList(){
     const list=document.getElementById('empList');
     if(!emps.length){list.innerHTML='<div class="empty"><img class="eimg" src="img/empty-clipboard.webp" alt="" loading="lazy">No employees yet.</div>';return;}
     window._empView=emps; window._empQ=window._empQ||''; window._empF=window._empF||'all';
-    list.innerHTML=`<div class="st-tools"><input type="search" id="empQ" class="wr-q" autocomplete="off" placeholder="Search name, ID, phone or role" value="${hx(window._empQ)}" oninput="empFilter()"><div class="st-f" id="empF"></div></div><div id="empRows"></div>`;
+    list.innerHTML=`<div class="st-tools"><input type="search" id="empQ" class="wr-q" autocomplete="off" placeholder="Search name, ID, phone or role" value="${hx(window._empQ)}" oninput="empFilter()"><div class="st-f" id="empF"></div></div><div id="empAsk"></div><div id="empRows"></div>`;
     empFilter();
   }catch(e){loading(false);alert('Error: '+e.message);}
 }
@@ -7639,6 +7656,7 @@ function edDraw(d,e){
       row('Recordings','Ask this person to record a meeting, or listen to the recordings they sent.',`<div class="ed-btns"><button class="key-btn" onclick="recAsk('${esc(e.id)}')">🎙 Ask to record</button><button class="key-btn" onclick="recListOpen('${esc(e.id)}')">🎧 Listen</button></div>`));
   const acct=sec('🔐 Sign-in and access',
       row('Manage role','Make this person a Supervisor or Department Admin, or remove the role.',`<button class="key-btn" onclick="fmClose();empAccess('${esc(d.id)}')">🔐 Change role</button>`)
+     +row('ID and password',String(e.loginOff||'')==='1'?'<b style="color:var(--red)">Switched off</b>'+(e.loginOffAt?' on '+hx(String(e.loginOffAt).slice(0,10)):'')+'. This person cannot sign in. Their attendance history is kept.':e.idleAsk?'<b style="color:var(--amber)">Paused</b>: the ID was not used for many days, and this person is asking to use it again.':'On. Switch it off to stop this person signing in, without marking them resigned.',String(e.loginOff||'')==='1'?`<button class="key-btn" onclick="setLogin('${esc(e.id)}','on')">✅ Switch on ID</button>`:e.idleAsk?`<button class="key-btn" onclick="setLogin('${esc(e.id)}','allow')">✅ Allow again</button> <button class="key-btn" onclick="setLogin('${esc(e.id)}','off')">⛔ Switch off</button>`:`<button class="key-btn" style="color:var(--red)" onclick="setLogin('${esc(e.id)}','off')">⛔ Switch off ID</button>`)
      +row('Password','Give this person a new password if they forgot it.',`<button class="key-btn" onclick="resetEmpPass('${esc(e.id)}')">🔑 Reset password</button>`)
      +(USE_SHEETS?row('Phones','Signs this person out on every phone. Use it if a phone is lost or changed.',`<button class="key-btn" onclick="signOutPhones('${esc(e.id)}')">📵 Sign out all phones</button>`):'')
      +(e.photo?row('Profile photo','Remove a wrong or unclear photo.',`<button class="key-btn" onclick="adminClearPhoto('${esc(e.id)}')">🖼 Remove photo</button>`):''));
@@ -9863,10 +9881,10 @@ document.addEventListener('keydown',e=>{
 init();
 </script>
 <script src="firebase-config.js"></script>
-<script>window.AMK_PAGE_VERSION='2027-01-01.3';</script>
-<script src="notify.js?v=2027-01-01.3"></script>
-<script src="appstore.js?v=2027-01-01.3"></script>
-<script src="policy-lib.js?v=2027-01-01.3"></script>
+<script>window.AMK_PAGE_VERSION='2027-01-01.4';</script>
+<script src="notify.js?v=2027-01-01.4"></script>
+<script src="appstore.js?v=2027-01-01.4"></script>
+<script src="policy-lib.js?v=2027-01-01.4"></script>
 <script>
 /* ══════════════════════════════════════════════════════════════
    POLICIES — legal pages and HR rules.
