@@ -711,6 +711,8 @@ tr.per-on td{background:var(--accentBg)}.per-tk{width:17px;height:17px;cursor:po
 .att-wm{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:-2px 0 12px}.att-wm-l{font-size:12px;font-weight:700;color:var(--soft);margin-right:2px}.att-wm-c{padding:6px 12px;border-radius:999px;border:1px solid var(--border2);background:var(--surface);font-weight:600;font-size:12.5px;font-family:inherit;cursor:pointer;color:inherit}.att-wm-c b{margin-left:3px}.att-wm-c.on{background:var(--accentBg);border-color:var(--accent);color:var(--accent)}.att-wm-x{color:var(--soft)}
 .sal-sub{font-size:10px;font-weight:500;color:var(--soft);margin-top:1px;white-space:nowrap;text-transform:none;letter-spacing:0}.sal-off{color:#4d5b57;background:#E6EAE8;border-radius:5px;padding:0 5px}
 .wm-row.wm-n3{grid-template-columns:repeat(3,minmax(0,1fr))}.wm-row.wm-n2{grid-template-columns:repeat(2,minmax(0,1fr))}.wm-row.wm-n1{grid-template-columns:1fr}.ed-wm{display:flex;flex-wrap:wrap;gap:6px}.ed-wm-c{display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border:1px solid var(--border2);border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;background:var(--surface)}.ed-wm-c.on{border-color:var(--accent);background:var(--accentBg)}.ed-wm-c input{width:16px;height:16px;margin:0;accent-color:var(--accent)}.ed-wm-c svg{width:16px;height:16px}.ed-wm-n{font-size:11.5px;color:var(--soft);margin-top:6px}.link-btn{background:none;border:none;padding:0;color:var(--accent);font:inherit;font-weight:700;cursor:pointer;text-decoration:underline}
+@media(min-width:900px){#detailModal .modal-box:has(.sal-why){max-width:min(1120px,94vw);max-height:94vh}#detailModal .sal-why{max-height:none;overflow:visible;columns:2;column-gap:28px;column-rule:1px solid var(--border)}#detailModal .sal-why li{break-inside:avoid;font-size:12.5px;padding:4px 0}#detailModal .sal-why li.why-go{margin:0;padding-left:6px;padding-right:6px}}
+@media(min-width:900px) and (max-height:760px){#detailModal .sal-why li{padding:2px 0;font-size:12px}}
 </style>
 <style id="wmCss">
 /* Work Mode: one clean block (Work ON → mode → purpose / task → run, pause, stop → Work OFF). Glass look comes from the app's own surface tokens. */
@@ -9750,10 +9752,10 @@ document.addEventListener('keydown',e=>{
 init();
 </script>
 <script src="firebase-config.js"></script>
-<script>window.AMK_PAGE_VERSION='2027-01-01.1';</script>
-<script src="notify.js?v=2027-01-01.1"></script>
-<script src="appstore.js?v=2027-01-01.1"></script>
-<script src="policy-lib.js?v=2027-01-01.1"></script>
+<script>window.AMK_PAGE_VERSION='2027-01-01.2';</script>
+<script src="notify.js?v=2027-01-01.2"></script>
+<script src="appstore.js?v=2027-01-01.2"></script>
+<script src="policy-lib.js?v=2027-01-01.2"></script>
 <script>
 /* ══════════════════════════════════════════════════════════════
    POLICIES — legal pages and HR rules.
