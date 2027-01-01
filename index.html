@@ -709,6 +709,8 @@ tr.per-on td{background:var(--accentBg)}.per-tk{width:17px;height:17px;cursor:po
 .sal-why li.why-go{display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer;border-radius:6px;padding-left:6px;padding-right:6px;margin:0 -6px}.sal-why li.why-go:hover,.sal-why li.why-go:focus-visible{background:var(--accentBg);outline:none}.why-arr{color:var(--accent);font-weight:700;font-size:16px;flex:none}.why-sub{font-size:11.5px;color:var(--soft);margin-top:3px;line-height:1.5}
 .per-wm{display:inline-block;padding:1px 7px;border-radius:7px;background:var(--surface2,#eef3f1);font-size:11.5px;font-weight:600}
 .att-wm{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:-2px 0 12px}.att-wm-l{font-size:12px;font-weight:700;color:var(--soft);margin-right:2px}.att-wm-c{padding:6px 12px;border-radius:999px;border:1px solid var(--border2);background:var(--surface);font-weight:600;font-size:12.5px;font-family:inherit;cursor:pointer;color:inherit}.att-wm-c b{margin-left:3px}.att-wm-c.on{background:var(--accentBg);border-color:var(--accent);color:var(--accent)}.att-wm-x{color:var(--soft)}
+.sal-sub{font-size:10px;font-weight:500;color:var(--soft);margin-top:1px;white-space:nowrap;text-transform:none;letter-spacing:0}.sal-off{color:#4d5b57;background:#E6EAE8;border-radius:5px;padding:0 5px}
+.wm-row.wm-n3{grid-template-columns:repeat(3,minmax(0,1fr))}.wm-row.wm-n2{grid-template-columns:repeat(2,minmax(0,1fr))}.wm-row.wm-n1{grid-template-columns:1fr}.ed-wm{display:flex;flex-wrap:wrap;gap:6px}.ed-wm-c{display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border:1px solid var(--border2);border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;background:var(--surface)}.ed-wm-c.on{border-color:var(--accent);background:var(--accentBg)}.ed-wm-c input{width:16px;height:16px;margin:0;accent-color:var(--accent)}.ed-wm-c svg{width:16px;height:16px}.ed-wm-n{font-size:11.5px;color:var(--soft);margin-top:6px}.link-btn{background:none;border:none;padding:0;color:var(--accent);font:inherit;font-weight:700;cursor:pointer;text-decoration:underline}
 </style>
 <style id="wmCss">
 /* Work Mode: one clean block (Work ON → mode → purpose / task → run, pause, stop → Work OFF). Glass look comes from the app's own surface tokens. */
@@ -4069,8 +4071,21 @@ async function setEmpWT(id,val){
   try{ if(USE_SHEETS) await api('setWorkType',{id,workType:val}); const e=(_D.employees||[]).find(x=>String(x.id)===String(id)); if(e) e.workType=val; saveCache(); }
   catch(err){ alert('Error: '+err.message); renderEmpList(); }
 }
+/* Kinds of work one person may choose. No ticks saved = the default for the staff type (Field: Field, Office, Factory; WFH: WFH and Office; Office / Factory: all four). */
+function edWmHtml(e){
+  const own=String(e.workModes||'').split(',').filter(k=>MODE_KEYS.includes(k)), on=modesFor(e), id=esc(String(e.id));
+  return `<div class="ed-wm">${WM_MODES.map(m=>`<label class="ed-wm-c${on.includes(m.k)?' on':''}"><input type="checkbox" ${on.includes(m.k)?'checked':''} onchange="setEmpModes('${id}')" data-k="${m.k}"> ${WMI[m.k]||''} ${hx(m.t)}</label>`).join('')}</div>
+    <div class="ed-wm-n">${own.length?`Set by hand for this person. <button type="button" class="link-btn" onclick="setEmpModes('${id}',true)">Go back to the default for the staff type</button>`:'Default for the staff type. Tick or untick to set it by hand.'}</div>`;
+}
+async function setEmpModes(id,useDefault){
+  const box=document.getElementById('edWm_'+id), e=(_D.employees||[]).find(x=>String(x.id)===String(id)); if(!box||!e) return;
+  const modes=useDefault?[]:[...box.querySelectorAll('input[data-k]')].filter(x=>x.checked).map(x=>x.dataset.k);
+  if(!useDefault&&!modes.length){ alert('Tick at least one kind of work.'); box.innerHTML=edWmHtml(e); return; }
+  try{ const r=USE_SHEETS?await api('setWorkModes',{id,modes,useDefault:!!useDefault}):{workModes:modes.join(',')}; e.workModes=r&&r.workModes!==undefined?r.workModes:modes.join(','); saveCache(); box.innerHTML=edWmHtml(e); }
+  catch(err){ alert('Error: '+err.message); box.innerHTML=edWmHtml(e); }
+}
 async function setEmpCat(id,val){
-  try{ if(USE_SHEETS) await api('setCategory',{id,category:val}); const e=(_D.employees||[]).find(x=>String(x.id)===String(id)); if(e) e.category=val; saveCache(); }
+  try{ if(USE_SHEETS) await api('setCategory',{id,category:val}); const e=(_D.employees||[]).find(x=>String(x.id)===String(id)); if(e){ e.category=val; const b=document.getElementById('edWm_'+id); if(b) b.innerHTML=edWmHtml(e); } saveCache(); }
   catch(err){ alert('Error: '+err.message); renderEmpList(); }
 }
 async function setEmpDept(id,val){
@@ -4163,7 +4178,8 @@ function monthStory(e,by,start,end,R){
   const ded=R.lateN>0?Math.floor(late/R.lateN)*0.5:0;
   /* Minimum-attendance rule: in a finished month, a person with fewer than the minimum days (present, half = 0.5, approved leave) gets no salary for that month (payable = 0) */
   const need=R.offMin>0?(from>start?Math.min(R.offMin,Math.floor(cal/2)):R.offMin):0, here=full+half*0.5+leave, short=!!(R.complete&&need>0&&here<need), offCut=0, unpaid=short?cal:absent+half*0.5+ded;
-  return {id:e.id,name:e.name,dept:e.department||'',cat:String(e.category||''),cal,work,full,half,late,ded,leave,absent,unpaid,offCut,short,need,here,payable:cal-unpaid,office:st.office.length,field:st.field.length,wfh:st.wfh.length,factory:st.factory.length,nomode:st.nomode.length,ot:0,ots:[],notes:notes.join(' · '),st,from,lateAt:set.start+' + '+set.grace+' min',days,pend};
+  const offw=st.off.filter(x=>days[x.d]&&days[x.d].r).length;   // Sundays / holidays the person still came to work
+  return {id:e.id,name:e.name,dept:e.department||'',cat:String(e.category||''),cal,work,full,half,late,ded,leave,absent,unpaid,offCut,short,need,here,payable:cal-unpaid,fullPaid:full+leave+(cal-work),offw,office:st.office.length,field:st.field.length,wfh:st.wfh.length,factory:st.factory.length,nomode:st.nomode.length,ot:0,ots:[],notes:notes.join(' · '),st,from,lateAt:set.start+' + '+set.grace+' min',days,pend};
 }
 async function payrollBuild(){
   const mv=((document.getElementById('salMonth')||{}).value||document.getElementById('rptMonth').value||todayStr().slice(0,7)).trim(), mm=mv.match(/^(\d{4})-(\d{1,2})$/);
@@ -4206,8 +4222,16 @@ function salWhy(i,k,src){
   const S=e.st, day=d=>new Date(d+'T12:00:00').toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'});
   const li=(arr,f)=>whyList(arr,f,src?'':e.id);
   const R=r.R, io=x=>'<b>'+day(x.d)+'</b> · in at '+hx(fmt12m(x.t))+(x.o?' · out at '+hx(fmt12m(x.o)):(x.d<todayStr()?' · <span style="color:var(--amber)">no punch-out</span>':'')), late=io, late2=late;
+  const D=e.days||{}, dk=Object.keys(D).sort();
+  const one=ds=>{ const x=D[ds], rr=x.r, inn=rr&&rr.punchIn?rr.punchIn.time:'', out=rr&&rr.punchOut?rr.punchOut.time:'';
+    const stt=x.cls==='off'?'<span class="sal-off">'+hx(x.w||'Day off')+'</span>'+(rr?' · <b style="color:var(--accent)">came to work</b>':''):x.cls==='absent'?'<b style="color:var(--red)">Absent</b>'+(x.w?' · '+hx(x.w):''):x.cls==='leave'?'<span style="color:#6A3FA0">Leave'+(x.w?' ('+hx(LEAVE_TYPES[x.w]||x.w)+')':'')+'</span>':x.cls==='half'?'<span style="color:var(--amber)">Half day</span>':x.cls==='late'?'Present <span class="sal-late">late</span>':'Present';
+    return '<b>'+day(ds)+'</b> · '+stt+(inn?' · in '+hx(fmt12m(inn))+(out?' · out '+hx(fmt12m(out)):(ds<todayStr()?' · <span style="color:var(--amber)">no punch-out</span>':'')):''); };
+  const dayList=keys=>li(keys.map(d=>({d})),x=>one(x.d));
   const T={
-    cal:['Days',`${e.cal} calendar day${e.cal===1?'':'s'} counted, ${day(e.from)} to ${day(r.end)}${e.from>r.month+'-01'?' (from the joining date)':''}. Every calendar day is paid unless it is unpaid below.`],
+    cal:['Every day',`${e.cal} calendar day${e.cal===1?'':'s'}, ${day(e.from)} to ${day(r.end)}${e.from>r.month+'-01'?' (from the joining date)':''}. Each day with its punch-in and punch-out, Sundays and holidays too.`+dayList(dk)],
+    fullPaid:['Full days (Sundays and holidays included)',`${e.full} full day${e.full===1?'':'s'} present + ${e.leave} leave + ${e.cal-e.work} Sunday / holiday = <b>${e.fullPaid}</b> day${e.fullPaid===1?'':'s'} with nothing cut.${e.offw?` The person also came to work on ${e.offw} of the Sundays / holidays.`:''}`+dayList(dk.filter(d=>['ok','late','leave','off'].includes(D[d].cls)))],
+    cut:['Days cut',e.short?`The attendance is below the minimum of ${e.need} days, so the whole month is cut: <b>${e.cal}</b> days.`:`<div class="sal-sum">${e.absent} absent × 1 = ${e.absent}<br>${e.half} half day${e.half===1?'':'s'} × ½ = ${fmtD(e.half*0.5)}<br>Late cut (${e.late} late mark${e.late===1?'':'s'}${R.lateN?', every '+R.lateN+' = ½ day':''}) = ${fmtD(e.ded)}<br>= <b>${fmtD(e.unpaid)}</b> day${e.unpaid===1?'':'s'} cut</div>${e.cal} days − ${fmtD(e.unpaid)} cut = <b>${fmtD(e.payable)}</b> payable days.`+dayList(dk.filter(d=>['absent','half'].includes(D[d].cls)||(D[d].cls==='late'&&R.lateN)))],
+
     work:['Work days',`${e.cal} days − ${S.off.length} Sunday / holiday = <b>${e.work}</b> working days.`+li(S.off,x=>'<b>'+day(x.d)+'</b> · '+hx(x.w))],
     present:['Present (full days)',`${e.full} full day${e.full===1?'':'s'}. Late ones are marked.`+li(S.present,x=>io(x)+(x.late?' <span class="sal-late">late</span>':''))],
     half:['Half days',`Punch-in after ${hx((_D.settings||{}).halfDayAfter||'the half-day time')} counts as ½ day.`+li(S.half,late)],
@@ -4238,7 +4262,7 @@ function salFilterBar(r){
     <input id="sfQ" type="search" placeholder="🔍 Search name or ID" oninput="salRender()">
     <select id="sfDept" onchange="salRender()">${o('','All departments')}${depts.map(d=>o(d,d)).join('')}</select>
     <select id="sfCat" onchange="salRender()">${o('','All staff types')}${o('office','🏢 Office / Factory')}${o('field','🚗 Field')}${o('wfh','🏠 Work From Home')}</select>
-    <select id="sfShow" onchange="salRender()">${o('','Everyone')}${o('absent','Has absent days')}${o('late','Has late marks')}${o('half','Has half days')}${o('leave','Has leave')}${o('zero','Payable is 0')}${r.R.offMin?o('short','Below minimum days'):''}${r.anyPetrol?o('petrol','Has petrol'):''}${r.anyBreak?o('bko','Break time over'):''}</select>
+    <select id="sfShow" onchange="salRender()">${o('','Everyone')}${o('absent','Has absent days')}${o('late','Has late marks')}${o('half','Has half days')}${o('leave','Has leave')}${o('zero','Payable is 0')}${r.R.offMin?o('short','Below minimum days'):''}${o('offw','Worked on a Sunday / holiday')}${r.anyBreak?o('bko','Break time over'):''}</select>
     <select id="sfSort" onchange="salRender()">${o('present','Most present first')}${o('least','Least present first')}${o('pay','Payable: high to low')}${o('name','Name A to Z')}</select>
     <span id="sfCount" class="sal-flt-n"></span>
   </div>`;
@@ -4254,20 +4278,20 @@ function salRender(){
     if(ct&&(ct==='office'?(e.cat==='field'||e.cat==='wfh'):e.cat!==ct)) return false;
     if(sh==='absent'&&!e.absent) return false; if(sh==='late'&&!e.late) return false; if(sh==='half'&&!e.half) return false;
     if(sh==='leave'&&!e.leave) return false; if(sh==='zero'&&e.payable>0) return false; if(sh==='short'&&!e.short) return false;
-    if(sh==='petrol'&&!(e.pkm>0||e.ppend>0)) return false;
+    if(sh==='offw'&&!e.offw) return false;
     if(sh==='bko'&&!(e.bko>0)) return false;
     return true;
   };
   const cmp={present:(a,b)=>pres(b.e)-pres(a.e)||b.e.payable-a.e.payable,least:(a,b)=>pres(a.e)-pres(b.e)||a.e.payable-b.e.payable,pay:(a,b)=>b.e.payable-a.e.payable||pres(b.e)-pres(a.e),name:()=>0}[so]||(()=>0);
   const view=r.list.map((e,i)=>({e,i})).filter(x=>ok(x.e)).sort((a,b)=>cmp(a,b)||(a.e.name<b.e.name?-1:1));
   const n=document.getElementById('sfCount'); if(n) n.textContent=view.length===r.list.length?r.list.length+' people':'Showing '+view.length+' of '+r.list.length;
-  box.innerHTML=`${view.length?'':'<div class="empty" style="margin-top:10px">Nobody matches these filters.</div>'}<div class="sal-wrap"${view.length?'':' hidden'}><table class="tbl"><thead><tr><th>Employee</th><th>Days</th><th>Work days</th><th>Present</th><th>Half</th><th>Late</th><th>Late cut</th><th>Leave</th><th>Absent</th><th>Payable</th><th>OT hrs</th><th>🏢 Office</th><th>🚗 Field</th><th>🏠 WFH</th><th>🏭 Factory</th>${r.anyNoMode?'<th>Mode not set</th>':''}${r.anyPetrol?'<th>⛽ Petrol km</th><th>⛽ Petrol ₹</th>':''}${r.anyBreak?'<th>☕ Break over</th>':''}</tr></thead><tbody>${view.map(({e,i})=>`<tr><td><b>${hx(e.name)}</b><div style="color:var(--soft);font-size:11px">${hx(e.id)}${e.dept?' · '+hx(e.dept):''}</div><div class="sal-cat">${salCat(e.cat)}</div></td>${[['cal',e.cal],['work',e.work],['present',e.full],['half',e.half||''],['late',e.late||''],['ded',e.ded?'−'+fmtD(e.ded):''],['leave',e.leave||''],['absent',e.absent||''],['pay','<b>'+fmtD(e.payable)+'</b>'],['ot',e.ot?fmtMins(e.ot):''],['office',e.office||''],['field',e.field||''],['wfh',e.wfh||''],['factory',e.factory||'']].concat(r.anyNoMode?[['nomode',e.nomode||'']]:[]).concat(r.anyPetrol?[['pkm',e.pkm?fmtD(e.pkm):''],['pamt',e.pamt?'₹'+fmtRs(e.pamt):'']]:[]).concat(r.anyBreak?[['bko',e.bko?bkFmt(e.bko):'']]:[]).map(c=>c[1]===''?'<td></td>':`<td><button type="button" class="sal-tap" onclick="salWhy(${i},'${c[0]}')" title="Tap to see the days behind this number">${c[1]}</button></td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  box.innerHTML=`${view.length?'':'<div class="empty" style="margin-top:10px">Nobody matches these filters.</div>'}<div class="sal-wrap"${view.length?'':' hidden'}><table class="tbl"><thead><tr><th>Employee</th><th>Days</th><th title="Full days present + leave + Sundays and holidays: days with nothing cut">Full days<div class="sal-sub">with Sun &amp; holidays</div></th><th title="Absent + half days + late cut">Days cut</th><th>Work days</th><th>Present</th><th>Half</th><th>Late</th><th>Late cut</th><th>Leave</th><th>Absent</th><th>Payable</th><th>OT hrs</th><th>🏢 Office</th><th>🚗 Field</th><th>🏠 WFH</th><th>🏭 Factory</th>${r.anyNoMode?'<th>Mode not set</th>':''}${r.anyBreak?'<th>☕ Break over</th>':''}</tr></thead><tbody>${view.map(({e,i})=>`<tr><td><b>${hx(e.name)}</b><div style="color:var(--soft);font-size:11px">${hx(e.id)}${e.dept?' · '+hx(e.dept):''}</div><div class="sal-cat">${salCat(e.cat)}</div></td>${[['cal',e.cal],['fullPaid',e.fullPaid+(e.offw?'<div class="sal-sub">+'+e.offw+' worked on Sun / hol</div>':'')],['cut',e.unpaid?'−'+fmtD(e.unpaid):'0'],['work',e.work],['present',e.full],['half',e.half||''],['late',e.late||''],['ded',e.ded?'−'+fmtD(e.ded):''],['leave',e.leave||''],['absent',e.absent||''],['pay','<b>'+fmtD(e.payable)+'</b>'],['ot',e.ot?fmtMins(e.ot):''],['office',e.office||''],['field',e.field||''],['wfh',e.wfh||''],['factory',e.factory||'']].concat(r.anyNoMode?[['nomode',e.nomode||'']]:[]).concat(r.anyBreak?[['bko',e.bko?bkFmt(e.bko):'']]:[]).map(c=>c[1]===''?'<td></td>':`<td><button type="button" class="sal-tap" onclick="salWhy(${i},'${c[0]}')" title="Tap to see the days behind this number">${c[1]}</button></td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 }
 async function payrollShow(){
   const el=document.getElementById('salContent'); el.innerHTML='<div class="empty">⏳ Working it out…</div>';
   try{
     const r=await payrollBuild(); window._payroll=r;
-    el.innerHTML=salFilterBar(r)+'<div id="salTbl"></div>'+`<div style="font-size:11px;color:var(--soft);margin-top:6px">👆 Tap any number to see the days behind it.</div><div style="font-size:11px;color:var(--soft);margin-top:6px">Counted up to ${r.end}. Half day: ${r.R.halfAfter===null?'rule off':'punch-in after '+_D.settings.halfDayAfter}. Late cut: ${r.R.lateN?'every '+r.R.lateN+' late marks = ½ day':'rule off'}. Payable = calendar days − absences − ½ per half day − late cut. Approved leave is paid.${r.R.offMin?' Anyone present fewer than '+r.R.offMin+' days in a finished month (half day = ½, approved leave counts) gets 0 payable days.':''} Office / Field / WFH / Factory = days punched in on that work mode (a day that switched mode counts under the mode it ended with).${r.anyPetrol?' Petrol km and ₹ count approved trips only.':''} Days before someone's joining date are not counted.</div>${r.pendDays?`<div class="msg msg-error show" style="margin-top:8px">⚠️ ${r.pendDays} day${r.pendDays>1?'s':''} of leave still waiting for approval are counted as absent. Approve or reject them in the Leaves tab, then press Show again.</div>`:''}`;
+    el.innerHTML=salFilterBar(r)+'<div id="salTbl"></div>'+`<div style="font-size:11px;color:var(--soft);margin-top:6px">👆 Tap any number to see the days behind it.</div><div style="font-size:11px;color:var(--soft);margin-top:6px">Counted up to ${r.end}. Half day: ${r.R.halfAfter===null?'rule off':'punch-in after '+_D.settings.halfDayAfter}. Late cut: ${r.R.lateN?'every '+r.R.lateN+' late marks = ½ day':'rule off'}. Payable = calendar days − absences − ½ per half day − late cut. Approved leave is paid.${r.R.offMin?' Anyone present fewer than '+r.R.offMin+' days in a finished month (half day = ½, approved leave counts) gets 0 payable days.':''} Office / Field / WFH / Factory = days punched in on that work mode (a day that switched mode counts under the mode it ended with).Full days = full days present + approved leave + Sundays and holidays. Days cut = absent + ½ per half day + late cut. Tap Days to see every day of the month. Days before someone's joining date are not counted.</div>${r.pendDays?`<div class="msg msg-error show" style="margin-top:8px">⚠️ ${r.pendDays} day${r.pendDays>1?'s':''} of leave still waiting for approval are counted as absent. Approve or reject them in the Leaves tab, then press Show again.</div>`:''}`;
     salRender();
   }catch(e){ el.innerHTML='<div class="msg msg-error show">'+e.message+'</div>'; }
 }
@@ -4275,8 +4299,8 @@ async function payrollCSV(){
   try{
     const r=await payrollBuild(); window._payroll=r;
     const q=csvCell;
-    const hdr=['ID','Name','Department','Staff type','Calendar days','Working days','Full days present','Half days','Late marks','Late deduction (days)','Approved leave days','Absent days','Unpaid days','Payable days','Approved overtime hours','Office days','Field days','Work From Home days','Factory days','Mode not recorded','Petrol km (approved)','Petrol amount Rs (approved)','Petrol km waiting for approval','Notes (day of month)'];
-    const rows=r.list.map(e=>[e.id,e.name,e.dept,salCat(e.cat).replace(/^\S+ /,''),e.cal,e.work,e.full,e.half,e.late,e.ded,e.leave,e.absent,fmtD(e.unpaid),fmtD(e.payable),e.ot?(e.ot/60).toFixed(2):'',e.office,e.field,e.wfh,e.factory,e.nomode,e.pkm||'',e.pamt||'',e.ppend||'',e.notes].map(q).join(','));
+    const hdr=['ID','Name','Department','Staff type','Calendar days','Full days (with Sundays and holidays)','Days cut','Sundays / holidays worked','Working days','Full days present','Half days','Late marks','Late deduction (days)','Approved leave days','Absent days','Unpaid days','Payable days','Approved overtime hours','Office days','Field days','Work From Home days','Factory days','Mode not recorded','Petrol km (approved)','Petrol amount Rs (approved)','Petrol km waiting for approval','Notes (day of month)'];
+    const rows=r.list.map(e=>[e.id,e.name,e.dept,salCat(e.cat).replace(/^\S+ /,''),e.cal,e.fullPaid,fmtD(e.unpaid),e.offw||0,e.work,e.full,e.half,e.late,e.ded,e.leave,e.absent,fmtD(e.unpaid),fmtD(e.payable),e.ot?(e.ot/60).toFixed(2):'',e.office,e.field,e.wfh,e.factory,e.nomode,e.pkm||'',e.pamt||'',e.ppend||'',e.notes].map(q).join(','));
     saveTextFile('salary-'+r.month+'.csv',[hdr.join(','),...rows].join('\n'));
   }catch(e){ alert(e.message); }
 }
@@ -7496,6 +7520,7 @@ function edDraw(d,e){
       row('Department','Decides the office timings and which admin sees this person.',empDeptSel(e))
      +row('Home screen buttons','What this person does. It decides which buttons they see on their home screen.',sel('setEmpWT',[['office','Office work'],['sales','Sales'],['site','Site technician'],['','Everything']],e.workType,'Home screen buttons'))
      +row('Staff type','Used for leave rules. Field staff take only CL. Sunday is off for everyone.',sel('setEmpCat',[['','Office / Factory'],['field','Field'],['wfh','Work from home']],e.category,'Staff type'))
+     +row('Kinds of work allowed','What this person may choose when they start work. The server checks it too.',`<div id="edWm_${hx(e.id)}">${edWmHtml(e)}</div>`)
      +(placesNow().length?row('Punch-in places','The offices or factories where this person may punch in.',`<button class="key-btn" onclick="openEmpPlaces('${esc(e.id)}')">📍 ${nPl?nPl+' place'+(nPl>1?'s':'')+' · Change':'Choose places'}</button>`):''));
   const money=sec('⛽ Allowance',
       row('Petrol allowance','Choose Bike or Car to switch it on. Trips are paid only after approval.',sel('setEmpPetrol',[['','No petrol allowance'],['bike','Bike'],['car','Car']],e.petrolVehicle,'Petrol allowance')));
@@ -9292,10 +9317,10 @@ function reportPrintHtml(r,who){
 }
 function salaryPrintHtml(r,who){
   const mn=monthName(r.month), R=r.R;
-  const rows=r.list.map(e=>`<tr><td><b>${hx(e.name)}</b><div style="color:var(--soft);font-size:10px">${hx(e.id)}${e.dept?' · '+hx(e.dept):''} · ${salCat(e.cat).replace(/^\S+ /,'')}</div></td><td>${e.cal}</td><td>${e.work}</td><td>${e.full+e.half}</td><td>${e.half||''}</td><td>${e.late||''}</td><td>${e.ded?'−'+fmtD(e.ded):''}</td><td>${e.leave||''}</td><td>${e.absent||''}</td><td><b>${fmtD(e.payable)}</b></td><td>${e.ot?fmtMins(e.ot):''}</td><td>${e.office||''}</td><td>${e.field||''}</td><td>${e.wfh||''}</td><td>${e.factory||''}</td>${r.anyPetrol?`<td>${e.pkm?fmtD(e.pkm):''}</td><td>${e.pamt?fmtRs(e.pamt):''}</td>`:''}</tr>`).join('');   // the day-by-day notes stay in the CSV only
-  const body=`<style>.sal{table-layout:fixed}.sal th{white-space:nowrap;text-align:center}.sal th:first-child{text-align:left}.sal td{text-align:center;white-space:nowrap;padding:4px 7px;line-height:1.25}.sal td:first-child{text-align:left;white-space:normal}.sal td:nth-child(10){background:#f3f8f6}</style>
-  <table class="sal"><colgroup>${r.anyPetrol?`<col style="width:17%">${'<col style="width:5.5%">'.repeat(8)}<col style="width:7%"><col style="width:5%">${'<col style="width:4%">'.repeat(4)}${'<col style="width:5.5%">'.repeat(2)}`:`<col style="width:20%">${'<col style="width:6%">'.repeat(8)}<col style="width:8%"><col style="width:6%">${'<col style="width:4.5%">'.repeat(4)}`}</colgroup><thead><tr><th>Employee</th><th>Days</th><th>Work days</th><th>Present</th><th>Half</th><th>Late</th><th>Late cut</th><th>Leave</th><th>Absent</th><th>Payable days</th><th>OT hrs</th><th>Office</th><th>Field</th><th>WFH</th><th>Factory</th>${r.anyPetrol?'<th>Petrol km</th><th>Petrol ₹</th>':''}</tr></thead><tbody>${rows}</tbody></table>
-  <div class="note">Counted up to ${r.end}. Sundays and holidays are paid. Approved leave is paid. Absences are unpaid. A half day counts as 0.5${R&&R.lateN>0?`. Every ${R.lateN} late marks cost half a day`:''}. Payable days = calendar days − unpaid days. OT hrs = approved overtime, shown for information only; it is not added to payable days. Office / Field / WFH / Factory = days punched in on that work mode.${r.anyPetrol?' Petrol km and ₹ are approved trips only.':''}</div>${r.pendDays?`<div class="note"><b>Note:</b> ${r.pendDays} leave day${r.pendDays>1?'s are':' is'} still pending approval and counted as absent here.</div>`:''}
+  const rows=r.list.map(e=>`<tr><td><b>${hx(e.name)}</b><div style="color:var(--soft);font-size:10px">${hx(e.id)}${e.dept?' · '+hx(e.dept):''} · ${salCat(e.cat).replace(/^\S+ /,'')}</div></td><td>${e.cal}</td><td><b>${e.fullPaid}</b>${e.offw?'<div style="font-size:8.5px;color:#555">+'+e.offw+' Sun/hol worked</div>':''}</td><td>${e.unpaid?'−'+fmtD(e.unpaid):'0'}</td><td>${e.work}</td><td>${e.full+e.half}</td><td>${e.half||''}</td><td>${e.late||''}</td><td>${e.ded?'−'+fmtD(e.ded):''}</td><td>${e.leave||''}</td><td>${e.absent||''}</td><td><b>${fmtD(e.payable)}</b></td><td>${e.ot?fmtMins(e.ot):''}</td><td>${e.office||''}</td><td>${e.field||''}</td><td>${e.wfh||''}</td><td>${e.factory||''}</td></tr>`).join('');   // the day-by-day notes stay in the CSV only
+  const body=`<style>.sal{table-layout:fixed}.sal th{white-space:nowrap;text-align:center}.sal th:first-child{text-align:left}.sal td{text-align:center;white-space:nowrap;padding:4px 7px;line-height:1.25}.sal td:first-child{text-align:left;white-space:normal}.sal td:nth-child(12){background:#f3f8f6}.sal td:nth-child(3){background:#f3f8f6}</style>
+  <table class="sal"><colgroup><col style="width:16%"><col style="width:4.5%"><col style="width:7.5%"><col style="width:5.5%">${'<col style="width:5%">'.repeat(8)}<col style="width:7%"><col style="width:5%">${'<col style="width:4%">'.repeat(4)}</colgroup><thead><tr><th>Employee</th><th>Days</th><th>Full days<br><span style="font-weight:400;font-size:8px">with Sun &amp; hol</span></th><th>Days cut</th><th>Work days</th><th>Present</th><th>Half</th><th>Late</th><th>Late cut</th><th>Leave</th><th>Absent</th><th>Payable days</th><th>OT hrs</th><th>Office</th><th>Field</th><th>WFH</th><th>Factory</th></tr></thead><tbody>${rows}</tbody></table>
+  <div class="note">Counted up to ${r.end}. Sundays and holidays are paid. Approved leave is paid. Absences are unpaid. A half day counts as 0.5${R&&R.lateN>0?`. Every ${R.lateN} late marks cost half a day`:''}. Payable days = calendar days − unpaid days. OT hrs = approved overtime, shown for information only; it is not added to payable days. Office / Field / WFH / Factory = days punched in on that work mode. Full days = full days present + approved leave + Sundays and holidays (nothing cut). Days cut = absent + ½ per half day + late cut, so Payable days = Days − Days cut. Petrol is in its own Petrol tab.</div>${r.pendDays?`<div class="note"><b>Note:</b> ${r.pendDays} leave day${r.pendDays>1?'s are':' is'} still pending approval and counted as absent here.</div>`:''}
   <div class="sign"><div>Prepared by</div><div>Checked by</div><div>Approved by</div></div>`;
   return printShell({title:'Amitek salary sheet '+mn,heading:'Salary-ready Sheet · '+mn,sub:scopeLabel()+'<br>Attendance counted up to '+r.end,body,who,orient:'landscape'});
 }
@@ -9725,10 +9750,10 @@ document.addEventListener('keydown',e=>{
 init();
 </script>
 <script src="firebase-config.js"></script>
-<script>window.AMK_PAGE_VERSION='2026-12-28.6';</script>
-<script src="notify.js?v=2026-12-28.6"></script>
-<script src="appstore.js?v=2026-12-28.6"></script>
-<script src="policy-lib.js?v=2026-12-28.6"></script>
+<script>window.AMK_PAGE_VERSION='2027-01-01.1';</script>
+<script src="notify.js?v=2027-01-01.1"></script>
+<script src="appstore.js?v=2027-01-01.1"></script>
+<script src="policy-lib.js?v=2027-01-01.1"></script>
 <script>
 /* ══════════════════════════════════════════════════════════════
    POLICIES — legal pages and HR rules.
@@ -11002,8 +11027,13 @@ let _wm={ok:null,mode:'',open:null,items:[],placeTag:'',total:0,prod:0,trav:null
 const feat=k=>!(_D.features&&_D.features[k]===false);   /* the platform team can switch a feature off for a company; unset means on */
 const wmOn=()=>_wm.ok!==false&&feat('workModes');
 const wmCk=()=>currentEmp?'wm_'+String(currentEmp.id).toUpperCase()+'_'+todayStr():'';
+/* The kinds of work this person may choose: what the admin ticked, else the default for the staff type (the server checks it too) */
+const MODE_DEFAULTS={field:['field','office','factory'],wfh:['wfh','office'],'':['office','factory','field','wfh']};
+function modesFor(e){ const own=String(e&&e.workModes||'').split(',').map(x=>x.trim()).filter(k=>MODE_KEYS.includes(k)); return own.length?own:(MODE_DEFAULTS[String(e&&e.category||'')]||MODE_DEFAULTS['']).slice(); }
+function modesMine(){ const me=curRec()||{}; return Array.isArray(me.allowedModes)&&me.allowedModes.length?me.allowedModes:modesFor(me); }
 function wmCards(cur,fn,hintK,hintTxt,lock,cls){
-  return '<div class="wm-row'+(cls?' '+cls:'')+'" role="group" aria-label="Kind of work">'+WM_MODES.map(m=>`<button type="button" class="wm-opt${m.k===cur?' on':''}" data-k="${m.k}"${lock?' disabled':''} onclick="${fn}('${m.k}')" title="${hx(m.t)}"><span class="ic">${WMI[m.k]}</span><b>${m.s}</b>${m.k===hintK?`<small>${hx(hintTxt||'Suggested')}</small>`:''}</button>`).join('')+'</div>';
+  const ok=modesMine(), list=WM_MODES.filter(m=>ok.includes(m.k)||m.k===cur);
+  return '<div class="wm-row'+(cls?' '+cls:'')+(list.length<4?' wm-n'+list.length:'')+'" role="group" aria-label="Kind of work">'+list.map(m=>`<button type="button" class="wm-opt${m.k===cur?' on':''}" data-k="${m.k}"${lock?' disabled':''} onclick="${fn}('${m.k}')" title="${hx(m.t)}"><span class="ic">${WMI[m.k]}</span><b>${m.s}</b>${m.k===hintK?`<small>${hx(hintTxt||'Suggested')}</small>`:''}</button>`).join('')+'</div>';
 }
 /* The newest position the phone already has (no waiting): it goes with workToday so a planned task knows how far the place is */
 function wmQuick(){
