@@ -1,1 +1,1 @@
-{"web": "2027-01-02.2", "latestBuild": 0, "apkUrl": "", "minBuild": 0, "notes": "Admin can see every staff member's leave balance"}
+{"web": "2027-01-02.3", "latestBuild": 0, "apkUrl": "", "minBuild": 0, "notes": "Day route map now uses OpenFreeMap (falls back to the old map by itself)"}
