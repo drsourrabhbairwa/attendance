@@ -718,6 +718,7 @@ tr.per-on td{background:var(--accentBg)}.per-tk{width:17px;height:17px;cursor:po
 .sal-none{font-size:12.5px;color:#5b4a2a;background:#FFF7EA;border:1px solid #F1D9AE;border-radius:10px;padding:8px 12px;margin:0 0 8px;line-height:1.5}
 .why-bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;margin-top:14px;padding-top:10px;border-top:1px solid var(--border)}.why-bar .btn-sm{padding:7px 12px;border:1px solid var(--border2);background:var(--surface);border-radius:10px;font-family:inherit;font-weight:600;font-size:12.5px;cursor:pointer;color:inherit}.why-bar .why-live{font-size:12px;color:var(--accent)}.lv-back{margin:0 0 10px}.lv-back .btn-sm{padding:8px 14px;border:1px solid var(--accent);background:var(--accentBg);color:var(--accent);border-radius:10px;font-family:inherit;font-weight:700;font-size:13px;cursor:pointer}
 @media(min-width:900px){.sal-wrap,.tbl-sticky{max-height:calc(100vh - 96px)!important;overscroll-behavior:auto!important}}
+.lvb-card{margin:16px 0 0;border:1px solid var(--border);border-radius:var(--r);padding:12px 14px;background:var(--surface)}.lvb-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:8px}.lvb-top input{height:36px!important;margin:0!important;width:200px!important;padding:0 10px}.lvb-s{font-size:11px;color:var(--soft)}.lvb-n{background:none;border:none;padding:0;font:inherit;font-weight:700;color:var(--accent);cursor:pointer;text-align:left}.lvb-req{font-size:12.5px;margin-top:6px;padding:6px 10px;background:var(--surface2);border-radius:8px}
 </style>
 <style id="wmCss">
 /* Work Mode: one clean block (Work ON → mode → purpose / task → run, pause, stop → Work OFF). Glass look comes from the app's own surface tokens. */
@@ -2279,6 +2280,7 @@ body.rec-on{padding-top:calc(40px + env(safe-area-inset-top,0px))}
     </div>
     <div id="woBox_adm" style="display:none;margin-bottom:14px"></div>
     <div id="lvAdminList"><div class="empty"><div class="eicon">⏳</div>Click Refresh to load.</div></div>
+    <div class="lvb-card"><div class="lvb-top"><div><div style="font-weight:700;font-size:14px">🗓 Leave balance of every staff member</div><div style="font-size:12px;color:var(--soft)">The same numbers each person sees in their own app. Left = earned − used − waiting for approval.</div></div><div style="display:flex;gap:8px"><input id="lvbQ" type="search" placeholder="🔍 Search name or ID" oninput="lvBalTable()"><button type="button" class="key-btn" onclick="lvBalCSV()">⬇ CSV</button></div></div><div id="lvBal"></div></div>
     <div style="margin-top:20px">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
         <div style="font-weight:700;font-size:14px">📆 Leave calendar</div>
@@ -7190,6 +7192,29 @@ const DEFAULT_QUOTA={CL:0,VL:0,ML:0};   // extra days per person on top of the p
 const LT_COLOR={CL:'var(--purple)',VL:'var(--green)',ML:'var(--red)',CO:'#0F766E',WO:'#0F766E'};
 const LT_BG={CL:'var(--purpleBg)',VL:'var(--greenBg)',ML:'var(--redBg)',CO:'#E0F2EF',WO:'#E0F2EF'};
 
+/* Leave balance, worked out exactly as the staff member's own app does (leaveBal) */
+function lvTypesFor(empId){ return empCat(empId)==='field'?['CL']:['CL','VL','ML']; }
+function lvReqBal(l){
+  if(!['CL','VL','ML'].includes(l.type)||!l.empId) return '';
+  const b=leaveBal(l.empId,l.type,l.fromDate||todayStr());
+  const P=leavePolicy(), lab=leaveYear(l.fromDate||todayStr(),P.sm), mine=l.status==='pending'&&l.fromDate?leaveWorkdaysIn(l.fromDate,l.toDate||l.fromDate,leaveYearStart(lab,P.sm),leaveYearEnd(lab,P.sm),l.empId):0, before=b.left+mine, over=b.used+b.pending>b.ent;
+  return `<div class="lvb-req">🗓 <b>${l.type} balance:</b> ${b.ent} earned · ${b.used} used${b.pending?' · '+b.pending+' waiting (this one included)':''} → <b>${b.left} left</b>${l.status==='pending'&&mine?` <span style="color:var(--soft)">(${before} before this request)</span>`:''}${l.status==='pending'&&over?' · <b style="color:var(--red)">asks for more than earned</b>':''}</div>`;
+}
+function lvBalRows(){
+  const q=((document.getElementById('lvbQ')||{}).value||'').trim().toLowerCase(), t=todayStr();
+  return (_D.employees||[]).filter(e=>String(e.status||'')!=='resigned'&&(!q||(e.name+' '+e.id).toLowerCase().includes(q))).sort((a,b)=>String(a.name).localeCompare(String(b.name))).map(e=>{
+    const ty=lvTypesFor(e.id), B={}; ['CL','VL','ML'].forEach(k=>{ if(ty.includes(k)) B[k]=leaveBal(e.id,k,t); }); return {e,B}; });
+}
+function lvBalTable(){
+  const box=document.getElementById('lvBal'); if(!box) return;
+  const R=lvBalRows(), P=leavePolicy();
+  const cell=(b,k)=>b?`<td><b style="color:${LT_COLOR[k]};font-size:15px">${b.left}</b> <span class="lvb-s">left</span><div class="lvb-s">${b.ent} earned · ${b.used} used${b.pending?' · '+b.pending+' waiting':''}</div></td>`:'<td class="lvb-s">Not for field staff</td>';
+  box.innerHTML=R.length?`<div class="tbl-sticky" style="max-height:60vh"><table class="tbl"><thead><tr><th>Employee</th><th style="color:${LT_COLOR.CL}">CL · casual</th><th style="color:${LT_COLOR.VL}">VL · vacation</th><th style="color:${LT_COLOR.ML}">ML · medical</th></tr></thead><tbody>${R.map(({e,B})=>`<tr><td><button type="button" class="lvb-n" onclick="empDash('${esc(String(e.id))}')">${hx(e.name)}</button><div class="lvb-s">${hx(e.id)}${empCat(e.id)==='field'?' · Field':''}</div></td>${cell(B.CL,'CL')}${cell(B.VL,'VL')}${cell(B.ML,'ML')}</tr>`).join('')}</tbody></table></div><div class="lvb-s" style="margin-top:6px">Leave year starts on 1 ${MONTH_NAMES[P.sm-1]}. CL is earned each month (${P.cl} a month), VL ${P.vl} and ML ${P.ml} a year. Extra days you gave someone are included.</div>`:'<div class="empty">Nobody matches.</div>';
+}
+function lvBalCSV(){
+  const q=csvCell, rows=lvBalRows().map(({e,B})=>[e.id,e.name].concat(['CL','VL','ML'].flatMap(k=>B[k]?[B[k].ent,B[k].used,B[k].pending,B[k].left]:['','','',''])).map(q).join(','));
+  saveTextFile('leave-balance-'+todayStr()+'.csv',[['ID','Name','CL earned','CL used','CL waiting','CL left','VL earned','VL used','VL waiting','VL left','ML earned','ML used','ML waiting','ML left'].map(q).join(','),...rows].join('\n'));
+}
 async function loadLeavesTab(){
   const filterStatus=document.getElementById('lvFilterStatus')?.value||'pending';
   const list=document.getElementById('lvAdminList');
@@ -7227,11 +7252,13 @@ async function loadLeavesTab(){
           </div>
           <div style="font-size:12px;color:var(--soft);margin-top:3px">${hx(l.empId)} · ${l.fromDate?'<b>'+leaveSpan(l)+'</b> · ':''}asked ${safeDateStr(l.requestedAt)}</div>
           <div style="font-size:13px;color:var(--ink);margin-top:6px">"${hx(l.reason||'—')}"</div>
+          ${lvReqBal(l)}
           ${lvDocHtml(l,'admin')}
           ${l.status==='pending'?`<div class="leave-actions"><button class="btn-approve"${lvNeedsDocs(l)?' disabled title="Waiting for the medical documents"':''} onclick="decideLeave('${esc(l.id)}','approved')">✅ Approve</button><button class="btn-reject" onclick="decideLeave('${esc(l.id)}','rejected')">❌ Reject</button></div>`:''}
         </div>`).join('');
     }
     renderLeaveCal();
+    lvBalTable();
     initLeavePolicy();
     woLoad('adm');
     if(qSec){
@@ -7662,7 +7689,7 @@ async function clAdjSave(){
 /* ── Employee 360 dashboard: everything about one person on one screen ── */
 async function empDash(id){
   loading(true,'Loading…');
-  try{ const d=await api('empDashboard',{empId:id}); loading(false); const e=(_D.employees||[]).find(x=>String(x.id)===String(id))||{id}; edDraw(d,e); }
+  try{ const [d]=await Promise.all([api('empDashboard',{empId:id}),syncLeaves().catch(()=>{})]); loading(false); const e=(_D.employees||[]).find(x=>String(x.id)===String(id))||{id}; edDraw(d,e); }
   catch(e){ loading(false); alert(/^Unknown action/i.test(e.message)?'The server is older than this app. Ask for the backend update.':e.message); }
 }
 function edBal(lbl,b){ if(!b) return ''; const left=Math.max(0,(b.entitled||0)-(b.used||0)); return `<div class="stat" style="padding:10px"><div class="n" style="font-size:20px">${left}</div><div class="l">${lbl} left · ${b.used} used / ${b.entitled}</div></div>`; }
@@ -7710,7 +7737,7 @@ function edDraw(d,e){
     <div class="ed-info">${[d.designation,d.department,d.phone,d.email].filter(Boolean).map(hx).join(' · ')||'No profile details yet'}${d.joined?' · Joined '+hx(d.joined):''}</div>
     <div style="margin-bottom:12px">${roles}</div>
     <div class="ed-st" style="margin-bottom:6px">🗓 Leave balance</div>
-    <div class="stats-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:6px">${edBal('CL',bal.CL)}${edBal('VL',bal.VL)}${edBal('ML',bal.ML)}</div>
+    <div class="bal-grid" style="margin-bottom:6px">${(_D.leaves?balHtml(d.id):'')||[edBal('CL',bal.CL),edBal('VL',bal.VL),edBal('ML',bal.ML)].join('')}</div>
     <div class="ed-info">Last 30 days: present on ${att.present||0} of ${att.days||0} recorded day(s)${att.missedPunchOut?', '+att.missedPunchOut+' missed punch-out':''}. Last signed in: ${hx(lastTxt)}.</div>
     ${sup}${sites}
     ${work}${money}${rec}${acct}${leave}`},true);
@@ -9923,10 +9950,10 @@ document.addEventListener('keydown',e=>{
 init();
 </script>
 <script src="firebase-config.js"></script>
-<script>window.AMK_PAGE_VERSION='2027-01-02.1';</script>
-<script src="notify.js?v=2027-01-02.1"></script>
-<script src="appstore.js?v=2027-01-02.1"></script>
-<script src="policy-lib.js?v=2027-01-02.1"></script>
+<script>window.AMK_PAGE_VERSION='2027-01-02.2';</script>
+<script src="notify.js?v=2027-01-02.2"></script>
+<script src="appstore.js?v=2027-01-02.2"></script>
+<script src="policy-lib.js?v=2027-01-02.2"></script>
 <script>
 /* ══════════════════════════════════════════════════════════════
    POLICIES — legal pages and HR rules.
