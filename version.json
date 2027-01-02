@@ -1,1 +1,1 @@
-{"web": "2027-01-02.3", "latestBuild": 0, "apkUrl": "", "minBuild": 0, "notes": "Day route map now uses OpenFreeMap (falls back to the old map by itself)"}
+{"web": "2027-01-02.4", "latestBuild": 0, "apkUrl": "", "minBuild": 0, "notes": "Fix: new map now shows roads (was blank on first load)"}
