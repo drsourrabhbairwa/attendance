@@ -4197,7 +4197,7 @@ function monthStory(e,by,start,end,R){
   const offw=st.off.filter(x=>days[x.d]&&days[x.d].r).length;   // Sundays / holidays the person still came to work
   const tdy=todayStr(), dl=Object.keys(days).sort(), wrk=dl.filter(d=>days[d].r&&days[d].cls!=='off').map(d=>days[d].r), av=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
   const noOutL=dl.filter(d=>days[d].r&&days[d].r.punchIn&&!days[d].r.punchOut&&d<tdy), outs=wrk.filter(r=>r.punchOut).map(r=>parseTimeMins(r.punchOut.time)), hrs=wrk.filter(r=>r.punchOut).map(r=>officeMins(r)).filter(m=>m>0);
-  return {id:e.id,name:e.name,dept:e.department||'',cat:String(e.category||''),cal,work,full,half,late,ded,leave,absent,unpaid,offCut,short,need,here,payable:cal-unpaid,fullPaid:full+leave+(cal-work),offw,noOut:noOutL.length,noOutL,avgIn:av(wrk.map(r=>parseTimeMins(r.punchIn.time))),avgOut:av(outs),avgH:av(hrs),office:st.office.length,field:st.field.length,wfh:st.wfh.length,factory:st.factory.length,nomode:st.nomode.length,ot:0,ots:[],notes:notes.join(' · '),st,from,lateAt:set.start+' + '+set.grace+' min',days,pend};
+  return {id:e.id,name:e.name,dept:e.department||'',cat:String(e.category||''),cal,work,full,half,late,ded,leave,absent,unpaid,offCut,short,need,here,payable:cal-unpaid,fullPaid:full+leave+(cal-work),offw,noOut:noOutL.length,noOutL,offwMins:dl.filter(d=>days[d].cls==='off'&&days[d].r&&days[d].r.punchOut).reduce((t,d)=>t+Math.max(0,officeMins(days[d].r)),0),avgIn:av(wrk.map(r=>parseTimeMins(r.punchIn.time))),avgOut:av(outs),avgH:av(hrs),office:st.office.length,field:st.field.length,wfh:st.wfh.length,factory:st.factory.length,nomode:st.nomode.length,ot:0,ots:[],notes:notes.join(' · '),st,from,lateAt:set.start+' + '+set.grace+' min',days,pend};
 }
 async function payrollBuild(){
   const mv=((document.getElementById('salMonth')||{}).value||document.getElementById('rptMonth').value||todayStr().slice(0,7)).trim(), mm=mv.match(/^(\d{4})-(\d{1,2})$/);
@@ -4297,7 +4297,7 @@ function salWhy(i,k,src){
     absent:['Absent (unpaid)',`${e.absent} working day${e.absent===1?'':'s'} with no punch-in and no approved leave.`+li(S.absent,x=>'<b>'+day(x.d)+'</b>'+(x.w?' · '+hx(x.w):''))],
     pay:['Payable days',e.short?`<div class="sal-sum">Present ${fmtD(e.here)} day${e.here===1?'':'s'} (full day = 1, half day = ½, approved leave = 1)<br>Minimum needed: ${e.need} days<br>= <b>0</b> payable days</div>The attendance is below the minimum, so no salary is payable for this month.`:`<div class="sal-sum">${e.cal} calendar days<br>− ${e.absent} absent<br>− ${fmtD(e.half*0.5)} (½ × ${e.half} half day${e.half===1?'':'s'})<br>− ${fmtD(e.ded)} late cut<br>= <b>${fmtD(e.payable)}</b> payable days</div>Sundays, holidays and approved leave are paid.${salPaidList(e,day)}`],
     pend:['Leave pending',`${e.pend||0} day${e.pend===1?'':'s'} of leave still waiting for approval. Until it is approved, the day counts as absent.`+dayList(dk.filter(d=>D[d].cls==='absent'&&/not approved/.test(D[d].w||'')))],
-    offw:['Worked on a Sunday / holiday',`${e.offw} Sunday / holiday with a punch-in. Sundays and holidays are paid anyway; this is shown so you know who came.`+dayList(dk.filter(d=>D[d].cls==='off'&&D[d].r))],
+    offw:['Extra work: Sundays and holidays',`${e.offw} Sunday / holiday worked${e.offwMins?', '+fmtMins(e.offwMins)+' in total':''}. This is extra work. It does not change Payable days, because Sundays and holidays are paid anyway; it is shown so you can decide about it.`+dayList(dk.filter(d=>D[d].cls==='off'&&D[d].r))],
     noOut:['No punch-out',`${e.noOut} day${e.noOut===1?'':'s'} punched in but never punched out.`+dayList(e.noOutL||[])],
     avgIn:['Punch-in times',`Average punch-in ${erT(e.avgIn)}, on working days with a punch-in.`+dayList(dk.filter(d=>D[d].r&&D[d].cls!=='off'))],
     avgOut:['Punch-out times',`Average punch-out ${erT(e.avgOut)}, on working days with a punch-out.`+dayList(dk.filter(d=>D[d].r&&D[d].r.punchOut&&D[d].cls!=='off'))],
@@ -4320,7 +4320,7 @@ function salWhy(i,k,src){
 /* ── Salary sheet columns: choose which columns to see, print and download; tick people to print only them; filter on any number ── */
 const SAL_COLS=[
   {k:'cal',l:'Days',g:'Days and pay',v:e=>e.cal,why:'cal',on:1},
-  {k:'fullPaid',l:'Full days',s:'with Sun & holidays',g:'Days and pay',v:e=>e.fullPaid,sub:e=>e.offw?'+'+e.offw+' worked on Sun / hol':'',why:'fullPaid',on:1},
+  {k:'fullPaid',l:'Full days',s:'with Sun & holidays',g:'Days and pay',v:e=>e.fullPaid,sub:e=>e.offw?'+'+e.offw+' extra work on Sun / hol':'',why:'fullPaid',on:1},
   {k:'cut',l:'Days cut',g:'Days and pay',v:e=>e.unpaid,f:v=>v?'−'+fmtD(v):'0',why:'cut',on:1},
   {k:'pay',l:'Payable',g:'Days and pay',v:e=>e.payable,f:v=>'<b>'+fmtD(v)+'</b>',why:'pay',on:1,hi:1},
   {k:'work',l:'Work days',g:'Attendance',v:e=>e.work,why:'work',on:1},
@@ -4331,7 +4331,8 @@ const SAL_COLS=[
   {k:'leave',l:'Leave',g:'Attendance',v:e=>e.leave,why:'leave',on:1,blank:1},
   {k:'absent',l:'Absent',g:'Attendance',v:e=>e.absent,why:'absent',on:1,blank:1},
   {k:'pend',l:'Leave pending',s:'counted absent',g:'Attendance',v:e=>e.pend,why:'pend',blank:1},
-  {k:'offw',l:'Sun / hol worked',g:'Attendance',v:e=>e.offw,why:'offw',blank:1},
+  {k:'offw',l:'Extra work',s:'Sundays & holidays worked',g:'Attendance',v:e=>e.offw,f:v=>v+' day'+(v===1?'':'s'),sub:e=>e.offwMins?fmtMins(e.offwMins):'',why:'offw',blank:1},
+  {k:'offwH',l:'Extra work hours',s:'on Sundays & holidays',g:'Time',v:e=>e.offwMins,f:v=>fmtMins(v),why:'offw',blank:1,num:'mins'},
   {k:'noOut',l:'No punch-out',g:'Attendance',v:e=>e.noOut,why:'noOut',blank:1},
   {k:'avgIn',l:'Avg punch-in',g:'Time',v:e=>e.avgIn,f:v=>erT(v),why:'avgIn',num:'time'},
   {k:'avgOut',l:'Avg punch-out',g:'Time',v:e=>e.avgOut,f:v=>erT(v),why:'avgOut',num:'time'},
@@ -9922,10 +9923,10 @@ document.addEventListener('keydown',e=>{
 init();
 </script>
 <script src="firebase-config.js"></script>
-<script>window.AMK_PAGE_VERSION='2027-01-01.5';</script>
-<script src="notify.js?v=2027-01-01.5"></script>
-<script src="appstore.js?v=2027-01-01.5"></script>
-<script src="policy-lib.js?v=2027-01-01.5"></script>
+<script>window.AMK_PAGE_VERSION='2027-01-02.1';</script>
+<script src="notify.js?v=2027-01-02.1"></script>
+<script src="appstore.js?v=2027-01-02.1"></script>
+<script src="policy-lib.js?v=2027-01-02.1"></script>
 <script>
 /* ══════════════════════════════════════════════════════════════
    POLICIES — legal pages and HR rules.
